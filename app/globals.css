@@ -2577,3 +2577,27 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
   .ak-workspace-sidebar.is-collapsed.is-mobile-open .ak-sidebar-user form {display:block;}
 }
 
+
+/* iPhone SE landscape (667 × 375): expose the mobile drawer control and stack account details. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:900px) {
+  .ak-sidebar-mobile-trigger {
+    display:grid;
+    place-items:center;
+  }
+  .ak-workspace-sidebar.is-mobile-open .ak-sidebar-user-copy {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
+  }
+  .ak-workspace-sidebar.is-mobile-open .ak-sidebar-user-copy strong,
+  .ak-workspace-sidebar.is-mobile-open .ak-sidebar-user-copy small {
+    display:block;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .ak-workspace-sidebar.is-mobile-open .ak-sidebar-user form {
+    display:block;
+    flex:0 0 auto;
+  }
+}
