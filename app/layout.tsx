@@ -47,8 +47,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     const { data: settings } = await supabase.from("akiba_user_settings").select("theme").eq("user_id", user.id).maybeSingle();
     if (settings?.theme === "light" || settings?.theme === "dark" || settings?.theme === "system") akibaTheme = settings.theme;
   }
+  // Akiba defines System as its dark default, rather than following the OS light scheme.
+  const resolvedAkibaTheme = akibaTheme === "light" ? "light" : "dark";
   return (
-    <html lang="en" data-akiba-theme={akibaTheme === "light" ? "light" : "dark"} suppressHydrationWarning>
+    <html lang="en" data-akiba-theme={resolvedAkibaTheme} suppressHydrationWarning>
       <body>
         <InitColorSchemeScript attribute="data-mui-color-scheme" defaultMode="dark" />
         {children}

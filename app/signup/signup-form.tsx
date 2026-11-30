@@ -90,7 +90,7 @@ export default function SignupForm({ next, invitedEmail = "" }: { next: string; 
         // with no identities for an already-registered email.
         setError("An account with this email already exists. Please sign in.");
       } else {
-        setMessage(`Account details received. Check ${email} for the confirmation email. After confirming, sign in if prompted; your invitation will be waiting in your Akiba invitation inbox.`);
+        setMessage(`We sent a confirmation link to ${email}. Click it to activate your Akiba account.`);
       }
     } catch (error) {
       console.error("Akiba signup request failed unexpectedly", {
