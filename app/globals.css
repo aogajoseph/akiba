@@ -2843,3 +2843,18 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
   html[data-akiba-theme="dark"] .ak-sidebar-mobile-trigger {background:#202536;border-color:#343b50;color:#b9c5df}
   html[data-akiba-theme="dark"] .ak-sidebar-backdrop {background:#050713a6}
 }
+
+/* Keep feedback semantic colors consistent across auth and onboarding, including dark cards. */
+.auth-error,
+.profile-form-error,
+.profile-field .profile-field-error {
+  color:#c62828 !important;
+  background:transparent !important;
+  border-color:transparent !important;
+}
+.auth-message,
+.profile-field .profile-field-success {
+  color:#238443 !important;
+  background:transparent !important;
+  border-color:transparent !important;
+}
