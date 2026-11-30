@@ -2716,8 +2716,8 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
 }
 
 
-/* iPad-sized tablets (901–1100px): use the same full-width off-canvas drawer in either orientation. */
-@media (min-width:901px) and (max-width:1100px) {
+/* iPad-sized tablets (641–1100px): use the same full-width off-canvas drawer in either orientation. */
+@media (min-width:641px) and (max-width:1100px) {
   .ak-sidebar-mobile-trigger {
     position:fixed;
     top:calc(env(safe-area-inset-top, 0px) + 12px);
