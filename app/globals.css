@@ -2868,3 +2868,46 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
 }
 .profile-field .profile-field-error {color:#c62828 !important}
 .profile-field .profile-field-success {color:#238443 !important}
+
+/* Keep profile setup controls readable in dark mode without changing the page theme. */
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-avatar-preview,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-avatar-preview {
+  color:#7b1745;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field>label span,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-field>label span {
+  color:#35483d;
+  background:#f2f5f2;
+  border-radius:5px;
+  padding:4px 6px;
+  font-size:9px;
+  font-weight:600;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-country-code,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code {
+  color:#304438;
+  background:#fafbfa;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-username-input>span,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-username-input>span {
+  color:#304438;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field .profile-field-success,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-field-success {
+  color:#238443 !important;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field .profile-field-error,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-field-error {
+  color:#c62828 !important;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-avatar-preview {color:#7b1745;}
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field>label span {
+    color:#35483d;background:#f2f5f2;border-radius:5px;padding:4px 6px;font-size:9px;font-weight:600;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code,
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-username-input>span {color:#304438;}
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code {background:#fafbfa;}
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-field-success {color:#238443 !important;}
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-field-error {color:#c62828 !important;}
+}
