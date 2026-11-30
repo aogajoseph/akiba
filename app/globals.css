@@ -2844,17 +2844,27 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
   html[data-akiba-theme="dark"] .ak-sidebar-backdrop {background:#050713a6}
 }
 
-/* Keep feedback semantic colors consistent across auth and onboarding, including dark cards. */
+/* Clear, high-contrast feedback panels across authentication and onboarding. */
 .auth-error,
-.profile-form-error,
-.profile-field .profile-field-error {
+.profile-form-error {
+  display:block;
+  padding:12px 14px !important;
+  border:1px solid #f3d6d6 !important;
+  border-radius:8px;
+  background:#ffffff !important;
   color:#c62828 !important;
-  background:transparent !important;
-  border-color:transparent !important;
+  font-size:12px;
+  line-height:1.6;
 }
-.auth-message,
-.profile-field .profile-field-success {
+.auth-message {
+  display:block;
+  padding:12px 14px !important;
+  border:1px solid #cfe5d6 !important;
+  border-radius:8px;
+  background:#ffffff !important;
   color:#238443 !important;
-  background:transparent !important;
-  border-color:transparent !important;
+  font-size:12px;
+  line-height:1.6;
 }
+.profile-field .profile-field-error {color:#c62828 !important}
+.profile-field .profile-field-success {color:#238443 !important}
