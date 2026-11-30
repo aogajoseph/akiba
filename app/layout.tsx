@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     if (settings?.theme === "light" || settings?.theme === "dark" || settings?.theme === "system") akibaTheme = settings.theme;
   }
   return (
-    <html lang="en" data-akiba-theme={akibaTheme === "light" ? "light" : "dark"} suppressHydrationWarning>
+    <html lang="en" data-akiba-theme={akibaTheme} suppressHydrationWarning>
       <body>
         <InitColorSchemeScript attribute="data-mui-color-scheme" defaultMode="dark" />
         {children}
