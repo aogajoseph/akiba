@@ -10,6 +10,16 @@ import { useColorScheme } from '@mui/material/styles';
 export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
   const { mode, systemMode, setMode } = useColorScheme();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [selectedMode, setSelectedMode] = React.useState<'system' | 'light' | 'dark'>('system');
+
+  React.useEffect(() => {
+    const saved = window.localStorage.getItem('akiba-landing-theme');
+    if (saved === 'system' || saved === 'light' || saved === 'dark') {
+      setSelectedMode(saved);
+      // Akiba's System choice is its dark default, independent of the OS light scheme.
+      if (saved === 'system') setMode('dark');
+    }
+  }, [setMode]);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -18,7 +28,10 @@ export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
     setAnchorEl(null);
   };
   const handleMode = (targetMode: 'system' | 'light' | 'dark') => () => {
-    setMode(targetMode);
+    setSelectedMode(targetMode);
+    window.localStorage.setItem('akiba-landing-theme', targetMode);
+    // System is Akiba's dark default; explicit Light and Dark remain available.
+    setMode(targetMode === 'system' ? 'dark' : targetMode);
     handleClose();
   };
   if (!mode) {
@@ -74,13 +87,13 @@ export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        <MenuItem selected={mode === 'system'} onClick={handleMode('system')}>
+        <MenuItem selected={selectedMode === 'system'} onClick={handleMode('system')}>
           System
         </MenuItem>
-        <MenuItem selected={mode === 'light'} onClick={handleMode('light')}>
+        <MenuItem selected={selectedMode === 'light'} onClick={handleMode('light')}>
           Light
         </MenuItem>
-        <MenuItem selected={mode === 'dark'} onClick={handleMode('dark')}>
+        <MenuItem selected={selectedMode === 'dark'} onClick={handleMode('dark')}>
           Dark
         </MenuItem>
       </Menu>
