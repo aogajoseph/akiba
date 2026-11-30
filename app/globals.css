@@ -2911,3 +2911,23 @@ html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-fie
   html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-field-success {color:#238443 !important;}
   html[data-akiba-theme="system"] .profile-setup-shell .profile-field .profile-field-error {color:#c62828 !important;}
 }
+
+
+/* Keep the profile avatar initial and Kenya country code readable against the
+   dark-mode text override, without changing other page typography. */
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-avatar-preview > span,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-avatar-preview > span {
+  color: #7b1745 !important;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-country-code > span,
+html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code > span {
+  color: #304438 !important;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-avatar-preview > span {
+    color: #7b1745 !important;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code > span {
+    color: #304438 !important;
+  }
+}
