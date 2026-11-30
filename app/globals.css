@@ -2290,3 +2290,13 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-requests {
 html[data-akiba-theme="dark"] .ak-membership-page-heading {
   background:none !important;
 }
+
+/* Auth pages: keep the Akiba wordmark readable on the dark auth surface. */
+html[data-akiba-theme="dark"] .auth-shell .auth-card .auth-brand {
+  color:#ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-akiba-theme="system"] .auth-shell .auth-card .auth-brand {
+    color:#ffffff;
+  }
+}
