@@ -2602,8 +2602,8 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
   }
 }
 
-/* iPhone SE landscape: use the same off-canvas drawer behavior as portrait mobile. */
-@media (orientation:landscape) and (max-height:500px) and (max-width:900px) {
+/* Compact landscape phones: use the same off-canvas drawer behavior as portrait mobile. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px) {
   .ak-sidebar-mobile-trigger {
     position:fixed;
     top:calc(env(safe-area-inset-top, 0px) + 12px);
