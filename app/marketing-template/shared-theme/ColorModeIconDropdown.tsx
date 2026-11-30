@@ -10,16 +10,11 @@ import { useColorScheme } from '@mui/material/styles';
 export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
   const { mode, systemMode, setMode } = useColorScheme();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const [selectedMode, setSelectedMode] = React.useState<'system' | 'light' | 'dark'>('system');
-
-  React.useEffect(() => {
+  const [selectedMode, setSelectedMode] = React.useState<'system' | 'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'system';
     const saved = window.localStorage.getItem('akiba-landing-theme');
-    if (saved === 'system' || saved === 'light' || saved === 'dark') {
-      setSelectedMode(saved);
-      // Akiba's System choice is its dark default, independent of the OS light scheme.
-      if (saved === 'system') setMode('dark');
-    }
-  }, [setMode]);
+    return saved === 'system' || saved === 'light' || saved === 'dark' ? saved : 'system';
+  });
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
