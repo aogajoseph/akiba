@@ -2843,3 +2843,48 @@ html[data-akiba-theme="dark"] .ak-workspace-loading-label{color:#c2cbe0}
   html[data-akiba-theme="dark"] .ak-sidebar-mobile-trigger {background:#202536;border-color:#343b50;color:#b9c5df}
   html[data-akiba-theme="dark"] .ak-sidebar-backdrop {background:#050713a6}
 }
+
+
+/* Onboarding feedback must keep its semantic contrast inside dark cards.
+   The general dark-card text rule above intentionally brightens descendants;
+   reset feedback surfaces here so light alert backgrounds never get white text. */
+html[data-akiba-theme="dark"] .profile-setup-card .profile-form-error {
+  border-color:#6d3444;
+  background:#321f2a;
+  color:#ffb7bf;
+}
+html[data-akiba-theme="dark"] .profile-setup-card .profile-field > small {
+  color:#aab4ca;
+}
+html[data-akiba-theme="dark"] .profile-setup-card .profile-field .profile-field-success {
+  color:#91d4ad;
+}
+html[data-akiba-theme="dark"] .profile-setup-card .profile-field .profile-field-error {
+  color:#ffb7bf;
+}
+html[data-akiba-theme="dark"] .profile-setup-card .profile-form-footer p,
+html[data-akiba-theme="dark"] .profile-setup-card .profile-setup-privacy,
+html[data-akiba-theme="dark"] .profile-setup-card .profile-optional {
+  color:#aab4ca;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-akiba-theme="system"] .profile-setup-card .profile-form-error {
+    border-color:#6d3444;
+    background:#321f2a;
+    color:#ffb7bf;
+  }
+  html[data-akiba-theme="system"] .profile-setup-card .profile-field > small {
+    color:#aab4ca;
+  }
+  html[data-akiba-theme="system"] .profile-setup-card .profile-field .profile-field-success {
+    color:#91d4ad;
+  }
+  html[data-akiba-theme="system"] .profile-setup-card .profile-field .profile-field-error {
+    color:#ffb7bf;
+  }
+  html[data-akiba-theme="system"] .profile-setup-card .profile-form-footer p,
+  html[data-akiba-theme="system"] .profile-setup-card .profile-setup-privacy,
+  html[data-akiba-theme="system"] .profile-setup-card .profile-optional {
+    color:#aab4ca;
+  }
+}
