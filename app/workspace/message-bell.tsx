@@ -62,7 +62,7 @@ export default function MessageBell() {
 
   return (
     <div className="ak-message-bell" ref={trayRootRef}>
-      <button type="button" className="ak-message-bell-trigger" aria-label={total > 0 ? "Messages, " + total + " unread" : "Messages"} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="ak-message-bell-trigger" aria-label={total > 0 ? "Messages, " + total + " unread" : "Messages"} aria-expanded={open} aria-haspopup="dialog" onClick={() => { const next = !open; setOpen(next); if (next) window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "messages" })); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8 10h8M8 13h5" /></svg>
         {total > 0 && <span className="ak-message-bell-count">{total > 99 ? "99+" : total}</span>}
       </button>
