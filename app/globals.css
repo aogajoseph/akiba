@@ -2931,3 +2931,14 @@ html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code > spa
     color: #304438 !important;
   }
 }
+
+
+/* Keep the account-settings avatar initials legible when no photo is set. */
+.ak-workspace-app .ak-topbar-avatar:not(img) {
+  display: grid;
+  place-items: center;
+  background: #fce8f2;
+  color: #7b1745;
+  font-size: 12px;
+  font-weight: 700;
+}
