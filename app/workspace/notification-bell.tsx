@@ -97,7 +97,7 @@ export default function NotificationBell({ unreadCount: initialUnreadCount, noti
         aria-label={unreadCount > 0 ? "Notifications, " + unreadCount + " unread" : "Notifications"}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => { const next = !open; setOpen(next); if (next) window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "notifications" })); }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
         {unreadCount > 0 && <span className="ak-notification-bell-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
