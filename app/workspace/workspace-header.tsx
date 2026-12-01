@@ -134,7 +134,6 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
           </div>
         )}
       </div>
-      <div className="ak-topbar-context"><strong>Your workspace</strong><span>Groups, conversations, and shared plans</span></div>
       <div className="ak-topbar-right">
         {controls}
         <div className="ak-workspace-account-menu" ref={accountRef}>
