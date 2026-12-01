@@ -2961,3 +2961,9 @@ html[data-akiba-theme="system"] .ak-profile-preview-dialog .ak-profile-preview-c
   color: #176b50 !important;
   background: #eaf4ed;
 }
+
+/* Keep the deletion confirmation check visible against its existing icon background. */
+html[data-akiba-theme="dark"] .ak-account-deleted-card .ak-account-deleted-mark,
+html[data-akiba-theme="system"] .ak-account-deleted-card .ak-account-deleted-mark {
+  color: #176b50 !important;
+}
