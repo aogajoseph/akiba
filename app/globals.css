@@ -2967,3 +2967,10 @@ html[data-akiba-theme="dark"] .ak-account-deleted-card .ak-account-deleted-mark,
 html[data-akiba-theme="system"] .ak-account-deleted-card .ak-account-deleted-mark {
   color: #176b50 !important;
 }
+
+/* Keep no-photo identity initials readable in the workspace sidebar only. */
+html[data-akiba-theme="dark"] .ak-workspace-sidebar .ak-sidebar-user .ak-avatar-fallback,
+html[data-akiba-theme="system"] .ak-workspace-sidebar .ak-sidebar-user .ak-avatar-fallback {
+  color: #7b1745 !important;
+  background: #fce8f2;
+}
