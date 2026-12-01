@@ -2942,3 +2942,22 @@ html[data-akiba-theme="system"] .profile-setup-shell .profile-country-code > spa
   font-size: 12px;
   font-weight: 700;
 }
+
+
+/* Restore contrast only on profile initials that are covered by the dark-theme
+   panel text rule. Uploaded photos and surrounding profile content are untouched. */
+html[data-akiba-theme="dark"] .ak-dashboard .ak-topbar-avatar:not(img),
+html[data-akiba-theme="system"] .ak-dashboard .ak-topbar-avatar:not(img) {
+  color: #7b1745 !important;
+  background: #fce8f2;
+}
+html[data-akiba-theme="dark"] .ak-dashboard .ak-settings-image-preview .ak-settings-page-image,
+html[data-akiba-theme="system"] .ak-dashboard .ak-settings-image-preview .ak-settings-page-image {
+  color: #7b1745 !important;
+  background: #fce8f2;
+}
+html[data-akiba-theme="dark"] .ak-profile-preview-dialog .ak-profile-preview-card .ak-profile-preview-fallback,
+html[data-akiba-theme="system"] .ak-profile-preview-dialog .ak-profile-preview-card .ak-profile-preview-fallback {
+  color: #176b50 !important;
+  background: #eaf4ed;
+}
