@@ -64,6 +64,16 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
   }, [trimmedQuery]);
 
   useEffect(() => {
+    const onOverlay = (event: Event) => {
+      const source = (event as CustomEvent<string>).detail;
+      if (source !== "account") setAccountOpen(false);
+      if (source !== "search") setSearchOpen(false);
+    };
+    window.addEventListener("akiba:workspace-overlay", onOverlay);
+    return () => window.removeEventListener("akiba:workspace-overlay", onOverlay);
+  }, []);
+
+  useEffect(() => {
     if (!searchOpen && !accountOpen) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
