@@ -3038,3 +3038,34 @@ html[data-akiba-theme="system"] .ak-workspace-sidebar .ak-sidebar-user .ak-avata
  .ak-workspace-search-field input{font-size:10px}
  .ak-workspace-search-field svg{width:16px;height:16px;flex-basis:16px}
 }
+
+/* Mobile trays are viewport-anchored, not anchored to the individual bell. */
+@media(max-width:760px){
+ .ak-workspace-polished-topbar .ak-notification-tray,
+ .ak-workspace-polished-topbar .ak-message-tray,
+ .ak-workspace-polished-topbar .ak-workspace-account-tray{
+   position:fixed;
+   top:80px;
+   right:max(12px,env(safe-area-inset-right));
+   left:auto;
+   width:min(360px,calc(100vw - 24px));
+   max-width:calc(100vw - 24px);
+   max-height:calc(100dvh - 92px);
+   box-sizing:border-box;
+ }
+ .ak-workspace-polished-topbar .ak-notification-tray-list{
+   max-height:calc(100dvh - 205px);
+   overflow-y:auto;
+ }
+}
+@media(max-width:760px) and (max-height:500px){
+ .ak-workspace-polished-topbar .ak-notification-tray,
+ .ak-workspace-polished-topbar .ak-message-tray,
+ .ak-workspace-polished-topbar .ak-workspace-account-tray{
+   top:calc(68px + 8px);
+   max-height:calc(100dvh - 82px);
+ }
+ .ak-workspace-polished-topbar .ak-notification-tray-list{
+   max-height:calc(100dvh - 185px);
+ }
+}
