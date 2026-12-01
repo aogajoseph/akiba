@@ -112,14 +112,13 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
           <input
             type="search"
             value={query}
-            placeholder="Search your groups"
+            placeholder="Find groups..."
             aria-label="Search your groups"
             aria-expanded={searchOpen}
             aria-controls="ak-workspace-search-results"
             onFocus={() => { setSearchOpen(true); setAccountOpen(false); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
             onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
           />
-          <kbd>Ctrl/⌘ K</kbd>
         </label>
         {searchOpen && trimmedQuery && (
           <div className="ak-workspace-search-results" id="ak-workspace-search-results" role="listbox" aria-label="Group search results">
