@@ -98,8 +98,8 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             aria-label="Search your groups"
             aria-expanded={searchOpen}
             aria-controls="ak-workspace-search-results"
-            onFocus={() => setSearchOpen(true)}
-            onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); }}
+            onFocus={() => { setSearchOpen(true); setAccountOpen(false); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
+            onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
           />
           <kbd>⌘ K</kbd>
         </label>
@@ -120,7 +120,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
       <div className="ak-topbar-right">
         {controls}
         <div className="ak-workspace-account-menu" ref={accountRef}>
-          <button className="ak-topbar-avatar ak-workspace-account-trigger" type="button" aria-label="Open account menu" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((value) => !value); setSearchOpen(false); }}>
+          <button className="ak-topbar-avatar ak-workspace-account-trigger" type="button" aria-label="Open account menu" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { const next = !accountOpen; setAccountOpen(next); setSearchOpen(false); if (next) window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "account" })); }}>
             {avatarUrl ? <img src={avatarUrl} alt="" /> : initials}
           </button>
           {accountOpen && <div className="ak-workspace-account-tray" role="menu" aria-label="Account menu">
