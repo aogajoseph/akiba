@@ -80,11 +80,7 @@ export default async function WorkspacePage() {
 
       <NotificationRealtime />
       <section className="ak-main">
-        <WorkspaceHeader displayName={displayName} username={profile.username} avatarUrl={avatarUrl} />
-        <div className="ak-workspace-header-live-controls" aria-label="Notifications and messages">
-          <NotificationBell unreadCount={unreadNotificationCount} notifications={notificationRows.slice(0, 5)} />
-          <MessageBell />
-        </div>
+        <WorkspaceHeader displayName={displayName} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={unreadNotificationCount} notifications={notificationRows.slice(0, 5)} /><MessageBell /></>} />
 
         <div className="ak-dashboard-content">
           <div className="ak-welcome">
