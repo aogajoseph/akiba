@@ -29,6 +29,14 @@ export default function NotificationBell({ unreadCount: initialUnreadCount, noti
 
 
   useEffect(() => {
+    const onOverlay = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== "notifications") setOpen(false);
+    };
+    window.addEventListener("akiba:workspace-overlay", onOverlay);
+    return () => window.removeEventListener("akiba:workspace-overlay", onOverlay);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (!trayRootRef.current?.contains(event.target as Node)) setOpen(false);
