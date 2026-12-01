@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth-actions";
 import { createClient } from "@/lib/supabase/client";
@@ -11,9 +12,10 @@ type Props = {
   displayName: string;
   username: string | null;
   avatarUrl: string | null;
+  controls: ReactNode;
 };
 
-export default function WorkspaceHeader({ displayName, username, avatarUrl }: Props) {
+export default function WorkspaceHeader({ displayName, username, avatarUrl, controls }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GroupResult[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -116,6 +118,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl }: Pr
       </div>
       <div className="ak-topbar-context"><strong>Your workspace</strong><span>Groups, conversations, and shared plans</span></div>
       <div className="ak-topbar-right">
+        {controls}
         <div className="ak-workspace-account-menu" ref={accountRef}>
           <button className="ak-topbar-avatar ak-workspace-account-trigger" type="button" aria-label="Open account menu" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => { setAccountOpen((value) => !value); setSearchOpen(false); }}>
             {avatarUrl ? <img src={avatarUrl} alt="" /> : initials}
