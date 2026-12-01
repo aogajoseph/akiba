@@ -28,6 +28,18 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
   const trimmedQuery = query.trim();
 
   useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
+
+  useEffect(() => {
     if (!trimmedQuery) {
       setResults([]);
       setSearching(false);
@@ -95,7 +107,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
     };
   }, [searchOpen, accountOpen]);
 
-  const initials = displayName.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
+  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
 
   return (
     <header className="ak-topbar ak-workspace-polished-topbar">
