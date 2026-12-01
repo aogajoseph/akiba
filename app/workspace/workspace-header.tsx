@@ -40,12 +40,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
   }, []);
 
   useEffect(() => {
-    if (!trimmedQuery) {
-      setResults([]);
-      setSearching(false);
-      setSearchError(false);
-      return;
-    }
+    if (!trimmedQuery) return;
     let active = true;
     const timer = window.setTimeout(async () => {
       setSearching(true);
