@@ -23,6 +23,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
   const [searchError, setSearchError] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const trimmedQuery = query.trim();
 
@@ -111,7 +112,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             onFocus={() => { setSearchOpen(true); setAccountOpen(false); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
             onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
           />
-          <kbd>⌘ K</kbd>
+          <kbd>Ctrl/⌘ K</kbd>
         </label>
         {searchOpen && trimmedQuery && (
           <div className="ak-workspace-search-results" id="ak-workspace-search-results" role="listbox" aria-label="Group search results">
