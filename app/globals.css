@@ -2980,8 +2980,8 @@ html[data-akiba-theme="system"] .ak-workspace-sidebar .ak-sidebar-user .ak-avata
 /* Workspace dashboard header: compact search, predictable tray geometry, and an accessible account menu. */
 .ak-workspace-polished-topbar{justify-content:flex-start;gap:clamp(12px,2vw,26px)}
 .ak-workspace-header-search{position:relative;flex:1 1 420px;min-width:0;max-width:520px}
-.ak-workspace-search-field{display:flex;align-items:center;gap:11px;min-height:42px;padding:0 13px;border:1px solid #e4e8e5;border-radius:12px;background:#fff;color:#738078;transition:border-color .15s ease,box-shadow .15s ease}
-.ak-workspace-search-field:focus-within{border-color:#9bcdb5;box-shadow:0 0 0 3px #9bcdb522}
+.ak-workspace-search-field{display:flex;align-items:center;gap:11px;min-height:42px;padding:0 2px;border:0;border-bottom:1px solid #dce4de;border-radius:0;background:transparent;color:#738078;transition:border-color .15s ease}
+.ak-workspace-search-field:focus-within{border-bottom-color:#4f9870;box-shadow:none}
 .ak-workspace-search-field svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ak-workspace-search-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#293b30;font-size:11px}
 .ak-workspace-search-field input::placeholder{color:#909b94}
