@@ -137,7 +137,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             {searching ? <p role="status">Searching for “{trimmedQuery}”…</p> : searchError ? <p role="alert">Search is temporarily unavailable. Try again.</p> : null}
             <section className="ak-discovery-result-section" aria-label="People">
               <h3>People</h3>
-              {!searching && !searchError && people.length === 0 ? <p className="ak-discovery-category-empty">No people found for “{trimmedQuery}”.</p> : null}
+              {!searchError && people.length === 0 ? <p className="ak-discovery-category-empty">No people found for “{trimmedQuery}”.</p> : null}
               {people.map((person) => {
                 const photo = person.avatar_path ? createClient().storage.from("avatars").getPublicUrl(person.avatar_path).data.publicUrl : null;
                 const initial = (person.display_name || person.username || "A").trim().slice(0, 1).toUpperCase();
@@ -150,7 +150,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             </section>
             <section className="ak-discovery-result-section" aria-label="Groups">
               <h3>Groups</h3>
-              {!searching && !searchError && groups.length === 0 ? <p className="ak-discovery-category-empty">No groups found for “{trimmedQuery}”.</p> : null}
+              {!searchError && groups.length === 0 ? <p className="ak-discovery-category-empty">No groups found for “{trimmedQuery}”.</p> : null}
               {groups.map((group) => {
                 const photo = group.group_image_path ? createClient().storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
                 return <Link className="ak-discovery-result" key={group.result_id} href={"/workspace/discover/groups/" + group.result_id} onClick={() => { setSearchOpen(false); setQuery(""); }}>
