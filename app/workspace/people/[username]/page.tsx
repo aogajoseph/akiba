@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileContactList } from "@/app/workspace/profile/profile-contact-list";
+import InviteToGroups from "./invite-to-groups";
 
-type Props = { params: Promise<{ username: string }> };
+type Props = { params: Promise<{ username: string }>; searchParams?: Promise<{ invite?: string }> };
 type PublicProfile = {
   display_name: string;
   username: string;
@@ -17,8 +18,9 @@ type PublicProfile = {
   location_visible: boolean;
 };
 
-export default async function AkibaPublicProfilePage({ params }: Props) {
+export default async function AkibaPublicProfilePage({ params, searchParams }: Props) {
   const { username } = await params;
+  const query = searchParams ? await searchParams : {};
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/login");
@@ -34,6 +36,14 @@ export default async function AkibaPublicProfilePage({ params }: Props) {
   const profile = (Array.isArray(data) ? data[0] : null) as PublicProfile | null;
   if (!profile) notFound();
 
+  const [{ data: viewerProfile }, { data: viewerMemberships }] = await Promise.all([
+    supabase.from("akiba_profiles").select("username").eq("user_id", user.id).maybeSingle(),
+    supabase.from("akiba_group_memberships").select("group_id").eq("user_id", user.id).eq("status", "active"),
+  ]);
+  const groupIds = (viewerMemberships ?? []).map((membership) => membership.group_id);
+  const { data: viewerGroups } = groupIds.length
+    ? await supabase.from("akiba_groups").select("id,name").in("id", groupIds).eq("status", "active").order("name")
+    : { data: [] };
   const avatarUrl = profile.avatar_path
     ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl
     : null;
@@ -47,6 +57,9 @@ export default async function AkibaPublicProfilePage({ params }: Props) {
           <div className="ak-welcome">
             <div><div className="ak-eyebrow">AKIBA MEMBER</div><h1>Profile</h1><p>Profile information shared with other Akiba users.</p></div>
           </div>
+          {query.invite === "sent" ? <p className="ak-settings-success" role="status">Invitation sent to their Akiba account.</p> : null}
+          {query.invite === "partial" ? <p className="ak-finance-error" role="alert">Some invitations were sent. Please check your group invitations before trying again.</p> : null}
+          {query.invite === "failed" || query.invite === "invalid" ? <p className="ak-finance-error" role="alert">No invitations were sent. Check your group selection and try again.</p> : null}
           <section className="ak-panel ak-public-profile-card">
             <div className="ak-public-profile-identity">
               {avatarUrl ? <img className="ak-public-profile-avatar" src={avatarUrl} alt="" /> : <span className="ak-public-profile-avatar ak-public-profile-fallback">{initial}</span>}
@@ -61,6 +74,7 @@ export default async function AkibaPublicProfilePage({ params }: Props) {
               location={profile.location} locationVisible={profile.location_visible}
             />
           </section>
+          {viewerProfile?.username && viewerProfile.username !== profile.username ? <InviteToGroups username={profile.username} groups={(viewerGroups ?? []) as { id: string; name: string }[]} /> : null}
           <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
         </div>
       </section>

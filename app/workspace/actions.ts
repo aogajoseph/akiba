@@ -20,6 +20,7 @@ export async function createGroup(formData: FormData) {
   const groupType = String(formData.get("group_type") ?? "");
   const currencyCode = String(formData.get("currency_code") ?? "").trim().toUpperCase();
   const description = String(formData.get("description") ?? "").trim();
+  const isDiscoverable = String(formData.get("is_discoverable") ?? "") === "true";
   const targetRaw = String(formData.get("target_amount") ?? "").trim();
   const eventDate = String(formData.get("event_date") ?? "").trim();
   const eventLocation = String(formData.get("event_location") ?? "").trim();
@@ -61,6 +62,7 @@ export async function createGroup(formData: FormData) {
 
   const { error } = await supabase.from("akiba_groups").insert({
     id: groupId, name, purpose, group_type: groupType, currency_code: currencyCode, description,
+    is_discoverable: isDiscoverable,
     target_amount: targetAmount, event_date: purpose === "event" ? eventDate || null : null, event_location: purpose === "event" ? eventLocation || null : null, deadline: deadline || null,
     contribution_frequency: null, group_image_path: imagePath,
   });
@@ -804,4 +806,77 @@ export async function submitGroupReport(formData: FormData) {
 
   revalidatePath("/workspace/groups/" + groupId);
   redirect(returnPath + "?submitted=1");
+}
+
+
+export async function setGroupDiscoverability(formData: FormData) {
+  const groupId = String(formData.get("group_id") ?? "");
+  const enabled = String(formData.get("is_discoverable") ?? "") === "true";
+  if (!/^[0-9a-f-]{36}$/i.test(groupId)) redirect("/workspace/groups");
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login");
+  const { error } = await supabase.rpc("akiba_set_group_discoverability", {
+    p_group_id: groupId,
+    p_enabled: enabled,
+  });
+  if (error) redirect("/workspace/groups/" + groupId + "/settings?error=" + encodeURIComponent("The discovery setting could not be updated. Only the Group Creator can change it."));
+  revalidatePath("/workspace/groups/" + groupId + "/settings");
+  revalidatePath("/workspace");
+  redirect("/workspace/groups/" + groupId + "/settings?discoverability=saved");
+}
+
+export async function sendGroupInvitationsByUsername(formData: FormData) {
+  const username = String(formData.get("username") ?? "").trim().replace(/^@/, "").toLowerCase();
+  const groupIds = [...new Set(formData.getAll("group_id").map((value) => String(value)))];
+  const returnPath = "/workspace/people/" + encodeURIComponent(username);
+  if (!/^[a-z][a-z0-9_]{2,19}$/.test(username) || groupIds.length < 1 || groupIds.length > 10 ||
+      groupIds.some((id) => !/^[0-9a-f-]{36}$/i.test(id))) {
+    redirect(returnPath + "?invite=invalid");
+  }
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login?next=" + encodeURIComponent(returnPath));
+
+  let sent = 0;
+  for (const groupId of groupIds) {
+    const token = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabase.rpc("akiba_create_discovery_group_invitation", {
+      p_group_id: groupId,
+      p_username: username,
+      p_token_hash: tokenHash,
+      p_expires_at: expiresAt,
+    });
+    if (!error && data) sent += 1;
+  }
+  revalidatePath("/workspace/groups");
+  revalidatePath("/workspace/invitations");
+  if (sent === groupIds.length) redirect(returnPath + "?invite=sent");
+  if (sent > 0) redirect(returnPath + "?invite=partial");
+  redirect(returnPath + "?invite=failed");
+}
+
+
+export async function requestPublicGroupJoin(formData: FormData) {
+  const groupId = String(formData.get("group_id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(groupId)) redirect("/workspace");
+  const returnPath = "/workspace/discover/groups/" + groupId;
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login?next=" + encodeURIComponent(returnPath));
+  const { data: requestId, error } = await supabase.rpc("akiba_request_public_group_join", { p_group_id: groupId });
+  if (error || !requestId) {
+    const message = error?.message.includes("already a member")
+      ? "You are already a member of this group."
+      : error?.message.includes("blocked")
+        ? "You cannot request to join this group."
+        : error?.message.includes("capacity")
+          ? "This group has reached its membership limit."
+          : "Your join request could not be submitted. Please try again.";
+    redirect(returnPath + "?error=" + encodeURIComponent(message));
+  }
+  revalidatePath("/workspace");
+  redirect(returnPath + "?requested=1");
 }
