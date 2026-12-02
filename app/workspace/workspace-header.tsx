@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth-actions";
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export default function WorkspaceHeader({ displayName, username, avatarUrl, controls }: Props) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [people, setPeople] = useState<DiscoveryResult[]>([]);
   const [groups, setGroups] = useState<DiscoveryResult[]>([]);
@@ -129,6 +131,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             aria-label="Search people and groups"
             aria-expanded={searchOpen}
             aria-controls="ak-workspace-search-results"
+            onKeyDown={(event) => { if (event.key === "Enter" && trimmedQuery.length >= 2) { event.preventDefault(); setSearchOpen(false); router.push("/workspace/discover?query=" + encodeURIComponent(trimmedQuery)); } }}
             onFocus={() => { setSearchOpen(true); setAccountOpen(false); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
             onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
           />
