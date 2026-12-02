@@ -857,3 +857,26 @@ export async function sendGroupInvitationsByUsername(formData: FormData) {
   if (sent > 0) redirect(returnPath + "?invite=partial");
   redirect(returnPath + "?invite=failed");
 }
+
+
+export async function requestPublicGroupJoin(formData: FormData) {
+  const groupId = String(formData.get("group_id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(groupId)) redirect("/workspace");
+  const returnPath = "/workspace/discover/groups/" + groupId;
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect("/login?next=" + encodeURIComponent(returnPath));
+  const { data: requestId, error } = await supabase.rpc("akiba_request_public_group_join", { p_group_id: groupId });
+  if (error || !requestId) {
+    const message = error?.message.includes("already a member")
+      ? "You are already a member of this group."
+      : error?.message.includes("blocked")
+        ? "You cannot request to join this group."
+        : error?.message.includes("capacity")
+          ? "This group has reached its membership limit."
+          : "Your join request could not be submitted. Please try again.";
+    redirect(returnPath + "?error=" + encodeURIComponent(message));
+  }
+  revalidatePath("/workspace");
+  redirect(returnPath + "?requested=1");
+}
