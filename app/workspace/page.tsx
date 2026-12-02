@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell, { type NotificationBellItem } from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationActivityLink from "@/app/workspace/notification-activity-link";
 
 type Group = {
@@ -79,11 +80,7 @@ export default async function WorkspacePage() {
 
       <NotificationRealtime />
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-topbar-context"><strong>Your workspace</strong><span>Groups, conversations, and shared plans</span></div>
-          <div className="ak-topbar-right"><NotificationBell unreadCount={unreadNotificationCount} notifications={notificationRows.slice(0, 5)} /><MessageBell /><div className="ak-topbar-avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials(displayName)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={displayName} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={unreadNotificationCount} notifications={notificationRows.slice(0, 5)} /><MessageBell /></>} />
 
         <div className="ak-dashboard-content">
           <div className="ak-welcome">
