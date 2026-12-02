@@ -6,7 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/auth-actions";
 import { createClient } from "@/lib/supabase/client";
 
-type GroupResult = { id: string; name: string; description: string | null };
+type DiscoveryResult = {
+  result_type: "person" | "group"; result_id: string | null;
+  username: string | null; display_name: string | null; avatar_path: string | null; bio: string | null;
+  group_name: string | null; group_description: string | null; group_purpose: string | null;
+  group_type: string | null; group_image_path: string | null;
+  creator_username: string | null; creator_display_name: string | null; creator_avatar_path: string | null;
+  member_count: number | string | null; join_status: string | null; sort_rank: number;
+};
 
 type Props = {
   displayName: string;
@@ -17,7 +24,7 @@ type Props = {
 
 export default function WorkspaceHeader({ displayName, username, avatarUrl, controls }: Props) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<GroupResult[]>([]);
+  const [people, setPeople] = useState<DiscoveryResult[]>([]);\n  const [groups, setGroups] = useState<DiscoveryResult[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(false);
@@ -40,25 +47,30 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
   }, []);
 
   useEffect(() => {
-    if (!trimmedQuery) return;
+    if (!trimmedQuery) {
+      setPeople([]);
+      setGroups([]);
+      return;
+    }
     let active = true;
     const timer = window.setTimeout(async () => {
       setSearching(true);
       setSearchError(false);
       try {
         const supabase = createClient();
-        const { data, error } = await supabase
-          .from("akiba_groups")
-          .select("id,name,description")
-          .ilike("name", "%" + trimmedQuery.replace(/[\\%_]/g, "") + "%")
-          .order("created_at", { ascending: false })
-          .limit(6);
+        const { data, error } = await supabase.rpc("akiba_search_discovery", {
+          p_query: trimmedQuery,
+          p_limit: 6,
+        });
         if (!active) return;
         if (error) throw error;
-        setResults((data ?? []) as GroupResult[]);
+        const rows = (data ?? []) as DiscoveryResult[];
+        setPeople(rows.filter((row) => row.result_type === "person"));
+        setGroups(rows.filter((row) => row.result_type === "group"));
       } catch {
         if (active) {
-          setResults([]);
+          setPeople([]);
+          setGroups([]);
           setSearchError(true);
         }
       } finally {
@@ -112,8 +124,8 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
           <input
             type="search"
             value={query}
-            placeholder="Find groups..."
-            aria-label="Search your groups"
+            placeholder="Find people or groups..."
+            aria-label="Search people and groups"
             aria-expanded={searchOpen}
             aria-controls="ak-workspace-search-results"
             onFocus={() => { setSearchOpen(true); setAccountOpen(false); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
@@ -121,18 +133,35 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
           />
         </label>
         {searchOpen && trimmedQuery && (
-          <div className="ak-workspace-search-results" id="ak-workspace-search-results" role="listbox" aria-label="Group search results">
-            {searching ? <p role="status">Searching groups…</p> : searchError ? <p role="status">Search is temporarily unavailable. Try again.</p> : results.length === 0 ? <p role="status">No groups found for “{trimmedQuery}”.</p> : results.map((group) => (
-              <Link role="option" aria-selected="false" key={group.id} href={"/workspace/groups/" + group.id} onClick={() => { setSearchOpen(false); setQuery(""); }}>
-                <span className="ak-workspace-search-result-icon" aria-hidden="true">◎</span>
-                <span><strong>{group.name}</strong>{group.description && <small>{group.description}</small>}</span>
-                <span aria-hidden="true">↗</span>
-              </Link>
-            ))}
-            <div className="ak-workspace-search-hint">Search matches group names</div>
+          <div className="ak-workspace-search-results" id="ak-workspace-search-results" role="region" aria-label="Search & Discovery results">
+            {searching ? <p role="status">Searching people and groups…</p> : searchError ? <p role="status">Search is temporarily unavailable. Try again.</p> : people.length === 0 && groups.length === 0 ? <p role="status">No people or public groups found for “{trimmedQuery}”.</p> : <>
+              {people.length > 0 && <section className="ak-discovery-result-section" aria-label="People">
+                <h3>People</h3>
+                {people.map((person) => {
+                  const photo = person.avatar_path ? createClient().storage.from("avatars").getPublicUrl(person.avatar_path).data.publicUrl : null;
+                  const initial = (person.display_name || person.username || "A").trim().slice(0, 1).toUpperCase();
+                  return <Link className="ak-discovery-result" key={person.username} href={"/workspace/people/" + person.username} onClick={() => { setSearchOpen(false); setQuery(""); }}>
+                    {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">{initial}</span>}
+                    <span><strong>{person.display_name}</strong><small>@{person.username}{person.bio ? " · " + person.bio : ""}</small></span>
+                    <span aria-hidden="true">↗</span>
+                  </Link>;
+                })}
+              </section>}
+              {groups.length > 0 && <section className="ak-discovery-result-section" aria-label="Groups">
+                <h3>Groups</h3>
+                {groups.map((group) => {
+                  const photo = group.group_image_path ? createClient().storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+                  return <Link className="ak-discovery-result" key={group.result_id} href={"/workspace/discover/groups/" + group.result_id} onClick={() => { setSearchOpen(false); setQuery(""); }}>
+                    {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">◎</span>}
+                    <span><strong>{group.group_name}</strong><small>{group.group_description || "Public group"}{group.join_status === "pending" ? " · Join request pending" : ""}</small></span>
+                    <span aria-hidden="true">↗</span>
+                  </Link>;
+                })}
+              </section>}
+            </>}
+            <Link className="ak-discovery-see-all" href={"/workspace/discover?query=" + encodeURIComponent(trimmedQuery)} onClick={() => { setSearchOpen(false); }}>See all results for “{trimmedQuery}”</Link>
           </div>
         )}
-      </div>
       <div className="ak-topbar-right">
         {controls}
         <div className="ak-workspace-account-menu" ref={accountRef}>
