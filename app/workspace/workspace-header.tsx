@@ -24,7 +24,8 @@ type Props = {
 
 export default function WorkspaceHeader({ displayName, username, avatarUrl, controls }: Props) {
   const [query, setQuery] = useState("");
-  const [people, setPeople] = useState<DiscoveryResult[]>([]);\n  const [groups, setGroups] = useState<DiscoveryResult[]>([]);
+  const [people, setPeople] = useState<DiscoveryResult[]>([]);
+  const [groups, setGroups] = useState<DiscoveryResult[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(false);
