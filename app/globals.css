@@ -3091,3 +3091,26 @@ html[data-akiba-theme="system"] .ak-workspace-sidebar .ak-sidebar-user .ak-avata
    max-height:calc(100dvh - 84px);
  }
 }
+
+/* Dark-only fixes for the workspace search and account tray.
+   Keep the existing light-mode palette and global form styling intact. */
+html[data-akiba-theme="dark"] .ak-workspace-search-field input {
+  background:transparent !important;
+  border-color:transparent !important;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-links a,
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form button {
+  color:#d6deef;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-links a:hover {
+  background:#2b3044;
+  color:#f1f3fa;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form button {
+  color:#e7a0bc;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form button:hover {
+  background:#3a263b;
+  color:#ffd0e2;
+}
+
