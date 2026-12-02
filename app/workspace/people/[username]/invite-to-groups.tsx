@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { sendGroupInvitationsByUsername } from "@/app/workspace/actions";
 
 type GroupOption = { id: string; name: string };
@@ -13,7 +14,7 @@ export default function InviteToGroups({
     return (
       <section className="ak-panel ak-profile-invite-panel">
         <div className="ak-panel-heading"><div><h2>Invite to a group</h2><p>You need to be an active member of a group to invite someone.</p></div></div>
-        <a className="ak-panel-footer" href="/workspace/groups">View your groups</a>
+        <Link className="ak-panel-footer" href="/workspace/groups">View your groups</Link>
       </section>
     );
   }
