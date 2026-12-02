@@ -13,10 +13,11 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import GroupSettingsForm from "./group-settings-form";
+import GroupDiscoverabilityForm from "./group-discoverability-form";
 
 type Props = {
   params: Promise<{ groupId: string }>;
-  searchParams?: Promise<{ saved?: string; error?: string }>;
+  searchParams?: Promise<{ saved?: string; error?: string; discoverability?: string }>;
 };
 
 function initials(value: string) {
@@ -32,7 +33,7 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
 
   const [{ data: group, error: groupError }, { data: profile }] = await Promise.all([
     supabase.from("akiba_groups")
-      .select("id,name,purpose,group_type,description,currency_code,target_amount,event_date,event_location,deadline,group_image_path,created_by,status")
+      .select("id,name,purpose,group_type,description,currency_code,target_amount,event_date,event_location,deadline,group_image_path,created_by,status,is_discoverable")
       .eq("id", groupId)
       .maybeSingle(),
     supabase.from("akiba_profiles")
@@ -104,6 +105,7 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
 
           {query.error && <p className="ak-finance-error" role="alert">{query.error}</p>}
           {query.saved === "1" && <p className="ak-settings-success" role="status">Group settings saved successfully.</p>}
+          {query.discoverability === "saved" && <p className="ak-settings-success" role="status">Discovery setting updated.</p>}
 
           {!isCreator ? (
             <section className="ak-workspace-card ak-settings-access-warning" role="alert">
@@ -130,6 +132,8 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
               </div>
             </section>
           ) : (
+            <>
+            <GroupDiscoverabilityForm groupId={group.id} enabled={group.is_discoverable === true} />
             <GroupSettingsForm
               group={{
                 id: group.id,
@@ -146,6 +150,7 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
               imageUrl={groupImageUrl}
               currencyLocked={currencyLocked}
             />
+            </>
           )}
 
           <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
