@@ -163,6 +163,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             <Link className="ak-discovery-see-all" href={"/workspace/discover?query=" + encodeURIComponent(trimmedQuery)} onClick={() => { setSearchOpen(false); }}>See all results for “{trimmedQuery}”</Link>
           </div>
         )}
+      </div>
       <div className="ak-topbar-right">
         {controls}
         <div className="ak-workspace-account-menu" ref={accountRef}>
