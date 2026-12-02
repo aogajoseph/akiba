@@ -129,36 +129,37 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
             aria-controls="ak-workspace-search-results"
             onKeyDown={(event) => { if (event.key === "Enter" && trimmedQuery.length >= 2) { event.preventDefault(); setSearchOpen(false); router.push("/workspace/discover?query=" + encodeURIComponent(trimmedQuery)); } }}
             onFocus={() => { setSearchOpen(true); setAccountOpen(false); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
-            onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
+            onChange={(event) => { setQuery(event.target.value); setPeople([]); setGroups([]); setSearching(false); setSearchError(false); setSearchOpen(true); window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "search" })); }}
           />
         </label>
         {searchOpen && trimmedQuery && (
           <div className="ak-workspace-search-results" id="ak-workspace-search-results" role="region" aria-label="Search & Discovery results">
-            {searching ? <p role="status">Searching people and groups…</p> : searchError ? <p role="status">Search is temporarily unavailable. Try again.</p> : people.length === 0 && groups.length === 0 ? <p role="status">No people or public groups found for “{trimmedQuery}”.</p> : <>
-              {people.length > 0 && <section className="ak-discovery-result-section" aria-label="People">
-                <h3>People</h3>
-                {people.map((person) => {
-                  const photo = person.avatar_path ? createClient().storage.from("avatars").getPublicUrl(person.avatar_path).data.publicUrl : null;
-                  const initial = (person.display_name || person.username || "A").trim().slice(0, 1).toUpperCase();
-                  return <Link className="ak-discovery-result" key={person.username} href={"/workspace/people/" + person.username} onClick={() => { setSearchOpen(false); setQuery(""); }}>
-                    {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">{initial}</span>}
-                    <span><strong>{person.display_name}</strong><small>@{person.username}{person.bio ? " · " + person.bio : ""}</small></span>
-                    <span aria-hidden="true">↗</span>
-                  </Link>;
-                })}
-              </section>}
-              {groups.length > 0 && <section className="ak-discovery-result-section" aria-label="Groups">
-                <h3>Groups</h3>
-                {groups.map((group) => {
-                  const photo = group.group_image_path ? createClient().storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
-                  return <Link className="ak-discovery-result" key={group.result_id} href={"/workspace/discover/groups/" + group.result_id} onClick={() => { setSearchOpen(false); setQuery(""); }}>
-                    {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">◎</span>}
-                    <span><strong>{group.group_name}</strong><small>{group.group_description || "Public group"}{group.join_status === "pending" ? " · Join request pending" : ""}</small></span>
-                    <span aria-hidden="true">↗</span>
-                  </Link>;
-                })}
-              </section>}
-            </>}
+            {searching ? <p role="status">Searching for “{trimmedQuery}”…</p> : searchError ? <p role="alert">Search is temporarily unavailable. Try again.</p> : null}
+            <section className="ak-discovery-result-section" aria-label="People">
+              <h3>People</h3>
+              {!searching && !searchError && people.length === 0 ? <p className="ak-discovery-category-empty">No people found for “{trimmedQuery}”.</p> : null}
+              {people.map((person) => {
+                const photo = person.avatar_path ? createClient().storage.from("avatars").getPublicUrl(person.avatar_path).data.publicUrl : null;
+                const initial = (person.display_name || person.username || "A").trim().slice(0, 1).toUpperCase();
+                return <Link className="ak-discovery-result" key={person.username} href={"/workspace/people/" + person.username} onClick={() => { setSearchOpen(false); setQuery(""); }}>
+                  {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">{initial}</span>}
+                  <span><strong>{person.display_name}</strong><small>@{person.username}{person.bio ? " · " + person.bio : ""}</small></span>
+                  <span aria-hidden="true">↗</span>
+                </Link>;
+              })}
+            </section>
+            <section className="ak-discovery-result-section" aria-label="Groups">
+              <h3>Groups</h3>
+              {!searching && !searchError && groups.length === 0 ? <p className="ak-discovery-category-empty">No groups found for “{trimmedQuery}”.</p> : null}
+              {groups.map((group) => {
+                const photo = group.group_image_path ? createClient().storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+                return <Link className="ak-discovery-result" key={group.result_id} href={"/workspace/discover/groups/" + group.result_id} onClick={() => { setSearchOpen(false); setQuery(""); }}>
+                  {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">◎</span>}
+                  <span><strong>{group.group_name}</strong><small>{group.group_description || "Public group"}{group.join_status === "pending" ? " · Join request pending" : ""}</small></span>
+                  <span aria-hidden="true">↗</span>
+                </Link>;
+              })}
+            </section>
             <Link className="ak-discovery-see-all" href={"/workspace/discover?query=" + encodeURIComponent(trimmedQuery)} onClick={() => { setSearchOpen(false); }}>See all results for “{trimmedQuery}”</Link>
           </div>
         )}
