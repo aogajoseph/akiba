@@ -74,3 +74,5 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/group_reporting.test.sql
       - name: Test creator-only group settings and metadata
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/group_settings.test.sql
+      - name: Test people and public group discovery
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/search_discovery.test.sql
