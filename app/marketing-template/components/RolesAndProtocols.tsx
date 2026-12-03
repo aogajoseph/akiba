@@ -29,7 +29,7 @@ const roles = [
     Icon: GroupsOutlinedIcon,
     points: [
       'Regular participants who contribute toward the group’s purpose.',
-      'Members can flag a withdrawal they believe is suspicious, even after all Group Admins have approved it, protecting the group's finances.',
+      "Members can flag a withdrawal they believe is suspicious, even after all Group Admins have approved it, protecting the group's finances.",
     ],
   },
 ];
