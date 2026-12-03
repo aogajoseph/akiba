@@ -151,7 +151,7 @@ export default function RolesAndProtocols() {
           <Box>
             <Typography variant="h6" component="h3">Disclaimer</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1, lineHeight: 1.85 }}>
-              Before participating in a group or contributing money, carefully review the group’s purpose, leaders, and members. If you contribute money by mistake, request a reversal immediately or contact Akiba Support for assistance. If you suspect a withdrawal is suspicious, flag it in the group to protect the group's finances.
+              Before participating in a group or contributing money, carefully review the group’s purpose, leaders, and members. If you contribute money by mistake, request a reversal immediately or contact Akiba Support for assistance. If you suspect a withdrawal is suspicious, flag it in the group to protect the group&apos;s finances.
             </Typography>
           </Box>
         </Paper>
