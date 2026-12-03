@@ -7,6 +7,9 @@ import NotificationBell, { type NotificationBellItem } from "@/app/workspace/not
 import MessageBell from "@/app/workspace/message-bell";
 import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationActivityLink from "@/app/workspace/notification-activity-link";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 
 type Group = {
   id: string;
@@ -40,6 +43,14 @@ function shortDate(value: string) {
   return new Intl.DateTimeFormat("en", { day: "numeric", month: "short" }).format(new Date(value));
 }
 
+function money(minor: number, currency: string) {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(minor / 100);
+  } catch {
+    return currency + " " + (minor / 100).toLocaleString("en");
+  }
+}
+
 export default async function WorkspacePage() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -60,13 +71,61 @@ export default async function WorkspacePage() {
   const invitationRows = (invitations ?? []) as Invitation[];
   const groupIds = groupRows.map((group) => group.id);
   const groupImageUrls = new Map(groupRows.filter((group) => group.group_image_path).map((group) => [group.id, supabase.storage.from("group-images").getPublicUrl(group.group_image_path!).data.publicUrl]));
-  let messageCount: number | null = 0;
-  let messageError = false;
-  if (groupIds.length > 0) {
-    const messageCountResult = await supabase.from("akiba_group_messages").select("id", { count: "exact", head: true }).in("group_id", groupIds);
-    messageCount = messageCountResult.count;
-    messageError = Boolean(messageCountResult.error);
+
+  type LedgerEntry = { currency_code: string; direction: string; amount_minor: number };
+  type Reservation = { currency_code: string; amount_minor: number };
+  const loadLedgerEntries = async () => {
+    const rows: LedgerEntry[] = [];
+    for (let offset = 0; groupIds.length > 0; offset += 1000) {
+      const { data, error } = await supabase.from("akiba_financial_ledger_entries")
+        .select("currency_code,direction,amount_minor")
+        .in("group_id", groupIds)
+        .eq("account_code", "group_funds")
+        .order("id", { ascending: true })
+        .range(offset, offset + 999);
+      if (error) return { data: null, error };
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    return { data: rows, error: null };
+  };
+  const loadActiveReservations = async () => {
+    const rows: Reservation[] = [];
+    for (let offset = 0; groupIds.length > 0; offset += 1000) {
+      const { data, error } = await supabase.from("akiba_financial_reservations")
+        .select("currency_code,amount_minor")
+        .in("group_id", groupIds)
+        .eq("status", "active")
+        .order("id", { ascending: true })
+        .range(offset, offset + 999);
+      if (error) return { data: null, error };
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    return { data: rows, error: null };
+  };
+  const [participantResult, ledgerResult, reservationResult] = await Promise.all([
+    groupIds.length
+      ? supabase.from("akiba_group_memberships").select("id", { count: "exact", head: true }).in("group_id", groupIds).eq("status", "active")
+      : Promise.resolve({ count: 0, error: null }),
+    loadLedgerEntries(),
+    loadActiveReservations(),
+  ]);
+
+  const availableByCurrency = new Map<string, number>();
+  for (const group of groupRows) {
+    if (!availableByCurrency.has(group.currency_code)) availableByCurrency.set(group.currency_code, 0);
   }
+  for (const entry of ledgerResult.data ?? []) {
+    const amount = Number(entry.amount_minor);
+    availableByCurrency.set(entry.currency_code, (availableByCurrency.get(entry.currency_code) ?? 0) + (entry.direction === "credit" ? amount : -amount));
+  }
+  for (const reservation of reservationResult.data ?? []) {
+    availableByCurrency.set(reservation.currency_code, (availableByCurrency.get(reservation.currency_code) ?? 0) - Number(reservation.amount_minor));
+  }
+  const availableBalances = Array.from(availableByCurrency.entries())
+    .map(([currency, amount]) => money(amount, currency))
+    .join(" · ");
 
   const avatarUrl = profile.avatar_path
     ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl
@@ -84,7 +143,7 @@ export default async function WorkspacePage() {
 
         <div className="ak-dashboard-content">
           <div className="ak-welcome">
-            <div><div className="ak-eyebrow">YOUR DASHBOARD</div><h1>Welcome back, {firstName} <span aria-hidden="true">👋</span></h1><p>Here&apos;s what&apos;s happening across your groups.</p></div>
+            <div><h1>Welcome, {firstName} <span aria-hidden="true">👋</span></h1><p>See what&apos;s happening across your groups.</p></div>
             <Link href="/workspace/new" className="ak-primary"><span>＋</span> Create New Group</Link>
           </div>
 
@@ -119,9 +178,9 @@ export default async function WorkspacePage() {
           ) : null}
 
           <div className="ak-metrics">
-            <article className="ak-metric"><span className="ak-metric-icon pink">♧</span><span className="ak-metric-label">My Groups</span><strong>{groupsError ? "—" : groupRows.length}</strong><small>{groupRows.length === 1 ? "1 group to organise" : "Your shared spaces"}</small></article>
-            <article className="ak-metric"><span className="ak-metric-icon violet">▤</span><span className="ak-metric-label">Group Messages</span><strong>{messageError ? "—" : messageCount ?? 0}</strong><small>{messageError ? "Couldn't load messages" : "Messages across your groups"}</small></article>
-            <article className="ak-metric"><span className="ak-metric-icon green">↗</span><span className="ak-metric-label">Recent updates</span><strong>{notificationsError ? "—" : notificationRows.length}</strong><small>{notificationsError ? "Couldn't load updates" : "Latest 5 updates shown below"}</small></article>
+            <article className="ak-metric"><span className="ak-metric-icon pink"><GroupsOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">Groups</span><strong>{groupsError ? "—" : groupRows.length}</strong><small>Your shared spaces</small></article>
+            <article className="ak-metric"><span className="ak-metric-icon violet"><PeopleAltOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">People</span><strong>{groupsError || participantResult.error ? "—" : participantResult.count ?? 0}</strong><small>Total participants across your groups</small></article>
+            <article className="ak-metric"><span className="ak-metric-icon green"><AccountBalanceWalletOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">Balances</span><strong className="ak-metric-balance">{groupsError || ledgerResult.error || reservationResult.error ? "—" : availableBalances || "—"}</strong><small>Available for withdrawal</small></article>
           </div>
 
           <div className="ak-dashboard-grid">
