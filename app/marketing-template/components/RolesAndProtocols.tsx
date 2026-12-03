@@ -13,7 +13,7 @@ const roles = [
     title: 'Group Creator',
     Icon: ShieldOutlinedIcon,
     points: [
-      "Responsible for creating and setting up the group, appointing and demoting Group Admins, managing group settings, leading the group's purpose, requesting fund withdrawals, and deactivating the group once its purpose has been fulfilled and deactivation requirements are met.",
+      "Responsible for creating and setting up the group, appointing and demoting Group Admins, managing group settings, leading the group's purpose, requesting fund withdrawals, and deleting the group once its purpose has been fulfilled and deletion requirements are met.",
     ],
   },
   {
@@ -29,7 +29,7 @@ const roles = [
     Icon: GroupsOutlinedIcon,
     points: [
       'Regular participants who contribute toward the group’s purpose.',
-      'Members can flag a withdrawal they believe is suspicious, even after all Group Admins have approved it, triggering a protective hold for review.',
+      'Members can flag a withdrawal they believe is suspicious, even after all Group Admins have approved it, protecting the group's finances.',
     ],
   },
 ];
@@ -49,8 +49,8 @@ const protocols = [
     title: 'Outstanding contributions and funds',
     Icon: AccountBalanceWalletOutlinedIcon,
     points: [
-      'A group cannot be deactivated while its account contains funds or a financial transaction is pending.',
-      'Once all financial transactions are complete and all funds have been withdrawn, the Group Creator may deactivate the group if it is no longer needed.',
+      'A group cannot be deleted while its account contains funds, financial history or a financial transaction is pending.',
+      'Once all financial transactions are complete and all funds have been withdrawn, the Group Creator may deactivate the group if it is no longer needed. Akiba deletes it automatically after 6 months.',
     ],
   },
   {
@@ -151,7 +151,7 @@ export default function RolesAndProtocols() {
           <Box>
             <Typography variant="h6" component="h3">Disclaimer</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1, lineHeight: 1.85 }}>
-              Before participating in a group or contributing money, carefully review the group’s purpose, leaders, and members. If you contribute money by mistake, request a reversal immediately or contact Akiba Support for assistance. If you suspect a withdrawal is suspicious, flag it in the group to trigger a protective hold while the concern is reviewed.
+              Before participating in a group or contributing money, carefully review the group’s purpose, leaders, and members. If you contribute money by mistake, request a reversal immediately or contact Akiba Support for assistance. If you suspect a withdrawal is suspicious, flag it in the group to protect the group's finances.
             </Typography>
           </Box>
         </Paper>
