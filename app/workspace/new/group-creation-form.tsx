@@ -127,7 +127,7 @@ export function GroupCreationForm({ error }: { error?: string }) {
         <label><span className="ak-field-heading">Group name <em className="ak-field-meta required">Required</em></span><input name="name" value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={80} required placeholder="e.g. John's 30th Birthday" /></label>
         <label><span className="ak-field-heading">Description <small className="ak-field-meta">Optional</small></span><textarea name="description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Tell members what this group is about..." /></label>
         <label><span className="ak-field-heading">Group image <small className="ak-field-meta">Optional</small></span><small>JPG, PNG or WebP · up to 5 MB</small><input name="group_image" type="file" accept="image/png,image/jpeg,image/webp" /></label>
-        <label className="ak-discovery-choice"><input type="checkbox" name="is_discoverable" value="true" checked={isDiscoverable} onChange={(event) => setIsDiscoverable(event.target.checked)} /><span><strong>List this group in Search &amp; Discovery</strong><small>Anyone signed in can find the group and view a limited preview. The Group Creator reviews every join request.</small></span></label>
+        <label className="ak-discovery-choice"><input type="checkbox" name="is_discoverable" value="true" checked={isDiscoverable} onChange={(event) => setIsDiscoverable(event.target.checked)} /><span><strong>Make this group public</strong><small>Public groups are listed on search results.</small></span></label>
       </section>
 
       <section id="ak-create-step-1" className="ak-create-section" hidden={step !== 1}>
