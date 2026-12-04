@@ -6,6 +6,9 @@ import { EmailChangeForm } from "../profile/email-change-form";
 import { ProfileSubmitButton } from "../profile/profile-submit-button";
 import ThemePreference from "./theme-preference";
 import AccountDeletionForm from "./account-deletion-form";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
+import NotificationBell from "@/app/workspace/notification-bell";
+import MessageBell from "@/app/workspace/message-bell";
 
 type Group = {
   id: string;
@@ -82,9 +85,9 @@ export default async function AccountSettingsPage({ searchParams }: Props) {
   return (
     <main className="ak-dashboard ak-workspace-app">
       <section className="ak-main">
-        <header className="ak-topbar"><Link href="/workspace" className="ak-settings-back-link">← Back to workspace</Link><div className="ak-topbar-right">{avatarUrl ? <img className="ak-topbar-avatar" src={avatarUrl} alt="" /> : <span className="ak-topbar-avatar">{initials(displayName)}</span>}</div></header>
+        <WorkspaceHeader displayName={displayName} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
         <div className="ak-dashboard-content">
-          <div className="ak-welcome"><div><div className="ak-eyebrow">ACCOUNT</div><h1>Account Settings</h1><p>Manage your Akiba account and preferences.</p></div></div>
+          <div className="ak-welcome"><div><h1>Account Settings</h1></div></div>
           {params.error && <p className="ak-settings-inline-note" role="alert">{params.error}</p>}
           {params.success && <p className="ak-settings-success" role="status">{params.success}</p>}
           {params.deleteError && <p className="ak-settings-inline-note" role="alert">{params.deleteError}</p>}
@@ -95,7 +98,7 @@ export default async function AccountSettingsPage({ searchParams }: Props) {
           </section>
 
           <section className="ak-panel ak-settings-section" aria-labelledby="my-groups-heading">
-            <div className="ak-panel-heading"><div><h2 id="my-groups-heading">My Groups</h2><p>Every group you currently belong to, with your role and its status.</p></div><span className="ak-count-pill">{visibleMemberships.length}</span></div>
+            <div className="ak-panel-heading"><div><h2 id="my-groups-heading">My Groups</h2><p>Every group you currently belong to, with your role and the group's status.</p></div><span className="ak-count-pill">{visibleMemberships.length}</span></div>
             {membershipError || groupError ? <p className="ak-settings-inline-note" role="alert">We couldn’t load all your groups. Refresh this page to try again.</p>
               : visibleMemberships.length === 0 ? <div className="ak-workspace-empty"><strong>You don’t belong to any groups yet.</strong><p>Groups you create or join will appear here.</p><Link href="/workspace/groups">Browse My Groups</Link></div>
               : <div className="ak-account-groups-list">{visibleMemberships.map((membership) => {
@@ -115,32 +118,32 @@ export default async function AccountSettingsPage({ searchParams }: Props) {
             <div className="ak-panel-heading"><div><h2 id="account-access-heading">Account Access</h2><p>Manage the email and credentials you use to sign in to Akiba.</p></div></div>
             <div className="ak-account-access-block"><h3>Sign-in email</h3><p className="ak-account-current-email">{user.email ?? "No email address available"}</p><EmailChangeForm /></div>
             <div className="ak-settings-divider" />
-            <div className="ak-account-access-block"><h3>Password</h3><p>Choose a strong password you do not use elsewhere.</p>
+            <div className="ak-account-access-block"><h3>Update Password</h3>
               <form action={changePassword} className="ak-group-settings-form">
                 <div className="ak-settings-fields">
-                  <label className="ak-settings-field"><span>New password</span><input name="new_password" type="password" autoComplete="new-password" minLength={10} maxLength={72} required /><small>Use at least 10 characters.</small></label>
-                  <label className="ak-settings-field"><span>Confirm new password</span><input name="confirm_password" type="password" autoComplete="new-password" minLength={10} maxLength={72} required /></label>
+                  <label className="ak-settings-field"><span>New password</span><input name="new_password" type="password" autoComplete="new-password" minLength={6} maxLength={72} required /><small>Use at least 6 characters.</small></label>
+                  <label className="ak-settings-field"><span>Confirm new password</span><input name="confirm_password" type="password" autoComplete="new-password" minLength={6} maxLength={72} required /></label>
                 </div>
-                <div className="ak-settings-save-row"><p>Your password is updated through Akiba Authentication.</p><ProfileSubmitButton idle="Update password" pending="Updating password..." /></div>
+                <div className="ak-settings-save-row"><ProfileSubmitButton idle="Update password" pending="Updating password..." /></div>
               </form>
             </div>
             <div className="ak-settings-divider" />
             <div className="ak-account-access-block"><h3>Active sessions</h3><p>Sign out of other devices while keeping this session open.</p>
-              <form action={signOutOtherSessions} className="ak-group-settings-form"><div className="ak-settings-save-row"><p>Other sessions may remain active until their access tokens expire or refresh.</p><ProfileSubmitButton className="ak-settings-secondary-button ak-settings-signout-button" idle="Sign out other sessions" pending="Signing out other sessions..." /></div></form>
+              <form action={signOutOtherSessions} className="ak-group-settings-form"><div className="ak-settings-save-row"><ProfileSubmitButton className="ak-settings-secondary-button ak-settings-signout-button" idle="Sign out other sessions" pending="Signing out other sessions..." /></div></form>
             </div>
           </section>
 
           <section className="ak-panel ak-settings-section" aria-labelledby="subscription-heading">
             <div className="ak-panel-heading"><div><h2 id="subscription-heading">Subscription</h2><p>Subscription plans and account upgrades will be available in a future release.</p></div><span className="ak-account-coming-soon">Coming soon</span></div>
-            <div className="ak-account-subscription-placeholder"><span aria-hidden="true">✦</span><div><strong>Akiba subscriptions are coming soon</strong><p>Subscription management will be introduced in a future release. No payment setup is needed right now.</p></div></div>
+            <div className="ak-account-subscription-placeholder"><span aria-hidden="true">✦</span><div><strong>Akiba subscriptions are coming soon</strong></div></div>
           </section>
 
           <section className="ak-panel ak-settings-section ak-account-danger-zone" aria-labelledby="danger-zone-heading">
             <div className="ak-panel-heading"><div><h2 id="danger-zone-heading">Danger Zone</h2><p>Permanently delete your Akiba account.</p></div></div>
-            <div className="ak-account-danger-intro"><strong>Account deletion is restricted by your group responsibilities.</strong><p>You can delete your account only after you are no longer a Group Creator or Group Admin in any group that has not completed deletion.</p></div>
+            <div className="ak-account-danger-intro"><strong>You can only delete your Account when you don't belong to any Groups.</strong></div>
             {adminGroups.length > 0 && <div className="ak-account-blockers"><h3>Step down as Group Admin first</h3><p>You must relinquish the Group Admin role in every group before account deletion.</p>{adminGroups.map((membership) => { const group = groups.get(membership.group_id); return group ? <Link key={group.id} href={"/workspace/groups/" + group.id + "/membership"}>{group.name} · Manage membership →</Link> : null; })}</div>}
-            {creatorGroups.length > 0 && <div className="ak-account-blockers"><h3>Resolve groups you created</h3><p>Delete a group only when it has no financial history, pending activity or balance. Otherwise resolve outstanding activity and deactivate it; it can be deleted by the six-month retention process.</p>
-              {creatorGroups.map((group) => <div className="ak-account-owned-group" key={group.id}><strong>{group.name}</strong><small>{group.status === "deactivated" ? "Scheduled for automatic deletion " + (group.scheduled_delete_at ? formatDate(group.scheduled_delete_at) : "after six months") : "Active group · ownership must be resolved"}</small><span><Link href={"/workspace/groups/" + group.id + "/delete"}>Check deletion eligibility</Link><Link href={"/workspace/groups/" + group.id + "/membership"}>Manage / deactivate group</Link></span></div>)}
+            {creatorGroups.length > 0 && <div className="ak-account-blockers"><h3>Resolve groups you created</h3><p>Delete a group only when it has no financial history, pending transaction or balance. Otherwise, deactivate the group and Akiba will delete it after six months.</p>
+              {creatorGroups.map((group) => <div className="ak-account-owned-group" key={group.id}><strong>{group.name}</strong><small>{group.status === "deactivated" ? "Scheduled for automatic deletion " + (group.scheduled_delete_at ? formatDate(group.scheduled_delete_at) : "after six months") : "Active group"}</small><span><Link href={"/workspace/groups/" + group.id + "/delete"}>Check deletion eligibility</Link><Link href={"/workspace/groups/" + group.id + "/membership"}>Manage / deactivate group</Link></span></div>)}
             </div>}
             {!deletionDataAvailable && <p className="ak-settings-inline-note" role="alert">We could not verify your group responsibilities. Account deletion is disabled until the group list can be checked.</p>}{unresolvedCreatorMembership && creatorGroups.length === 0 && <p className="ak-settings-inline-note" role="alert">A Group Creator membership is still being cleared by the retention process. Account deletion will be available after that cleanup finishes.</p>}
             <AccountDeletionForm enabled={canDelete} />
