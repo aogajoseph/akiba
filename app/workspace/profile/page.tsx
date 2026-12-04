@@ -55,7 +55,7 @@ export default async function UserProfilePage({ searchParams }: Props) {
                 <label className="ak-settings-field"><span>@Username <em>Required</em></span><input name="username" defaultValue={profile.username ?? ""} minLength={3} maxLength={20} pattern="[a-z][a-z0-9_]{2,19}" required /><small>3–20 characters; start with a letter.</small></label>
                 <label className="ak-settings-field ak-settings-custom-value"><span>Bio <small>Optional · 160 characters</small></span><textarea name="bio" defaultValue={profile.bio ?? ""} maxLength={160} rows={3} /></label>
               </div>
-              <div className="ak-settings-save-row"><p>Display name and username are required. Photo and bio are optional.</p><ProfileSubmitButton idle="Save profile" pending="Saving profile..." /></div>
+              <div className="ak-settings-save-row"><ProfileSubmitButton idle="Save profile" pending="Saving profile..." /></div>
             </form>
           </section>
           <section className="ak-panel ak-settings-section">
