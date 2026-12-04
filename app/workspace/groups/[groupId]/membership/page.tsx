@@ -142,7 +142,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
       <NotificationRealtime />
 
       <section className="ak-main">
-        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={userAvatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
           <div className="ak-workspace-page-heading ak-membership-page-heading">
