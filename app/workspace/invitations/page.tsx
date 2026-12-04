@@ -45,11 +45,11 @@ export default async function InvitationsInboxPage({ searchParams }: Props) {
       <section className="ak-main">
         <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
         <div className="ak-dashboard-content ak-workspace-content">
-          <div className="ak-workspace-page-heading"><div><span className="ak-section-eyebrow">YOUR INVITATIONS</span><h1>Group invitations</h1><p>Invitations addressed to your Akiba account or email.</p></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
+          <div className="ak-workspace-page-heading"><div><h1>Group invitations</h1></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
           {params.error && <p className="ak-finance-error" role="alert">{params.error}</p>}
           {params.message && <p className="ak-workspace-footnote" role="status">{params.message}</p>}
           <section className="ak-workspace-card">
-            <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">PENDING</span><h2>Invitations waiting for you</h2><p>Accept to join as a regular Member, or decline to end the invitation.</p></div><span className="ak-count-pill">{invitations.length}</span></div>
+            <div className="ak-workspace-card-heading"><div></div><span className="ak-count-pill">{invitations.length}</span></div>
             {error ? <div className="ak-workspace-empty"><strong>Invitations couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
               : invitations.length === 0 ? <div className="ak-workspace-empty"><strong>No pending invitations</strong><p>When someone invites you to a group, it will appear here.</p></div>
                 : <div className="ak-workspace-member-list">{invitations.map((invite) => (
