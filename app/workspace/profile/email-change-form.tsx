@@ -31,7 +31,6 @@ export function EmailChangeForm() {
             maxLength={320}
             required
           />
-          <small>Your current sign-in email will remain active until the new address is verified.</small>
         </label>
       </div>
       {state.message && (
@@ -42,7 +41,6 @@ export function EmailChangeForm() {
         </p>
       )}
       <div className="ak-settings-save-row">
-        <p>We send a verification link. Your sign-in address changes only after confirmation.</p>
         <ProfileSubmitButton idle="Request email change" pending="Requesting email change..." />
       </div>
     </form>
