@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell, { type NotificationBellItem } from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 
@@ -70,11 +71,7 @@ export default async function NotificationsPage({ searchParams }: Props) {
     <main className="ak-dashboard ak-workspace-app">
       <NotificationRealtime />
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-workspace-top-crumb"><Link href="/workspace">Workspace</Link><span>/</span><strong>Notifications</strong></div>
-          <div className="ak-topbar-right"><NotificationBell unreadCount={unreadCount} notifications={(preview ?? []) as Notification[]} /><MessageBell /><div className="ak-topbar-avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials(profile.display_name)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={unreadCount} notifications={(preview ?? []) as Notification[]} /><MessageBell /></>} />
         <div className="ak-dashboard-content ak-workspace-content">
           <div className="ak-workspace-page-heading"><div><span className="ak-section-eyebrow">YOUR UPDATES</span><h1>Notifications</h1><p>Everything happening across your groups, in chronological order.</p></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
           {params.error ? <p className="ak-finance-error" role="alert">{params.error}</p> : null}
