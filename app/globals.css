@@ -3334,12 +3334,18 @@ html[data-akiba-theme="dark"] .ak-discovery-see-all{
   color:#85284f!important;
 }
 html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected{
-  border:2px solid #c875a2!important;
-  background-color:#30283a!important;
-  box-shadow:0 0 0 3px rgba(200,117,162,.22),0 2px 8px rgba(0,0,0,.18)!important;
+  border:2px solid #e58ab8!important;
+  background-color:#3d2c3a!important;
+  box-shadow:0 0 0 3px rgba(229,138,184,.34),0 3px 12px rgba(0,0,0,.28)!important;
+}
+html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected strong{
+  color:#fff2f8!important;
+}
+html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected small{
+  color:#e4c6d5!important;
 }
 html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected .ak-category-symbol{
-  background-color:#493047!important;
-  color:#f2c1dc!important;
+  background-color:#633b54!important;
+  color:#ffe0ef!important;
 }
 
