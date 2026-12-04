@@ -113,7 +113,7 @@ export default function NotificationBell({ unreadCount: initialUnreadCount, noti
       {open && (
         <div className="ak-notification-tray" role="dialog" aria-label="Recent notifications">
           <div className="ak-notification-tray-heading"><strong>Notifications</strong><span>{unreadCount} unread</span></div>
-          {notifications.length === 0 ? <p className="ak-notification-tray-empty">You’re all caught up.</p> : (
+          {notifications.length === 0 ? <p className="ak-notification-tray-empty">Nothing at the moment</p> : (
             <div className="ak-notification-tray-list">
               {notifications.map((item) => {
                 const isUnread = !item.read_at;
