@@ -84,13 +84,13 @@ export default async function MyGroupsPage() {
 
         <div className="ak-dashboard-content ak-workspace-content">
           <div className="ak-workspace-page-heading">
-            <div><span className="ak-section-eyebrow">YOUR WORKSPACE</span><h1>My Groups</h1><p>All the groups you created or joined, in one place.</p></div>
+            <div><h1>My Groups</h1></div>
             <Link href="/workspace/new" className="ak-primary"><span>＋</span> Create New Group</Link>
           </div>
 
           <section className="ak-workspace-card">
             <div className="ak-workspace-card-heading">
-              <div><span className="ak-section-eyebrow">GROUP DIRECTORY</span><h2>Your groups</h2><p>{groupsError ? "We couldn't confirm the full list." : groups.length + (groups.length === 1 ? " group" : " groups") + " you belong to"}</p></div>
+              <div><p>{groupsError ? "We couldn't confirm the full list." : "You belong to " + groups.length + (groups.length === 1 ? " group" : " groups")}</p></div>
               {!groupsError && <span className="ak-count-pill">{groups.length}</span>}
             </div>
             {groupsError ? <div className="ak-workspace-empty" role="alert"><strong>Your groups couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
