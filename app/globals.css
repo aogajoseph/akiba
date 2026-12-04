@@ -3323,3 +3323,23 @@ html[data-akiba-theme="dark"] .ak-discovery-see-all{
   display:block;
 }
 
+/* Make the selected group type unmistakable without overpowering the card. */
+.ak-create-form button.ak-category-option.selected{
+  border:2px solid #cf5b91!important;
+  background-color:#fff3f8!important;
+  box-shadow:0 0 0 3px rgba(207,91,145,.16),0 2px 7px rgba(93,35,65,.06)!important;
+}
+.ak-create-form button.ak-category-option.selected .ak-category-symbol{
+  background-color:#f2d6e4!important;
+  color:#85284f!important;
+}
+html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected{
+  border:2px solid #c875a2!important;
+  background-color:#30283a!important;
+  box-shadow:0 0 0 3px rgba(200,117,162,.22),0 2px 8px rgba(0,0,0,.18)!important;
+}
+html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected .ak-category-symbol{
+  background-color:#493047!important;
+  color:#f2c1dc!important;
+}
+
