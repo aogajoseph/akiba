@@ -104,7 +104,7 @@ export default async function MyGroupsPage() {
                   </Link>
                 ))}</div>}
           </section>
-          <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
+          <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
       </section>
     </main>
