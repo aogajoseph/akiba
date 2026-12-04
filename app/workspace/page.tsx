@@ -209,7 +209,7 @@ export default async function WorkspacePage() {
               <section className="ak-panel ak-account-shortcuts"><div className="ak-panel-heading"><h2>Account &amp; profile</h2></div><Link href="/workspace/profile" className="ak-quick-action"><span className="ak-quick-icon pink">♙</span><span><strong>Your profile</strong><small>Manage how group members see you</small></span><b>›</b></Link><Link href="/workspace/account-settings" className="ak-quick-action"><span className="ak-quick-icon violet">⚙</span><span><strong>Account settings</strong><small>Security and preferences</small></span><b>›</b></Link></section>
             </aside>
           </div>
-          <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
+          <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
       </section>
     </main>
