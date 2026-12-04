@@ -3349,3 +3349,9 @@ html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected
   color:#ffe0ef!important;
 }
 
+
+
+/* Account Settings: keep fallback group initials legible in dark mode. */
+html[data-akiba-theme="dark"] .ak-account-group-fallback {
+  color: #6f315f !important;
+}
