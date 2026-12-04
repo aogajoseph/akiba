@@ -43,7 +43,7 @@ export function ProfileImagePicker({ currentImage, fallback }: Props) {
       <div className="ak-settings-field">
         <span>Profile photo <small>Optional · JPG, PNG or WebP · 3 MB max</small></span>
         <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} aria-describedby={error ? "profile-photo-error" : "profile-photo-help"} />
-        <small id="profile-photo-help">{selectedFile ? "Selected: " + selectedFile.name : "Choose a photo to preview it before saving."}</small>
+        {selectedFile && <small id="profile-photo-help">Selected: {selectedFile.name}</small>}
         {error && <small id="profile-photo-error" className="ak-settings-field-error" role="alert">{error}</small>}
       </div>
     </div>
