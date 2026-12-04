@@ -76,7 +76,7 @@ export default function MessageBell() {
       </button>
       {open && <div className="ak-message-tray" role="dialog" aria-label="Unread group messages">
         <div className="ak-notification-tray-heading"><strong>Messages</strong><span>{total} unread</span></div>
-        {items.length === 0 ? <p className="ak-notification-tray-empty">You’re all caught up.</p> : <div className="ak-notification-tray-list">{items.map((item) => <Link className="ak-message-tray-item" key={item.group_id} href={"/workspace/groups/" + item.group_id + "/chat"} onClick={() => setOpen(false)}><strong>{summaryText(item)}</strong><time>{new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(item.latest_unread_at))}</time></Link>)}</div>}
+        {items.length === 0 ? <p className="ak-notification-tray-empty">Nothing at the moment</p> : <div className="ak-notification-tray-list">{items.map((item) => <Link className="ak-message-tray-item" key={item.group_id} href={"/workspace/groups/" + item.group_id + "/chat"} onClick={() => setOpen(false)}><strong>{summaryText(item)}</strong><time>{new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(item.latest_unread_at))}</time></Link>)}</div>}
         <Link className="ak-notification-tray-footer" href="/workspace/chat" onClick={() => setOpen(false)}>Open Messages inbox →</Link>
       </div>}
     </div>
