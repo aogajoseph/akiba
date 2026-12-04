@@ -40,7 +40,7 @@ export default async function UserProfilePage({ searchParams }: Props) {
       <section className="ak-main">
         <header className="ak-topbar"><Link href="/workspace" className="ak-settings-back-link">← Back to workspace</Link><div className="ak-topbar-right">{avatarUrl ? <img className="ak-topbar-avatar" src={avatarUrl} alt="" /> : <span className="ak-topbar-avatar">{profile.display_name.slice(0,1).toUpperCase()}</span>}</div></header>
         <div className="ak-dashboard-content">
-          <div className="ak-welcome"><div><div className="ak-eyebrow">ACCOUNT</div><h1>My Profile</h1><p>Manage your identity and the personal information you share on Akiba.</p></div><ProfilePreviewButton displayName={displayName} username={username} bio={profile.bio} avatarUrl={avatarUrl}
+          <div className="ak-welcome"><div><h1>My Profile</h1></div><ProfilePreviewButton displayName={displayName} username={username} bio={profile.bio} avatarUrl={avatarUrl}
             emailAddress={preview?.email_address ?? null} emailVisible={Boolean(preview?.email_visible)}
             phoneNumber={preview?.phone_number ?? null} phoneVisible={Boolean(preview?.phone_visible)}
             location={preview?.location ?? null} locationVisible={Boolean(preview?.location_visible)} /></div>
@@ -59,15 +59,15 @@ export default async function UserProfilePage({ searchParams }: Props) {
             </form>
           </section>
           <section className="ak-panel ak-settings-section">
-            <div className="ak-panel-heading"><div><h2>Contact &amp; privacy</h2><p>Keep your contact details up to date and choose who can see each detail on your Akiba profile.</p></div></div>
+            <div className="ak-panel-heading"><div><h2>Contact &amp; privacy</h2><p>Decide what other Akiba users see on your profile</p></div></div>
             {privateSettingsUnavailable ? <p className="ak-settings-inline-note" role="alert">Your private contact settings could not be loaded. Refresh the page to try again. No changes have been made.</p> : <form action={saveUserProfile} className="ak-group-settings-form">
               <div className="ak-settings-fields">
-                <label className="ak-settings-field"><span>Email address <em>Required · Sign-in</em></span><input value={user.email ?? ""} readOnly /><small>Manage your sign-in email in Account Settings.</small></label>
+                <label className="ak-settings-field"><span>Email address <em>Required · Sign-in</em></span><input value={user.email ?? ""} readOnly /></label>
                 <label className="ak-settings-field"><span>Phone number <small>Optional</small></span><input name="phone_number" type="tel" defaultValue={contact?.phone_number ?? ""} placeholder="+2547XXXXXXXX" /></label>
                 <label className="ak-settings-field"><span>General location <small>Optional · City or region only</small></span><input name="location" defaultValue={contact?.location ?? ""} maxLength={120} placeholder="e.g. Nairobi, Kenya" /></label>
               </div>
               <div className="ak-settings-fields">{select("Phone", defaults.phone)}{select("Location", defaults.location)}{select("Email", defaults.email)}</div>
-              <div className="ak-settings-save-row"><p>Only you can edit these details. Other users see each field only when its visibility setting allows it.</p><ProfileSubmitButton idle="Save contact & privacy" pending="Saving contact details..." /></div>
+              <div className="ak-settings-save-row"><ProfileSubmitButton idle="Save contact & privacy" pending="Saving contact details..." /></div>
             </form>}
           </section>
         </div>
