@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import GroupChat from "@/app/groups/[groupId]/group-chat";
@@ -51,11 +52,7 @@ export default async function GroupChatPage({ params }: Props) {
       <NotificationRealtime />
 
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-workspace-top-crumb"><Link href="/workspace/groups">My Groups</Link><span>/</span><Link href={"/workspace/groups/" + group.id}>{group.name}</Link><span>/</span><strong>Chat</strong></div>
-          <div className="ak-topbar-right"><NotificationBell /><MessageBell /><div className="ak-topbar-avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials(profile.display_name)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
           <section className="ak-finance-heading">
