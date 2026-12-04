@@ -51,7 +51,6 @@ export default function ThemePreference({ initialTheme }: { initialTheme: AkibaT
           <option value="dark">Dark theme</option>
           <option value="system">System default (Dark)</option>
         </select>
-        <small>System default uses Akiba’s dark appearance. Your preference is saved to your account and used across devices.</small>
       </label>
       {message && <p className={message.includes("saved") ? "ak-settings-success" : "ak-settings-inline-note"} role="status">{message}</p>}
     </div>
