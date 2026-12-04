@@ -16,6 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import InviteGroupModal from "./invite-group-modal";
@@ -141,11 +142,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
       <NotificationRealtime />
 
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-workspace-top-crumb"><Link href="/workspace/groups">My Groups</Link><span>/</span><Link href={"/workspace/groups/" + group.id}>{group.name}</Link><span>/</span><strong>Membership</strong></div>
-          <div className="ak-topbar-right"><NotificationBell /><MessageBell /><div className="ak-topbar-avatar">{userAvatarUrl ? <img src={userAvatarUrl} alt="" /> : initials(profile.display_name)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
           <div className="ak-workspace-page-heading ak-membership-page-heading">
