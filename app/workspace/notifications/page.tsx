@@ -73,11 +73,11 @@ export default async function NotificationsPage({ searchParams }: Props) {
       <section className="ak-main">
         <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={unreadCount} notifications={(preview ?? []) as Notification[]} /><MessageBell /></>} />
         <div className="ak-dashboard-content ak-workspace-content">
-          <div className="ak-workspace-page-heading"><div><span className="ak-section-eyebrow">YOUR UPDATES</span><h1>Notifications</h1><p>Everything happening across your groups, in chronological order.</p></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
+          <div className="ak-workspace-page-heading"><div><h1>Notifications</h1></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
           {params.error ? <p className="ak-finance-error" role="alert">{params.error}</p> : null}
           {markAllError ? <p className="ak-finance-error" role="alert">We couldn’t update your notification read status. Please refresh to try again.</p> : null}
           <section className="ak-workspace-card">
-            <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">INBOX</span><h2>All notifications</h2><p>{total} notifications · Page {page} of {totalPages}</p></div><span className="ak-count-pill">{unreadCount} unread</span></div>
+            <div className="ak-workspace-card-heading"><div><p>{total} notifications · Page {page} of {totalPages}</p></div><span className="ak-count-pill">{unreadCount} unread</span></div>
             {error ? <div className="ak-workspace-empty" role="alert"><strong>Notifications couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
               : rows.length === 0 ? <div className="ak-workspace-empty"><strong>You’re all caught up</strong><p>Invitations, membership changes and other group activity will appear here.</p></div>
                 : <div className="ak-notification-date-groups">{Array.from(grouped.entries()).map(([heading, items]) => (
