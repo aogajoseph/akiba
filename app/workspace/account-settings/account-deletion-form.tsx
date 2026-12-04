@@ -17,9 +17,8 @@ export default function AccountDeletionForm({ enabled }: { enabled: boolean }) {
         <small>Type DELETE MY ACCOUNT exactly to confirm.</small>
       </label>
       <p className="ak-settings-inline-note">For your security, account deletion requires a fresh sign-in within 15 minutes. If you signed in earlier, sign out and sign in again before continuing.</p>
-      <label className="ak-account-delete-acknowledgement"><input type="checkbox" name="acknowledge" value="yes" required /> I understand that my account will be permanently deleted and my personal profile will be removed. Financial records required by my groups will be retained with my identity anonymised.</label>
+      <label className="ak-account-delete-acknowledgement"><input type="checkbox" name="acknowledge" value="yes" required /> I understand that my account will be permanently deleted and my personal profile will be removed. Financial records required by my groups will be retained.</label>
       <DeleteButton enabled={enabled} />
-      {!enabled && <p className="ak-settings-inline-note">Resolve the group roles and ownership shown above before deleting your account.</p>}
     </form>
   );
 }
