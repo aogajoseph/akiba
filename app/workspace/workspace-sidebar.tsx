@@ -197,7 +197,7 @@ export default function WorkspaceSidebar({
           <div className="ak-sidebar-dynamic-link" title={collapsed ? "Notifications" : undefined}>
             <NotificationSidebarLink active={notificationsActive} />
           </div>
-          <div className="ak-sidebar-dynamic-link" title={collapsed ? "Chat" : undefined}>
+          <div className="ak-sidebar-dynamic-link" title={collapsed ? "Messages" : undefined}>
             <MessagesSidebarLink active={chatActive} />
           </div>
 
