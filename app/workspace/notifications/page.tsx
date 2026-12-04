@@ -79,7 +79,7 @@ export default async function NotificationsPage({ searchParams }: Props) {
           <section className="ak-workspace-card">
             <div className="ak-workspace-card-heading"><div><p>{total} notifications · Page {page} of {totalPages}</p></div><span className="ak-count-pill">{unreadCount} unread</span></div>
             {error ? <div className="ak-workspace-empty" role="alert"><strong>Notifications couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
-              : rows.length === 0 ? <div className="ak-workspace-empty"><strong>You’re all caught up</strong><p>Invitations, membership changes and other group activity will appear here.</p></div>
+              : rows.length === 0 ? <div className="ak-workspace-empty"><strong>Nothing at the moment</strong><p>Invitations, membership changes and other group activity will appear here.</p></div>
                 : <div className="ak-notification-date-groups">{Array.from(grouped.entries()).map(([heading, items]) => (
                   <section className="ak-notification-date-group" key={heading}>
                     <h3>{heading}</h3>
