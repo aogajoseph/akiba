@@ -171,7 +171,7 @@ export function GroupCreationForm({ error }: { error?: string }) {
           {eventLocation.trim() && <div><small>EVENT LOCATION</small><strong>{eventLocation.trim()}</strong></div>}
           {deadline && <div><small>CONTRIBUTION DEADLINE</small><strong>{deadline}</strong></div>}
         </div>
-        <div className="ak-private-note"><span>♙</span><div><strong>Controlled membership</strong><small>Invited people can join. Anyone with a shared group link can request to join, and the Group Creator must approve the request.</small></div></div>
+        <div className="ak-private-note"><span>♙</span><div><strong>Private membership</strong><small>Only the people in this group have access to what happens within it.</small></div></div>
         <p className="ak-create-footnote">As the Group Creator, you must appoint three Group Admins before the group can start receiving contributions.</p>
       </section>
 
