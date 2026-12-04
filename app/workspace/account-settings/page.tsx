@@ -28,6 +28,9 @@ function roleLabel(role: Membership["role"]) {
 function statusLabel(status: Group["status"]) {
   return status === "active" ? "Active" : status === "deactivated" ? "Deactivated · retention period" : "Deleted";
 }
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
+}
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(value));
 }
@@ -95,7 +98,7 @@ export default async function AccountSettingsPage({ searchParams }: Props) {
           </section>
 
           <section className="ak-panel ak-settings-section" aria-labelledby="my-groups-heading">
-            <div className="ak-panel-heading"><div><h2 id="my-groups-heading">My Groups</h2><p>Every group you currently belong to, with your role and the group's status.</p></div><span className="ak-count-pill">{visibleMemberships.length}</span></div>
+            <div className="ak-panel-heading"><div><h2 id="my-groups-heading">My Groups</h2><p>Every group you currently belong to, with your role and the group&apos;s status.</p></div><span className="ak-count-pill">{visibleMemberships.length}</span></div>
             {membershipError || groupError ? <p className="ak-settings-inline-note" role="alert">We couldn’t load all your groups. Refresh this page to try again.</p>
               : visibleMemberships.length === 0 ? <div className="ak-workspace-empty"><strong>You don’t belong to any groups yet.</strong><p>Groups you create or join will appear here.</p><Link href="/workspace/groups">Browse My Groups</Link></div>
               : <div className="ak-account-groups-list">{visibleMemberships.map((membership) => {
@@ -137,7 +140,7 @@ export default async function AccountSettingsPage({ searchParams }: Props) {
 
           <section className="ak-panel ak-settings-section ak-account-danger-zone" aria-labelledby="danger-zone-heading">
             <div className="ak-panel-heading"><div><h2 id="danger-zone-heading">Danger Zone</h2><p>Permanently delete your Akiba account.</p></div></div>
-            <div className="ak-account-danger-intro"><strong>You can only delete your Account when you don't belong to any Groups.</strong></div>
+            <div className="ak-account-danger-intro"><strong>You can only delete your Account when you don&apos;t belong to any Groups.</strong></div>
             {adminGroups.length > 0 && <div className="ak-account-blockers"><h3>Step down as Group Admin first</h3><p>You must relinquish the Group Admin role in every group before account deletion.</p>{adminGroups.map((membership) => { const group = groups.get(membership.group_id); return group ? <Link key={group.id} href={"/workspace/groups/" + group.id + "/membership"}>{group.name} · Manage membership →</Link> : null; })}</div>}
             {creatorGroups.length > 0 && <div className="ak-account-blockers"><h3>Resolve groups you created</h3><p>Delete a group only when it has no financial history, pending transaction or balance. Otherwise, deactivate the group and Akiba will delete it after six months.</p>
               {creatorGroups.map((group) => <div className="ak-account-owned-group" key={group.id}><strong>{group.name}</strong><small>{group.status === "deactivated" ? "Scheduled for automatic deletion " + (group.scheduled_delete_at ? formatDate(group.scheduled_delete_at) : "after six months") : "Active group"}</small><span><Link href={"/workspace/groups/" + group.id + "/delete"}>Check deletion eligibility</Link><Link href={"/workspace/groups/" + group.id + "/membership"}>Manage / deactivate group</Link></span></div>)}
