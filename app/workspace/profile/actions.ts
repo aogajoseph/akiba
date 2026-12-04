@@ -236,7 +236,7 @@ export async function updateAuthEmail(
 export async function changePassword(formData: FormData) {
   const password = String(formData.get("new_password") ?? "");
   const confirmation = String(formData.get("confirm_password") ?? "");
-  if (password.length < 10 || password.length > 72) accountBack("Use a password between 10 and 72 characters.");
+  if (password.length < 6 || password.length > 72) accountBack("Use a password between 6 and 72 characters.");
   if (password !== confirmation) accountBack("The passwords do not match.");
 
   const supabase = await createClient();
