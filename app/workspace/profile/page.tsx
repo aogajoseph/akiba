@@ -1,10 +1,12 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { saveUserProfile } from "./actions";
 import { ProfileSubmitButton } from "./profile-submit-button";
 import { ProfileImagePicker } from "./profile-image-picker";
 import { ProfilePreviewButton } from "./profile-preview-button";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
+import NotificationBell from "@/app/workspace/notification-bell";
+import MessageBell from "@/app/workspace/message-bell";
 
 type Props = { searchParams: Promise<{ error?: string; success?: string }> };
 
@@ -38,7 +40,7 @@ export default async function UserProfilePage({ searchParams }: Props) {
   return (
     <main className="ak-dashboard">
       <section className="ak-main">
-        <header className="ak-topbar"><Link href="/workspace" className="ak-settings-back-link">← Back to workspace</Link><div className="ak-topbar-right">{avatarUrl ? <img className="ak-topbar-avatar" src={avatarUrl} alt="" /> : <span className="ak-topbar-avatar">{profile.display_name.slice(0,1).toUpperCase()}</span>}</div></header>
+        <WorkspaceHeader displayName={displayName} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
         <div className="ak-dashboard-content">
           <div className="ak-welcome"><div><h1>My Profile</h1></div><ProfilePreviewButton displayName={displayName} username={username} bio={profile.bio} avatarUrl={avatarUrl}
             emailAddress={preview?.email_address ?? null} emailVisible={Boolean(preview?.email_visible)}
@@ -62,7 +64,7 @@ export default async function UserProfilePage({ searchParams }: Props) {
             <div className="ak-panel-heading"><div><h2>Contact &amp; privacy</h2><p>Decide what other Akiba users see on your profile</p></div></div>
             {privateSettingsUnavailable ? <p className="ak-settings-inline-note" role="alert">Your private contact settings could not be loaded. Refresh the page to try again. No changes have been made.</p> : <form action={saveUserProfile} className="ak-group-settings-form">
               <div className="ak-settings-fields">
-                <label className="ak-settings-field"><span>Email address <em>Required · Sign-in</em></span><input value={user.email ?? ""} readOnly /></label>
+                <div className="ak-settings-field"><span>Email address</span><output>{user.email ?? ""}</output><small>Manage in Account Settings</small></div>
                 <label className="ak-settings-field"><span>Phone number <small>Optional</small></span><input name="phone_number" type="tel" defaultValue={contact?.phone_number ?? ""} placeholder="+2547XXXXXXXX" /></label>
                 <label className="ak-settings-field"><span>General location <small>Optional · City or region only</small></span><input name="location" defaultValue={contact?.location ?? ""} maxLength={120} placeholder="e.g. Nairobi, Kenya" /></label>
               </div>
