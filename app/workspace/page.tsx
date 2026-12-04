@@ -179,7 +179,7 @@ export default async function WorkspacePage() {
 
           <div className="ak-metrics">
             <article className="ak-metric"><span className="ak-metric-icon pink"><GroupsOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">Groups</span><strong>{groupsError ? "—" : groupRows.length}</strong><small>Your shared spaces</small></article>
-            <article className="ak-metric"><span className="ak-metric-icon violet"><PeopleAltOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">Participants</span><strong>{groupsError || participantResult.error ? "—" : participantResult.count ?? 0}</strong><small>People across your groups</small></article>
+            <article className="ak-metric"><span className="ak-metric-icon violet"><PeopleAltOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">Participants</span><strong>{groupsError || participantResult.error ? "—" : participantResult.count ?? 0}</strong><small>Across your groups</small></article>
             <article className="ak-metric"><span className="ak-metric-icon green"><AccountBalanceWalletOutlinedIcon fontSize="small" /></span><span className="ak-metric-label">Balances</span><strong className="ak-metric-balance">{groupsError || ledgerResult.error || reservationResult.error ? "—" : availableBalances || "—"}</strong><small>Available for withdrawal</small></article>
           </div>
 
