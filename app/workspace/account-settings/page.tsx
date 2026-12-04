@@ -22,9 +22,6 @@ type Membership = { group_id: string; role: "group_creator" | "group_admin" | "m
 
 type Props = { searchParams: Promise<{ error?: string; success?: string; deleteError?: string }> };
 
-function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
-}
 function roleLabel(role: Membership["role"]) {
   return role === "group_creator" ? "Group Creator" : role === "group_admin" ? "Group Admin" : "Member";
 }
