@@ -66,6 +66,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
   ]);
   if (groupError || !group) notFound();
   if (!profile?.display_name?.trim()) redirect("/onboarding");
+  const target = group.target_amount === null ? null : Number(group.target_amount);
 
   const { data: plan } = await supabase.from("akiba_group_plan_entitlements")
     .select("max_members,required_group_admins,max_group_admins")
@@ -162,7 +163,6 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
   const categoryLabel = groupTypeLabels[group.group_type] ?? "Other";
   const groupImageUrl = group.group_image_path ? supabase.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
-  const target = group.target_amount === null ? null : Number(group.target_amount);
   const firstName = profile.display_name.trim().split(/\\s+/)[0];
   const primaryDateMeta = group.purpose === "event" && group.event_date
     ? { label: "Date", value: formatDate(group.event_date) }
