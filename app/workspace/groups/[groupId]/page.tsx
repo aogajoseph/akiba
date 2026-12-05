@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { createHash, randomBytes } from "node:crypto";
 import { notFound, redirect } from "next/navigation";
-import { setGroupAdmin } from "@/app/workspace/actions";
 import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell, { type NotificationBellItem } from "@/app/workspace/notification-bell";
@@ -10,7 +9,6 @@ import WorkspaceHeader from "@/app/workspace/workspace-header";
 import GroupWorkspaceActions from "./group-workspace-actions";
 import GroupImageLightbox from "./group-image-lightbox";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -291,7 +289,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                   <div><h2>Leadership</h2></div>
                   <span className={`ak-leadership-indicator ${leadershipReady ? "is-ready" : "is-pending"}`}><span aria-hidden="true" />{leadershipReady ? "Ready" : "In progress"}</span>
                 </div>
-                <div className="ak-leadership-progress" role="img" aria-label={`${activeGroupAdminCount} of ${requiredGroupAdmins} required Group Admins appointed`}>
+                <div className="ak-leadership-progress" role="img" aria-label={`${activeGroupAdminCount} of ${requiredGroupAdmins} Group Admins appointed`}>
                   <span style={{ width: `${Math.min(100, (activeGroupAdminCount / Math.max(1, requiredGroupAdmins)) * 100)}%` }} />
                 </div>
                 <div className="ak-leadership-count"><strong>{activeGroupAdminCount} of {requiredGroupAdmins}</strong><span>Group Admins appointed</span></div>
