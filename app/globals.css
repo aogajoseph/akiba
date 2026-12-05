@@ -3814,3 +3814,50 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-invite{background:
 html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-side-column .ak-workspace-details>div,
 html[data-akiba-theme="dark"] .ak-workspace-app #members .ak-workspace-member-list,
 html[data-akiba-theme="dark"] .ak-workspace-app #members .ak-workspace-member{border-color:#354238}
+
+
+/* Group Overview Stage 2: recent activity timeline and empty state. */
+.ak-workspace-app .ak-group-activity-card{padding:20px}
+.ak-workspace-app .ak-group-activity-list{
+  display:grid;gap:0;margin:16px 0 0;padding:0;list-style:none;
+}
+.ak-workspace-app .ak-group-activity-item{
+  position:relative;display:flex;align-items:flex-start;gap:12px;
+  min-width:0;padding:12px 0;border-bottom:1px solid #edf0ed;
+}
+.ak-workspace-app .ak-group-activity-item:first-child{padding-top:2px}
+.ak-workspace-app .ak-group-activity-item:last-child{padding-bottom:2px;border-bottom:0}
+.ak-workspace-app .ak-group-activity-icon{
+  display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;
+  border-radius:10px;background:#f0f5f0;color:#39734d;
+}
+.ak-workspace-app .ak-group-activity-icon svg{width:17px;height:17px}
+.ak-workspace-app .ak-group-activity-copy{min-width:0;padding-top:1px}
+.ak-workspace-app .ak-group-activity-copy>p{
+  margin:0;color:#303b32;font-size:11px;line-height:1.55;overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-group-activity-copy>span{
+  display:block;margin-top:5px;color:#818b83;font-size:9px;line-height:1.4;
+}
+.ak-workspace-app .ak-activity-empty{
+  display:flex;align-items:center;gap:12px;text-align:left;
+}
+.ak-workspace-app .ak-activity-empty>span{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  border-radius:10px;background:#f0f5f0;color:#39734d;
+}
+.ak-workspace-app .ak-activity-empty>span svg{width:19px;height:19px}
+.ak-workspace-app .ak-activity-empty>div{min-width:0}
+.ak-workspace-app .ak-activity-empty strong{display:block;color:#303b32;font-size:11px}
+.ak-workspace-app .ak-activity-empty p{margin:4px 0 0;color:#818b83;font-size:10px;line-height:1.55}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-item{border-color:#354238}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-icon,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty>span{background:#304638;color:#b7e2c1}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-copy>p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty strong{color:#edf3ee}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-copy>span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty p{color:#aebbb1}
+@media(max-width:640px){
+  .ak-workspace-app .ak-group-activity-card{padding:15px}
+  .ak-workspace-app .ak-group-activity-item{gap:10px;padding:11px 0}
+}
