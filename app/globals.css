@@ -3861,3 +3861,88 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty p{color:#aebb
   .ak-workspace-app .ak-group-activity-card{padding:15px}
   .ak-workspace-app .ak-group-activity-item{gap:10px;padding:11px 0}
 }
+
+
+/* Group Overview Stage 2: confirmed contribution progress and next-step guidance. */
+.ak-workspace-app .ak-overview-finance-summary{
+  display:grid;gap:17px;margin-top:18px;padding:17px;
+  border:1px solid #e8eee8;border-radius:11px;background:#f8faf8;
+}
+.ak-workspace-app .ak-overview-finance-topline{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.ak-workspace-app .ak-overview-finance-topline>div{display:grid;gap:4px;min-width:0}
+.ak-workspace-app .ak-overview-finance-topline small{
+  color:#7b857d;font-size:10px;font-weight:650;
+}
+.ak-workspace-app .ak-overview-finance-topline strong{
+  color:#26332a;font-size:clamp(20px,3vw,26px);font-weight:760;letter-spacing:-.7px;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-overview-finance-topline>div>span{
+  color:#818b83;font-size:9px;
+}
+.ak-workspace-app .ak-overview-finance-topline>.ak-finance-inline-link{
+  flex:0 0 auto;font-size:10px;font-weight:700;
+}
+.ak-workspace-app .ak-overview-target-progress{display:grid;gap:8px}
+.ak-workspace-app .ak-overview-target-progress>div:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.ak-workspace-app .ak-overview-target-progress>div:first-child span{
+  color:#737e75;font-size:10px;
+}
+.ak-workspace-app .ak-overview-target-progress>div:first-child strong{
+  color:#327347;font-size:11px;font-weight:750;
+}
+.ak-workspace-app .ak-overview-target-track{
+  height:8px;overflow:hidden;border-radius:99px;background:#e8eee8;
+}
+.ak-workspace-app .ak-overview-target-track>span{
+  display:block;height:100%;border-radius:inherit;background:#4c9561;transition:width .2s ease;
+}
+.ak-workspace-app .ak-overview-target-progress>p,
+.ak-workspace-app .ak-overview-finance-note,
+.ak-workspace-app .ak-overview-no-target{
+  margin:0;color:#7b857d;font-size:9px;line-height:1.6;
+}
+.ak-workspace-app .ak-overview-next-step{
+  padding:18px;border-color:#e5ece5!important;background:#f8faf8;
+}
+.ak-workspace-app .ak-overview-next-step h2{
+  margin:9px 0 5px;color:#26332a;font-size:14px;font-weight:730;letter-spacing:-.2px;
+}
+.ak-workspace-app .ak-overview-next-step p{
+  margin:0;color:#778178;font-size:10px;line-height:1.6;
+}
+.ak-workspace-app .ak-overview-next-step>.ak-finance-inline-link{
+  display:inline-block;margin-top:11px;font-size:10px;font-weight:700;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-summary{
+  border-color:#34483a;background:#1b251f;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-topline small,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-topline>div>span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-progress>div:first-child span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-progress>p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-note,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-no-target,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step p{
+  color:#aebbb1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-topline strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step h2{
+  color:#edf3ee;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-progress>div:first-child strong{
+  color:#b6e0c0;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-track{background:#39463c}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step{
+  border-color:#34483a!important;background:#1d2921;
+}
+@media(max-width:640px){
+  .ak-workspace-app .ak-overview-finance-summary{gap:14px;padding:13px}
+  .ak-workspace-app .ak-overview-finance-topline{align-items:flex-start;flex-direction:column;gap:8px}
+  .ak-workspace-app .ak-overview-next-step{padding:15px}
+}
