@@ -3544,3 +3544,101 @@ html[data-akiba-theme="dark"] .ak-account-group-fallback {
     right:11px;
   }
 }
+
+
+/* Group detail: show the upper cover image and provide an accessible photo zoom. */
+.ak-workspace-app .ak-workspace-banner-image {
+  background-position: center top !important;
+}
+.ak-workspace-app .ak-group-image-trigger {
+  position: relative;
+  display: block;
+  flex: 0 0 100px;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.ak-workspace-app .ak-group-image-trigger > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ak-workspace-app .ak-group-image-zoom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 16, 28, .42);
+  color: #fff;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.ak-workspace-app .ak-group-image-zoom svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ak-workspace-app .ak-group-image-trigger:hover .ak-group-image-zoom,
+.ak-workspace-app .ak-group-image-trigger:focus-visible .ak-group-image-zoom {
+  opacity: 1;
+}
+.ak-group-image-lightbox {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 10, 17, .86);
+  cursor: zoom-out;
+}
+.ak-group-image-lightbox-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: min(92vw, 1000px);
+  max-height: 90dvh;
+}
+.ak-group-image-lightbox-panel > img {
+  display: block;
+  max-width: 100%;
+  max-height: 90dvh;
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+}
+.ak-group-image-lightbox-close {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 50%;
+  background: rgba(12, 15, 24, .72);
+  color: #fff;
+  cursor: pointer;
+}
+.ak-group-image-lightbox-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@media(max-width:900px) {
+  .ak-workspace-app .ak-group-image-trigger { flex-basis: 84px; }
+}
+@media(max-width:640px) {
+  .ak-workspace-app .ak-workspace-banner-image { background-position: center top !important; }
+  .ak-workspace-app .ak-group-image-trigger { flex-basis: 60px; }
+}
