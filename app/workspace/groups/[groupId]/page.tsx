@@ -197,7 +197,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                   <div className="ak-workspace-banner-meta-row">
                     <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>{purposeLabel}</span>
                     <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg>{categoryLabel}</span>
-                    {target !== null && <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>Target Amount: {money(target, group.currency_code)}</span>}
+                    {target !== null && <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>Target Amount: {moneyMinor(targetMinor, group.currency_code)}</span>}
                   </div>
                 </div>
               </div>
