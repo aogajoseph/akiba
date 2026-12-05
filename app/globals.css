@@ -1722,7 +1722,6 @@ html[data-akiba-theme="dark"] :is(
   [class*="-card"],[class*="-panel"],[class*="-modal"],[class*="-dialog"],
   [class*="-tray"],[class*="-popover"],[class*="-menu-content"]
 ) {
-  background-color:#1a1e2d;
   border-color:#34384b;
   color:#e6eaf2;
 }
@@ -3354,4 +3353,595 @@ html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected
 /* Account Settings: keep fallback group initials legible in dark mode. */
 html[data-akiba-theme="dark"] .ak-account-group-fallback {
   color: #6f315f !important;
+}
+
+
+
+/* Group detail information hero refinement. */
+.ak-workspace-app .ak-workspace-banner{
+  min-height:236px;
+  padding:28px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:16px;
+  box-shadow:0 12px 32px rgba(29,23,55,.12);
+}
+.ak-workspace-app .ak-workspace-banner-image{
+  background-position:center 42%;
+  transform:scale(1.015);
+}
+.ak-workspace-app .ak-workspace-banner-shade{
+  background:
+    linear-gradient(90deg,rgba(18,17,43,.88) 0%,rgba(25,21,51,.72) 48%,rgba(25,21,51,.34) 100%),
+    linear-gradient(0deg,rgba(15,14,35,.48) 0%,rgba(15,14,35,.04) 76%);
+}
+.ak-workspace-hero-content{
+  align-items:center;
+  gap:22px;
+  padding-right:116px;
+}
+.ak-workspace-app .ak-workspace-group-image{
+  width:100px;
+  height:100px;
+  flex-basis:100px;
+  border:3px solid rgba(255,255,255,.96);
+  border-radius:20px;
+  box-shadow:0 8px 26px rgba(10,9,28,.32);
+}
+.ak-workspace-app .ak-workspace-group-image span{
+  color:#87315f;
+  font-size:29px;
+  letter-spacing:-1px;
+}
+.ak-workspace-app .ak-workspace-banner-copy{
+  max-width:720px;
+}
+.ak-workspace-app .ak-workspace-banner h1{
+  max-width:100%;
+  margin-bottom:9px;
+  font-size:clamp(27px,3vw,39px);
+  line-height:1.08;
+  letter-spacing:-1.15px;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-workspace-banner-copy>p{
+  max-width:620px;
+  color:rgba(255,255,255,.9);
+  font-size:13px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-workspace-banner-meta{
+  display:grid;
+  gap:8px;
+  margin-top:16px;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row:empty{
+  display:none;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row>span{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:29px;
+  max-width:100%;
+  padding:6px 10px;
+  border:1px solid rgba(255,255,255,.27);
+  border-radius:8px;
+  background:rgba(20,18,43,.35);
+  color:rgba(255,255,255,.96);
+  font-size:10px;
+  font-weight:650;
+  line-height:1.3;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  backdrop-filter:blur(8px);
+}
+.ak-workspace-app .ak-workspace-banner-meta-row>span svg{
+  display:block;
+  width:13px;
+  height:13px;
+  flex:0 0 13px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row>span:first-child{
+  border-color:rgba(255,255,255,.38);
+}
+.ak-workspace-app .ak-workspace-hero-actions{
+  top:22px;
+  right:24px;
+}
+@media(max-width:900px){
+  .ak-workspace-app .ak-workspace-banner{
+    min-height:218px;
+    padding:22px;
+  }
+  .ak-workspace-hero-content{
+    gap:16px;
+    padding-right:96px;
+  }
+  .ak-workspace-app .ak-workspace-group-image{
+    width:84px;
+    height:84px;
+    flex-basis:84px;
+    border-radius:17px;
+  }
+  .ak-workspace-app .ak-workspace-banner-copy>p{font-size:12px}
+}
+@media(max-width:640px){
+  .ak-workspace-app .ak-workspace-banner{
+    min-height:0;
+    padding:15px;
+    border-radius:13px;
+  }
+  .ak-workspace-app .ak-workspace-banner-image{
+    background-position:center 38%;
+  }
+  .ak-workspace-app .ak-workspace-banner-shade{
+    background:
+      linear-gradient(90deg,rgba(18,17,43,.9),rgba(25,21,51,.67)),
+      linear-gradient(0deg,rgba(15,14,35,.48),rgba(15,14,35,.08));
+  }
+  .ak-workspace-hero-content{
+    align-items:flex-start;
+    gap:12px;
+    padding:43px 0 0;
+  }
+  .ak-workspace-app .ak-workspace-group-image{
+    width:60px;
+    height:60px;
+    flex-basis:60px;
+    border-width:2px;
+    border-radius:13px;
+  }
+  .ak-workspace-app .ak-workspace-group-image span{
+    font-size:19px;
+  }
+  .ak-workspace-app .ak-workspace-banner-copy{
+    flex:1;
+    min-width:0;
+  }
+  .ak-workspace-app .ak-workspace-banner h1{
+    margin:0 0 7px;
+    font-size:clamp(21px,6vw,26px);
+    line-height:1.12;
+    letter-spacing:-.65px;
+  }
+  .ak-workspace-app .ak-workspace-banner-copy>p{
+    font-size:11px;
+    line-height:1.55;
+  }
+  .ak-workspace-app .ak-workspace-banner-meta{
+    gap:6px;
+    margin-top:11px;
+  }
+  .ak-workspace-app .ak-workspace-banner-meta-row{gap:6px}
+  .ak-workspace-app .ak-workspace-banner-meta-row>span{
+    min-height:26px;
+    gap:6px;
+    padding:5px 8px;
+    border-radius:7px;
+    font-size:9px;
+  }
+  .ak-workspace-app .ak-workspace-banner-meta-row>span svg{
+    width:12px;
+    height:12px;
+    flex-basis:12px;
+  }
+  .ak-workspace-app .ak-workspace-hero-actions{
+    top:11px;
+    right:11px;
+  }
+}
+
+
+/* Group detail: show the upper cover image and provide an accessible photo zoom. */
+.ak-workspace-app .ak-workspace-banner-image {
+  background-position: center top !important;
+}
+.ak-workspace-app .ak-group-image-trigger {
+  position: relative;
+  display: block;
+  flex: 0 0 100px;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.ak-workspace-app .ak-group-image-trigger > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ak-workspace-app .ak-group-image-zoom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 16, 28, .42);
+  color: #fff;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.ak-workspace-app .ak-group-image-zoom svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ak-workspace-app .ak-group-image-trigger:hover .ak-group-image-zoom,
+.ak-workspace-app .ak-group-image-trigger:focus-visible .ak-group-image-zoom {
+  opacity: 1;
+}
+.ak-group-image-lightbox {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 10, 17, .86);
+  cursor: zoom-out;
+}
+.ak-group-image-lightbox-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: min(92vw, 1000px);
+  max-height: 90dvh;
+}
+.ak-group-image-lightbox-panel > img {
+  display: block;
+  max-width: 100%;
+  max-height: 90dvh;
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .4);
+}
+.ak-group-image-lightbox-close {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 50%;
+  background: rgba(12, 15, 24, .72);
+  color: #fff;
+  cursor: pointer;
+}
+.ak-group-image-lightbox-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@media(max-width:900px) {
+  .ak-workspace-app .ak-group-image-trigger { flex-basis: 84px; }
+}
+@media(max-width:640px) {
+  .ak-workspace-app .ak-workspace-banner-image { background-position: center top !important; }
+  .ak-workspace-app .ak-group-image-trigger { flex-basis: 60px; }
+}
+
+
+/* Group detail Overview: production-focused hierarchy and compact status surfaces. */
+.ak-workspace-app .ak-workspace-summary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  margin:20px 0;
+}
+.ak-workspace-app .ak-workspace-summary-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  min-height:106px;
+  padding:18px 19px;
+  border:1px solid #e8eae7;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(27,37,30,.035);
+}
+.ak-workspace-app .ak-workspace-summary-card>div{display:grid;gap:5px;min-width:0}
+.ak-workspace-app .ak-workspace-summary-card small{
+  color:#747d75;font-size:10px;font-weight:650;letter-spacing:.025em;
+}
+.ak-workspace-app .ak-workspace-summary-card strong{
+  color:#202b23;font-size:clamp(17px,2vw,22px);font-weight:750;letter-spacing:-.55px;
+  line-height:1.15;overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-workspace-summary-card>div>span{
+  color:#858d86;font-size:10px;line-height:1.45;
+}
+.ak-workspace-app .ak-summary-icon{
+  display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+  border-radius:12px;background:#f0f5f0;color:#39734d;
+}
+.ak-workspace-app .ak-summary-icon svg{width:21px;height:21px}
+.ak-workspace-app .ak-workspace-overview-grid{
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.85fr);
+  align-items:start;gap:18px;
+}
+.ak-workspace-app .ak-workspace-primary-column,
+.ak-workspace-app .ak-workspace-side-column{display:grid;align-content:start;gap:18px;min-width:0}
+.ak-workspace-app .ak-workspace-overview-grid .ak-workspace-card{
+  margin:0;border:1px solid #e8eae7;border-radius:14px;
+  box-shadow:0 3px 12px rgba(27,37,30,.035);
+}
+.ak-workspace-app .ak-workspace-card-heading{gap:14px}
+.ak-workspace-app .ak-workspace-card-heading h2{
+  color:#202b23;font-size:17px;font-weight:730;letter-spacing:-.35px;
+}
+.ak-workspace-app .ak-workspace-card-heading p{
+  max-width:520px;color:#7b857d;font-size:11px;line-height:1.55;
+}
+.ak-workspace-app .ak-workspace-progress{padding:20px}
+.ak-workspace-app .ak-financial-overview-state{
+  display:flex;align-items:flex-start;gap:14px;margin-top:18px;padding:17px;
+  border:1px solid #e8eee8;border-radius:11px;background:#f8faf8;
+}
+.ak-workspace-app .ak-financial-overview-state>span{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border-radius:10px;background:#eaf2eb;color:#39734d;
+}
+.ak-workspace-app .ak-financial-overview-state>span svg{width:20px;height:20px}
+.ak-workspace-app .ak-financial-overview-state>div{min-width:0}
+.ak-workspace-app .ak-financial-overview-state strong{
+  display:block;margin:1px 0 6px;color:#26332a;font-size:12px;font-weight:720;
+}
+.ak-workspace-app .ak-financial-overview-state p{
+  margin:0;color:#737e75;font-size:10px;line-height:1.65;
+}
+.ak-workspace-app .ak-financial-overview-state .ak-finance-inline-link{
+  display:inline-block;margin-top:10px;font-size:10px;font-weight:700;
+}
+.ak-workspace-app .ak-leadership-status{padding:19px}
+.ak-workspace-app .ak-leadership-status .ak-workspace-card-heading{align-items:center}
+.ak-workspace-app .ak-leadership-status .ak-workspace-card-heading h2{font-size:16px}
+.ak-workspace-app .ak-leadership-indicator{
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  padding:6px 9px;border-radius:999px;font-size:9px;font-weight:700;
+}
+.ak-workspace-app .ak-leadership-indicator>span{
+  width:6px;height:6px;border-radius:50%;background:currentColor;
+}
+.ak-workspace-app .ak-leadership-indicator.is-ready{background:#edf6ef;color:#327347}
+.ak-workspace-app .ak-leadership-indicator.is-pending{background:#fff5e8;color:#98651d}
+.ak-workspace-app .ak-leadership-progress{
+  height:7px;margin:17px 0 9px;overflow:hidden;border-radius:99px;background:#edf0ed;
+}
+.ak-workspace-app .ak-leadership-progress>span{
+  display:block;height:100%;border-radius:inherit;background:#4c9561;transition:width .2s ease;
+}
+.ak-workspace-app .ak-leadership-count{
+  display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;
+}
+.ak-workspace-app .ak-leadership-count strong{color:#26332a;font-size:12px;font-weight:750}
+.ak-workspace-app .ak-leadership-count span{color:#7d877e;font-size:10px}
+.ak-workspace-app .ak-leadership-status>p{
+  margin:12px 0 0;color:#778178;font-size:10px;line-height:1.6;
+}
+.ak-workspace-app .ak-leadership-status>.ak-finance-inline-link{
+  display:inline-block;margin-top:10px;font-size:10px;font-weight:700;
+}
+.ak-workspace-app .ak-workspace-invite{
+  background:#f8faf8;border-color:#e5ece5!important;
+}
+.ak-workspace-app .ak-workspace-side-column .ak-workspace-details{gap:0}
+.ak-workspace-app .ak-workspace-side-column .ak-workspace-details>div{
+  padding:10px 0;border-bottom:1px solid #edf0ed;
+}
+.ak-workspace-app .ak-workspace-side-column .ak-workspace-details>div:last-child{border-bottom:0}
+.ak-workspace-app .ak-workspace-side-column .ak-workspace-details dt{color:#7c867e;font-size:10px}
+.ak-workspace-app .ak-workspace-side-column .ak-workspace-details dd{
+  max-width:60%;color:#303b32;font-size:10px;overflow-wrap:anywhere;
+}
+.ak-workspace-app #members .ak-workspace-card-heading{margin-bottom:14px}
+.ak-workspace-app #members .ak-workspace-member-list{border-top:1px solid #edf0ed}
+.ak-workspace-app #members .ak-workspace-member{
+  min-height:64px;padding:10px 2px;border-bottom:1px solid #edf0ed;
+}
+.ak-workspace-app #members .ak-workspace-member:last-child{border-bottom:0}
+@media(max-width:900px){
+  .ak-workspace-app .ak-workspace-overview-grid{grid-template-columns:minmax(0,1fr)}
+  .ak-workspace-app .ak-workspace-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .ak-workspace-app .ak-workspace-summary{grid-template-columns:1fr;gap:9px;margin:14px 0}
+  .ak-workspace-app .ak-workspace-summary-card{min-height:76px;padding:13px 14px;gap:12px}
+  .ak-workspace-app .ak-summary-icon{width:38px;height:38px;flex-basis:38px}
+  .ak-workspace-app .ak-workspace-summary-card strong{font-size:18px}
+  .ak-workspace-app .ak-workspace-overview-grid{gap:12px}
+  .ak-workspace-app .ak-workspace-primary-column,
+  .ak-workspace-app .ak-workspace-side-column{gap:12px}
+  .ak-workspace-app .ak-workspace-side-column{grid-template-columns:minmax(0,1fr)}
+  .ak-workspace-app .ak-workspace-progress,
+  .ak-workspace-app .ak-leadership-status{padding:15px}
+  .ak-workspace-app .ak-financial-overview-state{gap:10px;padding:13px}
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-summary-card,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-overview-grid .ak-workspace-card{
+  border-color:#344238;background:#202a23;box-shadow:0 4px 16px rgba(0,0,0,.14);
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-summary-card small,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-card-heading p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-summary-card>div>span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-leadership-count span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-leadership-status>p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-side-column .ak-workspace-details dt{
+  color:#aebbb1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-summary-card strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-card-heading h2,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-financial-overview-state strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-leadership-count strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-side-column .ak-workspace-details dd{
+  color:#edf3ee;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-summary-icon,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-financial-overview-state>span{
+  background:#304638;color:#b7e2c1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-financial-overview-state{
+  border-color:#34483a;background:#1b251f;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-financial-overview-state p{color:#aebbb1}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-leadership-progress{background:#39463c}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-leadership-indicator.is-ready{background:#294432;color:#b6e0c0}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-leadership-indicator.is-pending{background:#493b29;color:#f0cb8a}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-invite{background:#1d2921;border-color:#34483a!important}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-side-column .ak-workspace-details>div,
+html[data-akiba-theme="dark"] .ak-workspace-app #members .ak-workspace-member-list,
+html[data-akiba-theme="dark"] .ak-workspace-app #members .ak-workspace-member{border-color:#354238}
+
+
+/* Group Overview Stage 2: recent activity timeline and empty state. */
+.ak-workspace-app .ak-group-activity-card{padding:20px}
+.ak-workspace-app .ak-group-activity-list{
+  display:grid;gap:0;margin:16px 0 0;padding:0;list-style:none;
+}
+.ak-workspace-app .ak-group-activity-item{
+  position:relative;display:flex;align-items:flex-start;gap:12px;
+  min-width:0;padding:12px 0;border-bottom:1px solid #edf0ed;
+}
+.ak-workspace-app .ak-group-activity-item:first-child{padding-top:2px}
+.ak-workspace-app .ak-group-activity-item:last-child{padding-bottom:2px;border-bottom:0}
+.ak-workspace-app .ak-group-activity-icon{
+  display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;
+  border-radius:10px;background:#f0f5f0;color:#39734d;
+}
+.ak-workspace-app .ak-group-activity-icon svg{width:17px;height:17px}
+.ak-workspace-app .ak-group-activity-copy{min-width:0;padding-top:1px}
+.ak-workspace-app .ak-group-activity-copy>p{
+  margin:0;color:#303b32;font-size:11px;line-height:1.55;overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-group-activity-copy>span{
+  display:block;margin-top:5px;color:#818b83;font-size:9px;line-height:1.4;
+}
+.ak-workspace-app .ak-activity-empty{
+  display:flex;align-items:center;gap:12px;text-align:left;
+}
+.ak-workspace-app .ak-activity-empty>span{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  border-radius:10px;background:#f0f5f0;color:#39734d;
+}
+.ak-workspace-app .ak-activity-empty>span svg{width:19px;height:19px}
+.ak-workspace-app .ak-activity-empty>div{min-width:0}
+.ak-workspace-app .ak-activity-empty strong{display:block;color:#303b32;font-size:11px}
+.ak-workspace-app .ak-activity-empty p{margin:4px 0 0;color:#818b83;font-size:10px;line-height:1.55}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-item{border-color:#354238}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-icon,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty>span{background:#304638;color:#b7e2c1}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-copy>p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty strong{color:#edf3ee}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-group-activity-copy>span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-activity-empty p{color:#aebbb1}
+@media(max-width:640px){
+  .ak-workspace-app .ak-group-activity-card{padding:15px}
+  .ak-workspace-app .ak-group-activity-item{gap:10px;padding:11px 0}
+}
+
+
+/* Group Overview Stage 2: confirmed contribution progress and next-step guidance. */
+.ak-workspace-app .ak-overview-finance-summary{
+  display:grid;gap:17px;margin-top:18px;padding:17px;
+  border:1px solid #e8eee8;border-radius:11px;background:#f8faf8;
+}
+.ak-workspace-app .ak-overview-finance-topline{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.ak-workspace-app .ak-overview-finance-topline>div{display:grid;gap:4px;min-width:0}
+.ak-workspace-app .ak-overview-finance-topline small{
+  color:#7b857d;font-size:10px;font-weight:650;
+}
+.ak-workspace-app .ak-overview-finance-topline strong{
+  color:#26332a;font-size:clamp(20px,3vw,26px);font-weight:760;letter-spacing:-.7px;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-overview-finance-topline>div>span{
+  color:#818b83;font-size:9px;
+}
+.ak-workspace-app .ak-overview-finance-topline>.ak-finance-inline-link{
+  flex:0 0 auto;font-size:10px;font-weight:700;
+}
+.ak-workspace-app .ak-overview-target-progress{display:grid;gap:8px}
+.ak-workspace-app .ak-overview-target-progress>div:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.ak-workspace-app .ak-overview-target-progress>div:first-child span{
+  color:#737e75;font-size:10px;
+}
+.ak-workspace-app .ak-overview-target-progress>div:first-child strong{
+  color:#327347;font-size:11px;font-weight:750;
+}
+.ak-workspace-app .ak-overview-target-track{
+  height:8px;overflow:hidden;border-radius:99px;background:#e8eee8;
+}
+.ak-workspace-app .ak-overview-target-track>span{
+  display:block;height:100%;border-radius:inherit;background:#4c9561;transition:width .2s ease;
+}
+.ak-workspace-app .ak-overview-target-progress>p,
+.ak-workspace-app .ak-overview-finance-note,
+.ak-workspace-app .ak-overview-no-target{
+  margin:0;color:#7b857d;font-size:9px;line-height:1.6;
+}
+.ak-workspace-app .ak-overview-next-step{
+  padding:18px;border-color:#e5ece5!important;background:#f8faf8;
+}
+.ak-workspace-app .ak-overview-next-step h2{
+  margin:9px 0 5px;color:#26332a;font-size:14px;font-weight:730;letter-spacing:-.2px;
+}
+.ak-workspace-app .ak-overview-next-step p{
+  margin:0;color:#778178;font-size:10px;line-height:1.6;
+}
+.ak-workspace-app .ak-overview-next-step>.ak-finance-inline-link{
+  display:inline-block;margin-top:11px;font-size:10px;font-weight:700;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-summary{
+  border-color:#34483a;background:#1b251f;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-topline small,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-topline>div>span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-progress>div:first-child span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-progress>p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-note,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-no-target,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step p{
+  color:#aebbb1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-finance-topline strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step h2{
+  color:#edf3ee;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-progress>div:first-child strong{
+  color:#b6e0c0;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-target-track{background:#39463c}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step{
+  border-color:#34483a!important;background:#1d2921;
+}
+@media(max-width:640px){
+  .ak-workspace-app .ak-overview-finance-summary{gap:14px;padding:13px}
+  .ak-workspace-app .ak-overview-finance-topline{align-items:flex-start;flex-direction:column;gap:8px}
+  .ak-workspace-app .ak-overview-next-step{padding:15px}
 }
