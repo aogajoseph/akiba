@@ -223,24 +223,20 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
           <section className="ak-workspace-summary" aria-label="Group at a glance">
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon members" aria-hidden="true"><GroupsOutlinedIcon /></span>
-              <div><small>Active members</small><strong>{membersError ? "—" : members.length + (plan ? " / " + plan.max_members : "")}</strong><span>{membersError ? "Member count unavailable" : "Current group membership"}</span></div>
-            </article>
-            <article className="ak-workspace-summary-card">
-              <span className="ak-summary-icon target" aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span>
-              <div><small>Target amount</small><strong>{target === null ? "Not set" : money(target, group.currency_code)}</strong><span>{target === null ? "Set a shared financial goal" : "Group financial goal"}</span></div>
+              <div><small>Participants</small><strong>{membersError ? "—" : members.length}</strong></div>
             </article>
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon role" aria-hidden="true"><DashboardOutlinedIcon /></span>
-              <div><small>Your access</small><strong>{membership.role === "group_creator" ? "Creator" : membership.role === "group_admin" ? "Admin" : "Member"}</strong><span>Joined {formatDate(membership.joined_at)}</span></div>
+              <div><small>Your role</small><strong>{membership.role === "group_creator" ? "Group Creator" : membership.role === "group_admin" ? "Group Admin" : "Member"}</strong><span>Joined {formatDate(membership.joined_at)}</span></div>
             </article>
           </section>
           <div className="ak-workspace-overview-grid">
             <div className="ak-workspace-primary-column">
               <section className="ak-workspace-card ak-workspace-progress">
-                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">FINANCIALS</span><h2>Financial progress</h2><p>Keep track of the group’s goal and review recorded transactions.</p></div><Link className="ak-count-pill" href={`/workspace/groups/${group.id}/finances`}>View finances</Link></div>
+                <div className="ak-workspace-card-heading"><div><h2>Financial progress</h2></div></div>
                 {financeReadError ? <div className="ak-workspace-empty"><strong>Financial progress is temporarily unavailable</strong><p>Open Finances to review the recorded transactions. No balance has been estimated.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Open group finances →</Link></div> : <div className="ak-overview-finance-summary">
                   <div className="ak-overview-finance-topline">
-                    <div><small>Confirmed contributions</small><strong>{moneyMinor(confirmedContributionMinor, group.currency_code)}</strong><span>{confirmedContributions.length} posted {confirmedContributions.length === 1 ? "contribution" : "contributions"}</span></div>
+                    <div><small>Confirmed contributions</small><strong>{moneyMinor(confirmedContributionMinor, group.currency_code)}</strong>{confirmedContributions.length > 0 && <span>{confirmedContributions.length} posted {confirmedContributions.length === 1 ? "contribution" : "contributions"}</span>}</div>
                     <Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">View finances →</Link>
                   </div>
                   {targetMinor !== null && targetProgress !== null ? <div className="ak-overview-target-progress">
@@ -248,14 +244,12 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                     <div className="ak-overview-target-track" role="img" aria-label={`${targetProgress}% of group target reached`}><span style={{ width: `${targetProgress}%` }} /></div>
                     <p>{moneyMinor(Math.max(0, targetMinor - confirmedContributionMinor), group.currency_code)} remaining of {moneyMinor(targetMinor, group.currency_code)}</p>
                   </div> : <p className="ak-overview-no-target">Set a group target to track progress toward your shared goal.</p>}
-                  <p className="ak-overview-finance-note">Only provider-confirmed contributions posted to the group funds ledger are counted. Akiba does not hold group funds.</p>
                 </div>}
               </section>
 
               <section className="ak-workspace-card ak-group-activity-card" id="activity">
                 <div className="ak-workspace-card-heading">
-                  <div><span className="ak-section-eyebrow">GROUP HISTORY</span><h2>Recent activity</h2><p>Important updates recorded in this group.</p></div>
-                  <span className="ak-count-pill">Latest updates</span>
+                  <div><h2>Recent activity</h2></div>
                 </div>
                 {activityQueryError ? <div className="ak-workspace-empty"><strong>Activity couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
                   : groupActivity.length === 0 ? <div className="ak-workspace-empty ak-activity-empty"><span aria-hidden="true"><HistoryOutlinedIcon /></span><div><strong>No group activity yet</strong><p>Membership and group updates will appear here as they happen.</p></div></div>
@@ -272,7 +266,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
               </section>
 
               <section className="ak-workspace-card" id="members">
-                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">YOUR COMMUNITY</span><h2>Members</h2><p>Meet the people who make this group happen.</p></div><span className="ak-count-pill">{membersError ? "—" : members.length + " members"}</span></div>
+                <div className="ak-workspace-card-heading"><div><h2>Participants</h2></div><span className="ak-count-pill">{membersError ? "—" : members.length + " participants"}</span></div>
                 {membersError ? <div className="ak-workspace-empty"><strong>Members couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
                   : members.length === 0 ? <div className="ak-workspace-empty"><strong>No members to show yet</strong><p>Active group members will appear here.</p></div>
                   : <div className="ak-workspace-member-list">{members.map((member) => {
@@ -284,46 +278,31 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                         <span><strong>{name}{member.user_id === user.id ? <em>You</em> : null}</strong><small>{member.profile?.username ? "@" + member.profile.username : "Akiba member"}</small></span>
                       </Link>
                       <div className="ak-workspace-member-role"><span className={member.role !== "member" ? "admin" : ""}>{member.role === "group_creator" ? "Group Creator" : member.role === "group_admin" ? "Group Admin" : "Member"}</span>
-                      {isGroupCreator && member.role !== "group_creator" && <form action={setGroupAdmin}>
-                        <input type="hidden" name="group_id" value={group.id} />
-                        <input type="hidden" name="user_id" value={member.user_id} />
-                        <input type="hidden" name="action" value={member.role === "group_admin" ? "demote" : "appoint"} />
-                        <button type="submit" disabled={!plan || (member.role === "member" && activeGroupAdminCount >= plan.max_group_admins)}>{member.role === "group_admin" ? "Demote" : "Appoint"}</button>
-                      </form>}</div>
+</div>
                     </div>;
                   })}</div>}
                 {profilesError && !membersError && <p className="ak-workspace-footnote">Some profile details are temporarily unavailable.</p>}
-                {isGroupCreator && <p className="ak-workspace-footnote">You may appoint or demote active members as Group Admins. The launch plan allows {plan?.max_group_admins ?? "—"} Group Admins.</p>}
               </section>
             </div>
 
             <aside className="ak-workspace-side-column">
               <section className="ak-workspace-card ak-leadership-status" aria-label="Group leadership readiness">
                 <div className="ak-workspace-card-heading">
-                  <div><span className="ak-section-eyebrow">GOVERNANCE</span><h2>Leadership</h2></div>
+                  <div><h2>Leadership</h2></div>
                   <span className={`ak-leadership-indicator ${leadershipReady ? "is-ready" : "is-pending"}`}><span aria-hidden="true" />{leadershipReady ? "Ready" : "In progress"}</span>
                 </div>
                 <div className="ak-leadership-progress" role="img" aria-label={`${activeGroupAdminCount} of ${requiredGroupAdmins} required Group Admins appointed`}>
                   <span style={{ width: `${Math.min(100, (activeGroupAdminCount / Math.max(1, requiredGroupAdmins)) * 100)}%` }} />
                 </div>
-                <div className="ak-leadership-count"><strong>{activeGroupAdminCount} of {requiredGroupAdmins}</strong><span>required Group Admins appointed</span></div>
-                <p>{leadershipReady ? "The required leadership team is in place." : "Contributions remain disabled until the required Group Admins are appointed."}</p>
+                <div className="ak-leadership-count"><strong>{activeGroupAdminCount} of {requiredGroupAdmins}</strong><span>Group Admins appointed</span></div>
                 {isGroupCreator && !leadershipReady && <Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/membership`}>Manage group leadership →</Link>}
               </section>
-              <section className="ak-workspace-card ak-overview-next-step">
-                <span className="ak-section-eyebrow">SUGGESTED NEXT STEP</span>
-                {group.status !== "active" ? <><h2>Review group records</h2><p>This group is inactive. Its historical information remains available.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/finances`}>Review finances →</Link></>
-                  : isGroupCreator && !leadershipReady ? <><h2>Complete group leadership</h2><p>Appoint the required Group Admins before contributions can proceed.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/membership`}>Manage leadership →</Link></>
-                  : isGroupCreator && target === null ? <><h2>Set a group target</h2><p>A target helps members understand the group’s shared financial goal.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/settings`}>Open group settings →</Link></>
-                  : <><h2>Stay in the conversation</h2><p>Keep members aligned with the latest group discussions.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/chat`}>Open group chat →</Link></>}
-              </section>
-              <section className="ak-workspace-card ak-workspace-invite"><span className="ak-invite-symbol">＋</span><span className="ak-section-eyebrow">MAKE IT A GROUP EFFORT</span><h2>Bring your people in</h2><p>Invite people, view the membership directory and manage group roles from the Membership area.</p><Link className="ak-membership-open-link" href={`/workspace/groups/${group.id}/membership`}>Open Membership →</Link></section>
               <section className="ak-workspace-card"><div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">AT A GLANCE</span><h2>About this group</h2></div></div><dl className="ak-workspace-details">
                 <div><dt>Group type</dt><dd>{purposeLabel}</dd></div>
                 <div><dt>Category</dt><dd>{categoryLabel}</dd></div>
                 {group.purpose === "event" && group.event_location && <div><dt>Location</dt><dd>{group.event_location}</dd></div>}
                 {group.purpose === "event" && group.event_date && <div><dt>Event date</dt><dd>{formatDate(group.event_date)}</dd></div>}
-                {group.deadline && <div><dt>Deadline</dt><dd>{formatDate(group.deadline)}</dd></div>}
+                {group.deadline && <div><dt>Contributions deadline</dt><dd>{formatDate(group.deadline)}</dd></div>}
                 {target !== null && <div><dt>Target amount</dt><dd>{money(target, group.currency_code)}</dd></div>}
                 <div><dt>Currency</dt><dd>{group.currency_code}</dd></div><div><dt>Created</dt><dd>{formatDate(group.created_at)}</dd></div>
               </dl></section>
