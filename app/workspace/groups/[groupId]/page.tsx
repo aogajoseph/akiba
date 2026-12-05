@@ -48,6 +48,10 @@ function money(value: number, currency: string) {
   try { return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(value); }
   catch { return currency + " " + value.toLocaleString("en"); }
 }
+function moneyMinor(value: number, currency: string) {
+  try { return new Intl.NumberFormat("en", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value / 100); }
+  catch { return currency + " " + (value / 100).toLocaleString("en"); }
+}
 
 export default async function GroupDetailPage({ params, searchParams }: Props) {
   const { groupId } = await params;
@@ -236,13 +240,13 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                 <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">FINANCIALS</span><h2>Financial progress</h2><p>Keep track of the group’s goal and review recorded transactions.</p></div><Link className="ak-count-pill" href={`/workspace/groups/${group.id}/finances`}>View finances</Link></div>
                 {financeReadError ? <div className="ak-workspace-empty"><strong>Financial progress is temporarily unavailable</strong><p>Open Finances to review the recorded transactions. No balance has been estimated.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Open group finances →</Link></div> : <div className="ak-overview-finance-summary">
                   <div className="ak-overview-finance-topline">
-                    <div><small>Confirmed contributions</small><strong>{money(confirmedContributionMinor / 100, group.currency_code)}</strong><span>{confirmedContributions.length} posted {confirmedContributions.length === 1 ? "contribution" : "contributions"}</span></div>
+                    <div><small>Confirmed contributions</small><strong>{moneyMinor(confirmedContributionMinor, group.currency_code)}</strong><span>{confirmedContributions.length} posted {confirmedContributions.length === 1 ? "contribution" : "contributions"}</span></div>
                     <Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">View finances →</Link>
                   </div>
                   {targetMinor !== null && targetProgress !== null ? <div className="ak-overview-target-progress">
                     <div><span>Progress toward target</span><strong>{targetProgress}%</strong></div>
                     <div className="ak-overview-target-track" role="img" aria-label={`${targetProgress}% of group target reached`}><span style={{ width: `${targetProgress}%` }} /></div>
-                    <p>{money(Math.max(0, targetMinor - confirmedContributionMinor) / 100, group.currency_code)} remaining of {money(target, group.currency_code)}</p>
+                    <p>{moneyMinor(Math.max(0, targetMinor - confirmedContributionMinor), group.currency_code)} remaining of {money(target, group.currency_code)}</p>
                   </div> : <p className="ak-overview-no-target">Set a group target to track progress toward your shared goal.</p>}
                   <p className="ak-overview-finance-note">Only provider-confirmed contributions posted to the group funds ledger are counted. Akiba does not hold group funds.</p>
                 </div>}
