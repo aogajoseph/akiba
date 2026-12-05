@@ -14,6 +14,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 
 type Props = { params: Promise<{ groupId: string }>; searchParams?: Promise<{ membershipError?: string; membershipUpdated?: string }> };
 type Member = {
@@ -39,6 +40,9 @@ function initials(value: string) {
 }
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+}
+function formatActivityDate(value: string) {
+  return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 }
 function money(value: number, currency: string) {
   try { return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(value); }
@@ -91,6 +95,18 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
     const byId = new Map((profiles ?? []).map((item) => [item.user_id, item]));
     members = memberRows.map((member) => ({ ...member, profile: byId.get(member.user_id) ?? undefined }));
   }
+
+  const { data: activityRows, error: activityQueryError } = await supabase
+    .from("akiba_group_activity")
+    .select("id,actor_id,event_type,summary,occurred_at")
+    .eq("group_id", group.id)
+    .order("occurred_at", { ascending: false })
+    .limit(6);
+  const groupActivity = activityRows ?? [];
+  const activeMemberNames = new Map(members.map((member) => [
+    member.user_id,
+    member.profile?.display_name?.trim() || (member.user_id === user.id ? "You" : "A group member"),
+  ]));
 
   const activeGroupAdminCount = members.filter((member) => member.role === "group_admin").length;
   const requiredGroupAdmins = plan?.required_group_admins ?? 3;
@@ -198,6 +214,25 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
               <section className="ak-workspace-card ak-workspace-progress">
                 <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">FINANCIALS</span><h2>Financial progress</h2><p>Keep track of the group’s goal and review recorded transactions.</p></div><Link className="ak-count-pill" href={`/workspace/groups/${group.id}/finances`}>View finances</Link></div>
                 <div className="ak-progress-empty ak-financial-overview-state"><span aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span><div><strong>{target === null ? "Your group has no target yet" : "Your group goal is " + money(target, group.currency_code)}</strong><p>Contribution totals, balances and payment statuses are available in Finances. Akiba records group activity but does not hold group funds; payments are processed by the provider.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Open group finances →</Link></div></div>
+              </section>
+
+              <section className="ak-workspace-card ak-group-activity-card" id="activity">
+                <div className="ak-workspace-card-heading">
+                  <div><span className="ak-section-eyebrow">GROUP HISTORY</span><h2>Recent activity</h2><p>Important updates recorded in this group.</p></div>
+                  <span className="ak-count-pill">Latest updates</span>
+                </div>
+                {activityQueryError ? <div className="ak-workspace-empty"><strong>Activity couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
+                  : groupActivity.length === 0 ? <div className="ak-workspace-empty ak-activity-empty"><span aria-hidden="true"><HistoryOutlinedIcon /></span><div><strong>No group activity yet</strong><p>Membership and group updates will appear here as they happen.</p></div></div>
+                  : <ol className="ak-group-activity-list">{groupActivity.map((item) => {
+                    const actorName = item.actor_id ? activeMemberNames.get(item.actor_id) : null;
+                    return <li className="ak-group-activity-item" key={item.id}>
+                      <span className="ak-group-activity-icon" aria-hidden="true"><HistoryOutlinedIcon /></span>
+                      <div className="ak-group-activity-copy">
+                        <p>{item.summary || "A group update was recorded."}</p>
+                        <span>{actorName || "Group activity"} <span aria-hidden="true">·</span> <time dateTime={item.occurred_at}>{formatActivityDate(item.occurred_at)}</time></span>
+                      </div>
+                    </li>;
+                  })}</ol>}
               </section>
 
               <section className="ak-workspace-card" id="members">
