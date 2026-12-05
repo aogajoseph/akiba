@@ -138,26 +138,26 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
         <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={notificationCount} notifications={notificationRows.slice(0, 5)} /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
-          <section className="ak-workspace-banner">
+          <section className="ak-workspace-banner" aria-label="Group information">
             <div className="ak-workspace-banner-image" aria-hidden="true" />
-            <div className="ak-workspace-banner-shade" />
+            <div className="ak-workspace-banner-shade" aria-hidden="true" />
             <div className="ak-workspace-hero-content">
-              <div className="ak-workspace-group-image">
-                {groupImageUrl ? <img src={groupImageUrl} alt={group.name + " group"} /> : <span>{initials(group.name)}</span>}
+              <div className="ak-workspace-group-image" role="img" aria-label={groupImageUrl ? group.name + " group photo" : group.name + " initials"}>
+                {groupImageUrl ? <img src={groupImageUrl} alt="" /> : <span aria-hidden="true">{initials(group.name)}</span>}
               </div>
               <div className="ak-workspace-banner-copy">
                 <h1>{group.name}</h1>
                 <p>{group.description?.trim() || "A shared space for people to come together and make things happen."}</p>
-                <div className="ak-workspace-banner-meta" aria-label="Group details">
+                <div className="ak-workspace-banner-meta" aria-label="Key group details">
                   <div className="ak-workspace-banner-meta-row">
-                    {group.purpose === "event" && group.event_location && <span><svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>{group.event_location}</span>}
-                    {primaryDateMeta && <span>{primaryDateMeta.label}: {primaryDateMeta.value}</span>}
-                    {deadlineMeta && <span>{deadlineMeta.label}: {deadlineMeta.value}</span>}
+                    {group.purpose === "event" && group.event_location && <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>{group.event_location}</span>}
+                    {primaryDateMeta && <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>{primaryDateMeta.value}</span>}
+                    {deadlineMeta && <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Due {deadlineMeta.value}</span>}
                   </div>
                   <div className="ak-workspace-banner-meta-row">
-                    <span>{purposeLabel}</span>
-                    <span>{categoryLabel}</span>
-                    {target !== null && <span>Target: {money(target, group.currency_code)}</span>}
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>{purposeLabel}</span>
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" /></svg>{categoryLabel}</span>
+                    {target !== null && <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>Target {money(target, group.currency_code)}</span>}
                   </div>
                 </div>
               </div>
