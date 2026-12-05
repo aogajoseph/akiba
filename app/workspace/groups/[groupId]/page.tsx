@@ -227,7 +227,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
             </article>
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon target" aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span>
-              <div><small>Target amount</small><strong>{target === null ? "Not set" : money(target, group.currency_code)}</strong><span>{target === null ? "Set a shared financial goal" : "Group financial goal"}</span></div>
+              <div><small>Target amount</small><strong>{target === null ? "Not set" : moneyMinor(targetMinor, group.currency_code)}</strong><span>{target === null ? "Set a shared financial goal" : "Group financial goal"}</span></div>
             </article>
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon role" aria-hidden="true"><DashboardOutlinedIcon /></span>
