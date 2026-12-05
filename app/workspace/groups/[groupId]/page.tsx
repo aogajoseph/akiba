@@ -102,6 +102,27 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
     .eq("group_id", group.id)
     .order("occurred_at", { ascending: false })
     .limit(6);
+  const [{ data: contributionTransactions, error: contributionTransactionError }, { data: contributionLedgerLines, error: contributionLedgerError }] = await Promise.all([
+    supabase.from("akiba_financial_transactions")
+      .select("id,reference,description,currency_code,effective_at")
+      .eq("group_id", group.id)
+      .eq("transaction_type", "contribution")
+      .order("effective_at", { ascending: false }),
+    supabase.from("akiba_financial_ledger_entries")
+      .select("transaction_id,amount_minor")
+      .eq("group_id", group.id)
+      .eq("account_code", "group_funds")
+      .eq("direction", "credit"),
+  ]);
+  const contributionLinesByTransaction = new Map<string, number>();
+  for (const line of contributionLedgerLines ?? []) {
+    contributionLinesByTransaction.set(line.transaction_id, (contributionLinesByTransaction.get(line.transaction_id) ?? 0) + Number(line.amount_minor));
+  }
+  const confirmedContributions = (contributionTransactions ?? []).filter((item) => contributionLinesByTransaction.has(item.id));
+  const confirmedContributionMinor = confirmedContributions.reduce((sum, item) => sum + (contributionLinesByTransaction.get(item.id) ?? 0), 0);
+  const financeReadError = Boolean(contributionTransactionError || contributionLedgerError);
+  const targetMinor = target === null ? null : Math.round(target * 100);
+  const targetProgress = targetMinor && targetMinor > 0 ? Math.min(100, Math.round((confirmedContributionMinor / targetMinor) * 100)) : null;
   const groupActivity = activityRows ?? [];
   const activeMemberNames = new Map(members.map((member) => [
     member.user_id,
@@ -213,7 +234,18 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
             <div className="ak-workspace-primary-column">
               <section className="ak-workspace-card ak-workspace-progress">
                 <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">FINANCIALS</span><h2>Financial progress</h2><p>Keep track of the group’s goal and review recorded transactions.</p></div><Link className="ak-count-pill" href={`/workspace/groups/${group.id}/finances`}>View finances</Link></div>
-                <div className="ak-progress-empty ak-financial-overview-state"><span aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span><div><strong>{target === null ? "Your group has no target yet" : "Your group goal is " + money(target, group.currency_code)}</strong><p>Contribution totals, balances and payment statuses are available in Finances. Akiba records group activity but does not hold group funds; payments are processed by the provider.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Open group finances →</Link></div></div>
+                {financeReadError ? <div className="ak-workspace-empty"><strong>Financial progress is temporarily unavailable</strong><p>Open Finances to review the recorded transactions. No balance has been estimated.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Open group finances →</Link></div> : <div className="ak-overview-finance-summary">
+                  <div className="ak-overview-finance-topline">
+                    <div><small>Confirmed contributions</small><strong>{money(confirmedContributionMinor / 100, group.currency_code)}</strong><span>{confirmedContributions.length} posted {confirmedContributions.length === 1 ? "contribution" : "contributions"}</span></div>
+                    <Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">View finances →</Link>
+                  </div>
+                  {targetMinor !== null && targetProgress !== null ? <div className="ak-overview-target-progress">
+                    <div><span>Progress toward target</span><strong>{targetProgress}%</strong></div>
+                    <div className="ak-overview-target-track" role="img" aria-label={`${targetProgress}% of group target reached`}><span style={{ width: `${targetProgress}%` }} /></div>
+                    <p>{money(Math.max(0, targetMinor - confirmedContributionMinor) / 100, group.currency_code)} remaining of {money(target, group.currency_code)}</p>
+                  </div> : <p className="ak-overview-no-target">Set a group target to track progress toward your shared goal.</p>}
+                  <p className="ak-overview-finance-note">Only provider-confirmed contributions posted to the group funds ledger are counted. Akiba does not hold group funds.</p>
+                </div>}
               </section>
 
               <section className="ak-workspace-card ak-group-activity-card" id="activity">
@@ -273,6 +305,13 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                 <div className="ak-leadership-count"><strong>{activeGroupAdminCount} of {requiredGroupAdmins}</strong><span>required Group Admins appointed</span></div>
                 <p>{leadershipReady ? "The required leadership team is in place." : "Contributions remain disabled until the required Group Admins are appointed."}</p>
                 {isGroupCreator && !leadershipReady && <Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/membership`}>Manage group leadership →</Link>}
+              </section>
+              <section className="ak-workspace-card ak-overview-next-step">
+                <span className="ak-section-eyebrow">SUGGESTED NEXT STEP</span>
+                {group.status !== "active" ? <><h2>Review group records</h2><p>This group is inactive. Its historical information remains available.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/finances`}>Review finances →</Link></>
+                  : isGroupCreator && !leadershipReady ? <><h2>Complete group leadership</h2><p>Appoint the required Group Admins before contributions can proceed.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/membership`}>Manage leadership →</Link></>
+                  : isGroupCreator && target === null ? <><h2>Set a group target</h2><p>A target helps members understand the group’s shared financial goal.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/settings`}>Open group settings →</Link></>
+                  : <><h2>Stay in the conversation</h2><p>Keep members aligned with the latest group discussions.</p><Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/chat`}>Open group chat →</Link></>}
               </section>
               <section className="ak-workspace-card ak-workspace-invite"><span className="ak-invite-symbol">＋</span><span className="ak-section-eyebrow">MAKE IT A GROUP EFFORT</span><h2>Bring your people in</h2><p>Invite people, view the membership directory and manage group roles from the Membership area.</p><Link className="ak-membership-open-link" href={`/workspace/groups/${group.id}/membership`}>Open Membership →</Link></section>
               <section className="ak-workspace-card"><div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">AT A GLANCE</span><h2>About this group</h2></div></div><dl className="ak-workspace-details">
