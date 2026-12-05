@@ -3355,3 +3355,192 @@ html[data-akiba-theme="dark"] .ak-create-form button.ak-category-option.selected
 html[data-akiba-theme="dark"] .ak-account-group-fallback {
   color: #6f315f !important;
 }
+
+
+
+/* Group detail information hero refinement. */
+.ak-workspace-app .ak-workspace-banner{
+  min-height:236px;
+  padding:28px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:16px;
+  box-shadow:0 12px 32px rgba(29,23,55,.12);
+}
+.ak-workspace-app .ak-workspace-banner-image{
+  background-position:center 42%;
+  transform:scale(1.015);
+}
+.ak-workspace-app .ak-workspace-banner-shade{
+  background:
+    linear-gradient(90deg,rgba(18,17,43,.88) 0%,rgba(25,21,51,.72) 48%,rgba(25,21,51,.34) 100%),
+    linear-gradient(0deg,rgba(15,14,35,.48) 0%,rgba(15,14,35,.04) 76%);
+}
+.ak-workspace-hero-content{
+  align-items:center;
+  gap:22px;
+  padding-right:116px;
+}
+.ak-workspace-app .ak-workspace-group-image{
+  width:100px;
+  height:100px;
+  flex-basis:100px;
+  border:3px solid rgba(255,255,255,.96);
+  border-radius:20px;
+  box-shadow:0 8px 26px rgba(10,9,28,.32);
+}
+.ak-workspace-app .ak-workspace-group-image span{
+  color:#87315f;
+  font-size:29px;
+  letter-spacing:-1px;
+}
+.ak-workspace-app .ak-workspace-banner-copy{
+  max-width:720px;
+}
+.ak-workspace-app .ak-workspace-banner h1{
+  max-width:100%;
+  margin-bottom:9px;
+  font-size:clamp(27px,3vw,39px);
+  line-height:1.08;
+  letter-spacing:-1.15px;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-workspace-banner-copy>p{
+  max-width:620px;
+  color:rgba(255,255,255,.9);
+  font-size:13px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-workspace-banner-meta{
+  display:grid;
+  gap:8px;
+  margin-top:16px;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row:empty{
+  display:none;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row>span{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:29px;
+  max-width:100%;
+  padding:6px 10px;
+  border:1px solid rgba(255,255,255,.27);
+  border-radius:8px;
+  background:rgba(20,18,43,.35);
+  color:rgba(255,255,255,.96);
+  font-size:10px;
+  font-weight:650;
+  line-height:1.3;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  backdrop-filter:blur(8px);
+}
+.ak-workspace-app .ak-workspace-banner-meta-row>span svg{
+  display:block;
+  width:13px;
+  height:13px;
+  flex:0 0 13px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.ak-workspace-app .ak-workspace-banner-meta-row>span:first-child{
+  border-color:rgba(255,255,255,.38);
+}
+.ak-workspace-app .ak-workspace-hero-actions{
+  top:22px;
+  right:24px;
+}
+@media(max-width:900px){
+  .ak-workspace-app .ak-workspace-banner{
+    min-height:218px;
+    padding:22px;
+  }
+  .ak-workspace-hero-content{
+    gap:16px;
+    padding-right:96px;
+  }
+  .ak-workspace-app .ak-workspace-group-image{
+    width:84px;
+    height:84px;
+    flex-basis:84px;
+    border-radius:17px;
+  }
+  .ak-workspace-app .ak-workspace-banner-copy>p{font-size:12px}
+}
+@media(max-width:640px){
+  .ak-workspace-app .ak-workspace-banner{
+    min-height:0;
+    padding:15px;
+    border-radius:13px;
+  }
+  .ak-workspace-app .ak-workspace-banner-image{
+    background-position:center 38%;
+  }
+  .ak-workspace-app .ak-workspace-banner-shade{
+    background:
+      linear-gradient(90deg,rgba(18,17,43,.9),rgba(25,21,51,.67)),
+      linear-gradient(0deg,rgba(15,14,35,.48),rgba(15,14,35,.08));
+  }
+  .ak-workspace-hero-content{
+    align-items:flex-start;
+    gap:12px;
+    padding:43px 0 0;
+  }
+  .ak-workspace-app .ak-workspace-group-image{
+    width:60px;
+    height:60px;
+    flex-basis:60px;
+    border-width:2px;
+    border-radius:13px;
+  }
+  .ak-workspace-app .ak-workspace-group-image span{
+    font-size:19px;
+  }
+  .ak-workspace-app .ak-workspace-banner-copy{
+    flex:1;
+    min-width:0;
+  }
+  .ak-workspace-app .ak-workspace-banner h1{
+    margin:0 0 7px;
+    font-size:clamp(21px,6vw,26px);
+    line-height:1.12;
+    letter-spacing:-.65px;
+  }
+  .ak-workspace-app .ak-workspace-banner-copy>p{
+    font-size:11px;
+    line-height:1.55;
+  }
+  .ak-workspace-app .ak-workspace-banner-meta{
+    gap:6px;
+    margin-top:11px;
+  }
+  .ak-workspace-app .ak-workspace-banner-meta-row{gap:6px}
+  .ak-workspace-app .ak-workspace-banner-meta-row>span{
+    min-height:26px;
+    gap:6px;
+    padding:5px 8px;
+    border-radius:7px;
+    font-size:9px;
+  }
+  .ak-workspace-app .ak-workspace-banner-meta-row>span svg{
+    width:12px;
+    height:12px;
+    flex-basis:12px;
+  }
+  .ak-workspace-app .ak-workspace-hero-actions{
+    top:11px;
+    right:11px;
+  }
+}
