@@ -227,7 +227,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
             </article>
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon target" aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span>
-              <div><small>Target amount</small><strong>{target === null ? "Not set" : moneyMinor(targetMinor, group.currency_code)}</strong><span>{target === null ? "Set a shared financial goal" : "Group financial goal"}</span></div>
+              <div><small>Target amount</small><strong>{target === null ? "Not set" : money(target, group.currency_code)}</strong><span>{target === null ? "Set a shared financial goal" : "Group financial goal"}</span></div>
             </article>
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon role" aria-hidden="true"><DashboardOutlinedIcon /></span>
@@ -246,7 +246,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
                   {targetMinor !== null && targetProgress !== null ? <div className="ak-overview-target-progress">
                     <div><span>Progress toward target</span><strong>{targetProgress}%</strong></div>
                     <div className="ak-overview-target-track" role="img" aria-label={`${targetProgress}% of group target reached`}><span style={{ width: `${targetProgress}%` }} /></div>
-                    <p>{moneyMinor(Math.max(0, targetMinor - confirmedContributionMinor), group.currency_code)} remaining of {money(target, group.currency_code)}</p>
+                    <p>{moneyMinor(Math.max(0, targetMinor - confirmedContributionMinor), group.currency_code)} remaining of {moneyMinor(targetMinor, group.currency_code)}</p>
                   </div> : <p className="ak-overview-no-target">Set a group target to track progress toward your shared goal.</p>}
                   <p className="ak-overview-finance-note">Only provider-confirmed contributions posted to the group funds ledger are counted. Akiba does not hold group funds.</p>
                 </div>}
