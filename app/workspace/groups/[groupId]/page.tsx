@@ -177,28 +177,31 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
             {group.scheduled_delete_at && <small>Scheduled deletion: {formatDate(group.scheduled_delete_at)}</small>}
           </div>}
 
-          <section className="ak-workspace-summary" aria-label="Group summary">
-            <article className="ak-workspace-summary-card"><span className="ak-summary-icon members">♧</span><div><small>Active members</small><strong>{membersError ? "—" : members.length + (plan ? " / " + plan.max_members : "")}</strong><span>People in this group, including leadership</span></div></article>
-            <article className="ak-workspace-summary-card"><span className="ak-summary-icon target">◎</span><div><small>Group target</small><strong>{target === null ? "Not set" : money(target, group.currency_code)}</strong><span>{target === null ? "No target amount set" : "Shared group target"}</span></div></article>
-            <article className="ak-workspace-summary-card"><span className="ak-summary-icon role">♙</span><div><small>Your role</small><strong>{membership.role === "group_creator" ? "Group Creator" : membership.role === "group_admin" ? "Group Admin" : "Member"}</strong><span>Member since {formatDate(membership.joined_at)}</span></div></article>
-          </section>
-
           {query.membershipError && <p className="ak-finance-error" role="alert">{query.membershipError}</p>}
           {query.membershipUpdated && <p className="ak-workspace-footnote" role="status">Group leadership updated.</p>}
-          <section className="ak-workspace-card ak-leadership-status" aria-label="Group leadership readiness">
-            <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">GROUP GOVERNANCE</span><h2>Leadership readiness</h2><p>Contributions stay disabled until the Group Creator has appointed the required Group Admins.</p></div><span className="ak-count-pill">{activeGroupAdminCount} / {requiredGroupAdmins} Group Admins</span></div>
-            <p>{leadershipReady ? "Leadership is established. Contributions may be enabled subject to payment availability." : "Leadership is not yet established. Add members, then appoint the required Group Admins to unlock contributions."}</p>
-            {isGroupCreator && !leadershipReady && <Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/membership`}>Invite members and appoint Admins →</Link>}
+          <section className="ak-workspace-summary" aria-label="Group at a glance">
+            <article className="ak-workspace-summary-card">
+              <span className="ak-summary-icon members" aria-hidden="true"><GroupsOutlinedIcon /></span>
+              <div><small>Active members</small><strong>{membersError ? "—" : members.length + (plan ? " / " + plan.max_members : "")}</strong><span>{membersError ? "Member count unavailable" : "Current group membership"}</span></div>
+            </article>
+            <article className="ak-workspace-summary-card">
+              <span className="ak-summary-icon target" aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span>
+              <div><small>Target amount</small><strong>{target === null ? "Not set" : money(target, group.currency_code)}</strong><span>{target === null ? "Set a shared financial goal" : "Group financial goal"}</span></div>
+            </article>
+            <article className="ak-workspace-summary-card">
+              <span className="ak-summary-icon role" aria-hidden="true"><DashboardOutlinedIcon /></span>
+              <div><small>Your access</small><strong>{membership.role === "group_creator" ? "Creator" : membership.role === "group_admin" ? "Admin" : "Member"}</strong><span>Joined {formatDate(membership.joined_at)}</span></div>
+            </article>
           </section>
           <div className="ak-workspace-overview-grid">
             <div className="ak-workspace-primary-column">
               <section className="ak-workspace-card ak-workspace-progress">
-                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">FINANCIAL OVERVIEW</span><h2>Contributions &amp; balances</h2><p>Review confirmed contributions and the group’s financial activity.</p></div><Link className="ak-count-pill" href={`/workspace/groups/${group.id}/finances`}>View finances</Link></div>
-                <div className="ak-progress-empty"><span>↗</span><div><strong>{target === null ? "No shared target has been set" : "Group target: " + money(target, group.currency_code)}</strong><p>See posted contributions, balances, and payment status in the group finances area. Akiba does not hold group funds; payments are processed by the provider.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Review finances →</Link></div></div>
+                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">FINANCIALS</span><h2>Financial progress</h2><p>Keep track of the group’s goal and review recorded transactions.</p></div><Link className="ak-count-pill" href={`/workspace/groups/${group.id}/finances`}>View finances</Link></div>
+                <div className="ak-progress-empty ak-financial-overview-state"><span aria-hidden="true"><AccountBalanceWalletOutlinedIcon /></span><div><strong>{target === null ? "Your group has no target yet" : "Your group goal is " + money(target, group.currency_code)}</strong><p>Contribution totals, balances and payment statuses are available in Finances. Akiba records group activity but does not hold group funds; payments are processed by the provider.</p><Link href={`/workspace/groups/${group.id}/finances`} className="ak-finance-inline-link">Open group finances →</Link></div></div>
               </section>
 
               <section className="ak-workspace-card" id="members">
-                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">THE PEOPLE BEHIND THE PLAN</span><h2>Group members</h2><p>People who are part of this shared space.</p></div><span className="ak-count-pill">{membersError ? "—" : members.length + " members"}</span></div>
+                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">YOUR COMMUNITY</span><h2>Members</h2><p>Meet the people who make this group happen.</p></div><span className="ak-count-pill">{membersError ? "—" : members.length + " members"}</span></div>
                 {membersError ? <div className="ak-workspace-empty"><strong>Members couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
                   : members.length === 0 ? <div className="ak-workspace-empty"><strong>No members to show yet</strong><p>Active group members will appear here.</p></div>
                   : <div className="ak-workspace-member-list">{members.map((member) => {
@@ -224,6 +227,18 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
             </div>
 
             <aside className="ak-workspace-side-column">
+              <section className="ak-workspace-card ak-leadership-status" aria-label="Group leadership readiness">
+                <div className="ak-workspace-card-heading">
+                  <div><span className="ak-section-eyebrow">GOVERNANCE</span><h2>Leadership</h2></div>
+                  <span className={`ak-leadership-indicator ${leadershipReady ? "is-ready" : "is-pending"}`}><span aria-hidden="true" />{leadershipReady ? "Ready" : "In progress"}</span>
+                </div>
+                <div className="ak-leadership-progress" role="img" aria-label={`${activeGroupAdminCount} of ${requiredGroupAdmins} required Group Admins appointed`}>
+                  <span style={{ width: `${Math.min(100, (activeGroupAdminCount / Math.max(1, requiredGroupAdmins)) * 100)}%` }} />
+                </div>
+                <div className="ak-leadership-count"><strong>{activeGroupAdminCount} of {requiredGroupAdmins}</strong><span>required Group Admins appointed</span></div>
+                <p>{leadershipReady ? "The required leadership team is in place." : "Contributions remain disabled until the required Group Admins are appointed."}</p>
+                {isGroupCreator && !leadershipReady && <Link className="ak-finance-inline-link" href={`/workspace/groups/${group.id}/membership`}>Manage group leadership →</Link>}
+              </section>
               <section className="ak-workspace-card ak-workspace-invite"><span className="ak-invite-symbol">＋</span><span className="ak-section-eyebrow">MAKE IT A GROUP EFFORT</span><h2>Bring your people in</h2><p>Invite people, view the membership directory and manage group roles from the Membership area.</p><Link className="ak-membership-open-link" href={`/workspace/groups/${group.id}/membership`}>Open Membership →</Link></section>
               <section className="ak-workspace-card"><div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">AT A GLANCE</span><h2>About this group</h2></div></div><dl className="ak-workspace-details">
                 <div><dt>Group type</dt><dd>{purposeLabel}</dd></div>
