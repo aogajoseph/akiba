@@ -9,6 +9,7 @@ import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import FinancePanel from "./finance-panel";
+import WithdrawalPanel from "./withdrawal-panel";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
@@ -129,6 +130,87 @@ export default async function GroupFinancesPage({ params }: Props) {
   }));
   const postedContributions = history.filter((item) => item.transaction_type === "contribution");
   const totalMinor = postedContributions.reduce((sum, item) => sum + item.amount_minor, 0);
+
+  const unresolvedWithdrawalStatuses = new Set([
+    "pending_approval", "approved", "staging", "payout_queued", "payout_submitted",
+    "payout_processing", "reconciliation_required", "processing", "failed_pending_reconciliation",
+  ]);
+  const { data: withdrawalRows, error: withdrawalError } = await supabase
+    .from("akiba_withdrawal_requests")
+    .select("id,initiator_id,currency_code,recipient_amount_minor,akiba_fee_minor,provider_fee_minor,total_debit_minor,recipient_name,destination_snapshot,reason,status,approval_version,created_at,quote_expires_at,staging_deadline_at,resolution_note")
+    .eq("group_id", group.id)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const selectedWithdrawal = (withdrawalRows ?? []).find((item) => unresolvedWithdrawalStatuses.has(item.status))
+    ?? (withdrawalRows ?? [])[0]
+    ?? null;
+
+  let withdrawalRosterRows: Array<{ admin_user_id: string }> = [];
+  let withdrawalApprovalRows: Array<{ approver_id: string; decision: "approved" | "rejected"; decided_at: string; rejection_reason: string | null }> = [];
+  let withdrawalRosterError: unknown = null;
+  let withdrawalApprovalsError: unknown = null;
+  if (selectedWithdrawal) {
+    const [rosterResult, approvalsResult] = await Promise.all([
+      supabase.from("akiba_withdrawal_approval_roster")
+        .select("admin_user_id")
+        .eq("withdrawal_request_id", selectedWithdrawal.id)
+        .order("snapshotted_at", { ascending: true }),
+      supabase.from("akiba_withdrawal_approvals")
+        .select("approver_id,decision,decided_at,rejection_reason")
+        .eq("withdrawal_request_id", selectedWithdrawal.id)
+        .eq("approval_version", selectedWithdrawal.approval_version)
+        .order("decided_at", { ascending: true }),
+    ]);
+    withdrawalRosterRows = rosterResult.data ?? [];
+    withdrawalApprovalRows = (approvalsResult.data ?? []) as typeof withdrawalApprovalRows;
+    withdrawalRosterError = rosterResult.error;
+    withdrawalApprovalsError = approvalsResult.error;
+  }
+  const workflowActorIds = Array.from(new Set([
+    ...(selectedWithdrawal ? [selectedWithdrawal.initiator_id] : []),
+    ...withdrawalRosterRows.map((item) => item.admin_user_id),
+  ]));
+  const { data: workflowProfiles, error: workflowProfilesError } = workflowActorIds.length
+    ? await supabase.from("akiba_profiles").select("user_id,display_name,username").in("user_id", workflowActorIds)
+    : { data: [], error: null };
+  const workflowLabels = new Map((workflowProfiles ?? []).map((item) => [
+    item.user_id,
+    item.display_name?.trim() || (item.username ? "@" + item.username : "Group member"),
+  ]));
+  const workflowApprovers = withdrawalRosterRows.map((roster) => {
+    const approval = withdrawalApprovalRows.find((item) => item.approver_id === roster.admin_user_id) ?? null;
+    return {
+      userId: roster.admin_user_id,
+      label: workflowLabels.get(roster.admin_user_id) ?? "Group Admin",
+      approval: approval ? {
+        approverId: approval.approver_id,
+        approverLabel: workflowLabels.get(approval.approver_id) ?? "Group Admin",
+        decision: approval.decision,
+        decidedAt: approval.decided_at,
+        rejectionReason: approval.rejection_reason,
+      } : null,
+    };
+  });
+  const destinationSnapshot = selectedWithdrawal?.destination_snapshot as Record<string, unknown> | null;
+  const withdrawalRequestView = selectedWithdrawal ? {
+    id: selectedWithdrawal.id,
+    initiatorId: selectedWithdrawal.initiator_id,
+    initiatorLabel: workflowLabels.get(selectedWithdrawal.initiator_id) ?? "Group Creator",
+    currencyCode: selectedWithdrawal.currency_code,
+    recipientAmountMinor: Number(selectedWithdrawal.recipient_amount_minor),
+    akibaFeeMinor: Number(selectedWithdrawal.akiba_fee_minor),
+    providerFeeMinor: Number(selectedWithdrawal.provider_fee_minor),
+    totalDebitMinor: Number(selectedWithdrawal.total_debit_minor),
+    recipientName: selectedWithdrawal.recipient_name,
+    destinationLabel: typeof destinationSnapshot?.destination_label === "string" ? destinationSnapshot.destination_label : "",
+    reason: selectedWithdrawal.reason,
+    status: selectedWithdrawal.status,
+    createdAt: selectedWithdrawal.created_at,
+    quoteExpiresAt: selectedWithdrawal.quote_expires_at,
+    stagingDeadlineAt: selectedWithdrawal.staging_deadline_at,
+    resolutionNote: selectedWithdrawal.resolution_note,
+  } : null;
+  const withdrawalLoadError = Boolean(withdrawalError || withdrawalRosterError || withdrawalApprovalsError || workflowProfilesError);
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const sandboxEnabled = process.env.MPESA_ENVIRONMENT === "sandbox" &&
     process.env.MPESA_SANDBOX_COLLECTION_ENABLED === "true" &&
@@ -209,6 +291,19 @@ export default async function GroupFinancesPage({ params }: Props) {
               )}
             </section>
           </div>
+          <WithdrawalPanel
+            groupId={group.id}
+            currencyCode={group.currency_code}
+            currentUserId={user.id}
+            isCreator={isCreator}
+            isGroupAdmin={membership.role === "group_admin"}
+            groupActive={group.status === "active"}
+            leadershipReady={leadershipReady}
+            sandboxEnabled={process.env.MPESA_ENVIRONMENT === "sandbox"}
+            request={withdrawalRequestView}
+            approvers={workflowApprovers}
+            loadError={withdrawalLoadError}
+          />
           <p className="ak-finance-disclaimer">Akiba does not hold or store group funds or M-Pesa PINs. Payments are processed by the payment provider. Pending, failed, cancelled or unverified payments are not included in the confirmed total.</p>
           <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
