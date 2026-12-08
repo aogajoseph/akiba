@@ -5212,8 +5212,8 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td.amount.debi
 .ak-workspace-app .ak-finance-payment-service>span:nth-child(2){display:grid;gap:4px;flex:1}
 .ak-workspace-app .ak-finance-payment-service small{color:#858da0;font-size:10px}
 .ak-workspace-app .ak-finance-payment-service>b{font-size:10px;color:#b92c72}
-.ak-workspace-app .ak-finance-disabled{margin-top:12px}
 html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-disabled{
+  margin-top:12px;
   background:#252d29;
   border-color:#3a4840;
   color:#e6eee8;
