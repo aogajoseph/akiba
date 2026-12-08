@@ -1803,11 +1803,7 @@ html[data-akiba-theme="dark"] :is(.ak-group-row,.ak-quick-action,.ak-activity-ro
   .ak-workspace-member,.ak-workspace-card-heading,.ak-workspace-card-heading p) {
   border-color:#34384b;
 }
-html[data-akiba-theme="dark"] :is(.ak-notification-row.is-unread,.ak-notification-tray-item.is-unread,
-  .ak-activity-row.is-unread,.ak-group-row:hover,.ak-quick-action:hover,
-  .ak-message-inbox-row:hover,.ak-notification-tray-item:hover) {
-  background:#22283a;
-}
+
 html[data-akiba-theme="dark"] :is(.ak-topbar,.ak-sidebar,.ak-workspace-topbar,.real-topbar) {
   background:#1a1e2ded;
   border-color:#34384b;
@@ -1951,6 +1947,23 @@ html[data-akiba-theme="dark"] .ak-invite-modal-secondary {
 
 
 /* Dashboard polish: dark-only contrast and hover parity. Light theme is unchanged. */
+html[data-akiba-theme="dark"] .ak-metric {
+  background:#1a1e2d;
+  border-color:#34384b;
+  color:#e6eaf2;
+}
+html[data-akiba-theme="dark"] .ak-metric-label {
+  color:#c0c8dc;
+}
+html[data-akiba-theme="dark"] .ak-metric>strong {
+  color:#f1f3fa;
+}
+html[data-akiba-theme="dark"] .ak-metric>strong.ak-metric-status {
+  color:#78d6a8;
+}
+html[data-akiba-theme="dark"] .ak-metric>small {
+  color:#aab4ca;
+}
 html[data-akiba-theme="dark"] .ak-brand,
 html[data-akiba-theme="dark"] .ak-mobile-brand {
   color:#f1f3fa;
@@ -1967,7 +1980,7 @@ html[data-akiba-theme="dark"] .ak-activity-row {
   transition:background .15s ease;
 }
 html[data-akiba-theme="dark"] .ak-activity-row:hover {
-  background:#22283a;
+  background:transparent;
   border-radius:8px;
 }
 html[data-akiba-theme="dark"] .ak-feature-note {
