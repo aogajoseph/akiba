@@ -4349,3 +4349,357 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-history-icon.debit{
   background:#432a2d;
   color:#f0b9bc;
 }
+
+
+/* Group withdrawal workflow — action and approval presentation. */
+.ak-workspace-app .ak-finance-withdrawal{
+  margin-top:16px;
+  padding:21px;
+  border:1px solid #e7e9ef;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(36,35,63,.035);
+}
+.ak-workspace-app .ak-finance-withdrawal .ak-finance-section-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+.ak-workspace-app .ak-finance-sandbox-tag{
+  flex:0 0 auto;
+  padding:6px 9px;
+  border:1px solid #ead9b7;
+  border-radius:999px;
+  background:#fff8e9;
+  color:#86601c;
+  font-size:9px;
+  font-weight:750;
+}
+.ak-workspace-app .ak-finance-workflow-notice{
+  margin:15px 0;
+  padding:12px 14px;
+  border:1px solid #eadfca;
+  border-radius:9px;
+  background:#fffaf0;
+}
+.ak-workspace-app .ak-finance-workflow-notice strong{
+  color:#72521e;
+  font-size:10px;
+}
+.ak-workspace-app .ak-finance-workflow-notice p{
+  margin:5px 0 0;
+  color:#89764f;
+  font-size:9px;
+  line-height:1.55;
+}
+.ak-workspace-app .ak-finance-withdrawal-request{
+  padding:15px 0 2px;
+}
+.ak-workspace-app .ak-finance-withdrawal-topline{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:13px;
+  border-bottom:1px solid #eff0f4;
+}
+.ak-workspace-app .ak-finance-withdrawal-topline>div{
+  display:grid;
+  gap:5px;
+  min-width:0;
+}
+.ak-workspace-app .ak-finance-withdrawal-topline>div>strong{
+  color:#292b46;
+  font-size:13px;
+}
+.ak-workspace-app .ak-finance-withdrawal-topline small{
+  color:#858da0;
+  font-size:9px;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-finance-withdrawal-status{
+  flex:0 0 auto;
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:750;
+}
+.ak-workspace-app .ak-finance-withdrawal-status.pending{
+  background:#fff4dc;
+  color:#8a641e;
+}
+.ak-workspace-app .ak-finance-withdrawal-status.success{
+  background:#eaf6ed;
+  color:#287442;
+}
+.ak-workspace-app .ak-finance-withdrawal-status.terminal{
+  background:#f0f1f5;
+  color:#687087;
+}
+.ak-workspace-app .ak-finance-withdrawal-details{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:15px 0;
+  border-bottom:1px solid #eff0f4;
+}
+.ak-workspace-app .ak-finance-withdrawal-details>div{
+  display:grid;
+  gap:4px;
+  min-width:0;
+}
+.ak-workspace-app .ak-finance-withdrawal-details small,
+.ak-workspace-app .ak-finance-withdrawal-purpose small{
+  color:#858da0;
+  font-size:9px;
+}
+.ak-workspace-app .ak-finance-withdrawal-details strong{
+  color:#30334d;
+  font-size:11px;
+  overflow-wrap:anywhere;
+}
+.ak-workspace-app .ak-finance-withdrawal-purpose{
+  display:grid;
+  gap:5px;
+  padding:13px 0;
+  border-bottom:1px solid #eff0f4;
+}
+.ak-workspace-app .ak-finance-withdrawal-purpose p{
+  margin:0 0 3px;
+  color:#515970;
+  font-size:10px;
+  line-height:1.55;
+}
+.ak-workspace-app .ak-finance-approval-tracker{
+  margin-top:14px;
+  padding:13px 14px;
+  border:1px solid #e8eaf0;
+  border-radius:10px;
+  background:#fafbfc;
+}
+.ak-workspace-app .ak-finance-approval-heading{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:8px;
+}
+.ak-workspace-app .ak-finance-approval-heading strong{
+  color:#343850;
+  font-size:10px;
+}
+.ak-workspace-app .ak-finance-approval-heading span{
+  color:#81899b;
+  font-size:9px;
+}
+.ak-workspace-app .ak-finance-approval-tracker ul{
+  display:grid;
+  gap:7px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.ak-workspace-app .ak-finance-approval-tracker li{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  color:#515970;
+  font-size:9px;
+}
+.ak-workspace-app .ak-finance-approval-state{
+  font-weight:700;
+}
+.ak-workspace-app .ak-finance-approval-state.approved{color:#287442}
+.ak-workspace-app .ak-finance-approval-state.rejected{color:#a63d42}
+.ak-workspace-app .ak-finance-approval-state.waiting{color:#8a641e}
+.ak-workspace-app .ak-finance-approval-actions{
+  display:grid;
+  gap:9px;
+  margin-top:14px;
+  padding-top:13px;
+  border-top:1px solid #eff0f4;
+}
+.ak-workspace-app .ak-finance-approval-actions p,
+.ak-workspace-app .ak-finance-staging-note,
+.ak-workspace-app .ak-finance-reconciliation-note,
+.ak-workspace-app .ak-finance-resolution-note,
+.ak-workspace-app .ak-finance-request-lock{
+  margin:0;
+  color:#727b90;
+  font-size:9px;
+  line-height:1.6;
+}
+.ak-workspace-app .ak-finance-approval-actions label,
+.ak-workspace-app .ak-finance-withdrawal-form label{
+  color:#596178;
+  font-size:9px;
+  font-weight:700;
+}
+.ak-workspace-app .ak-finance-approval-actions textarea,
+.ak-workspace-app .ak-finance-withdrawal-form input,
+.ak-workspace-app .ak-finance-withdrawal-form textarea{
+  width:100%;
+  min-width:0;
+  padding:10px 11px;
+  border:1px solid #e1e4eb;
+  border-radius:8px;
+  background:#fff;
+  color:#30334d;
+  font:inherit;
+  font-size:10px;
+  outline:none;
+}
+.ak-workspace-app .ak-finance-approval-actions textarea:focus,
+.ak-workspace-app .ak-finance-withdrawal-form input:focus,
+.ak-workspace-app .ak-finance-withdrawal-form textarea:focus{
+  border-color:#bd286f;
+  box-shadow:0 0 0 3px rgba(189,40,111,.09);
+}
+.ak-workspace-app .ak-finance-approval-buttons{
+  display:flex;
+  justify-content:flex-start;
+}
+.ak-workspace-app .ak-finance-staging-note,
+.ak-workspace-app .ak-finance-reconciliation-note,
+.ak-workspace-app .ak-finance-resolution-note{
+  margin-top:12px;
+}
+.ak-workspace-app .ak-finance-withdrawal-form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px 13px;
+  margin-top:17px;
+  padding-top:15px;
+  border-top:1px solid #eff0f4;
+}
+.ak-workspace-app .ak-finance-withdrawal-form-heading,
+.ak-workspace-app .ak-finance-withdrawal-quote,
+.ak-workspace-app .ak-finance-withdrawal-form>button{
+  grid-column:1/-1;
+}
+.ak-workspace-app .ak-finance-withdrawal-form-heading{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+.ak-workspace-app .ak-finance-withdrawal-form-heading strong{
+  color:#30334d;
+  font-size:11px;
+}
+.ak-workspace-app .ak-finance-withdrawal-form-heading span{
+  color:#858da0;
+  font-size:9px;
+}
+.ak-workspace-app .ak-finance-withdrawal-quote{
+  display:grid;
+  gap:4px;
+  padding:11px 12px;
+  border:1px solid #e5e8ef;
+  border-radius:9px;
+  background:#f8f9fb;
+}
+.ak-workspace-app .ak-finance-withdrawal-quote span{
+  color:#747d91;
+  font-size:9px;
+  font-weight:700;
+}
+.ak-workspace-app .ak-finance-withdrawal-quote strong{
+  color:#30334d;
+  font-size:12px;
+}
+.ak-workspace-app .ak-finance-withdrawal-quote small{
+  color:#858da0;
+  font-size:9px;
+  line-height:1.5;
+}
+.ak-workspace-app .ak-finance-success{
+  margin:12px 0 0;
+  color:#287442;
+  font-size:10px;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal{
+  border-color:#343e38;
+  background:#202a23;
+  box-shadow:0 4px 16px rgba(0,0,0,.14);
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-topline>div>strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-details strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-heading strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-form-heading strong,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-quote strong{
+  color:#edf3ee;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-topline small,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-details small,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-purpose small,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-purpose p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-heading span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-tracker li,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-actions p,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-staging-note,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-reconciliation-note,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-resolution-note,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-request-lock,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-form label,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-form-heading span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-quote span,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-quote small{
+  color:#aebbb1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-sandbox-tag{
+  border-color:#665238;
+  background:#3a3021;
+  color:#f0d39a;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-workflow-notice{
+  border-color:#5a4b31;
+  background:#30291e;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-workflow-notice strong{color:#f0d39a}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-workflow-notice p{color:#c7b58f}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-topline,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-details,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-purpose,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-actions{
+  border-color:#344238;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-tracker,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-quote{
+  border-color:#344238;
+  background:#1b251f;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-actions label,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-form label{
+  color:#c5d1c8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-actions textarea,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-form input,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-form textarea{
+  border-color:#3c4a40;
+  background:#18221c;
+  color:#edf3ee;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-status.pending{
+  background:#44351f;
+  color:#f0d39a;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-status.success{
+  background:#203c29;
+  color:#b5e6c1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-withdrawal-status.terminal{
+  background:#343b36;
+  color:#c5d1c8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-state.approved{color:#b5e6c1}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-state.rejected{color:#f0b9bc}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-approval-state.waiting{color:#f0d39a}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-success{color:#b5e6c1}
+@media(max-width:700px){
+  .ak-workspace-app .ak-finance-withdrawal{padding:15px}
+  .ak-workspace-app .ak-finance-withdrawal-details{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ak-workspace-app .ak-finance-withdrawal-form{grid-template-columns:minmax(0,1fr)}
+  .ak-workspace-app .ak-finance-withdrawal-form-heading{align-items:flex-start;flex-direction:column}
+  .ak-workspace-app .ak-finance-withdrawal .ak-finance-section-heading{flex-direction:column}
+}
