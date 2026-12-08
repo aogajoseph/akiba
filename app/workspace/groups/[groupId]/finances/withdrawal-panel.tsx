@@ -299,16 +299,10 @@ export default function WithdrawalPanel(props: Props) {
     <section className="ak-workspace-card ak-finance-withdrawal" aria-labelledby="ak-finance-withdrawal-title">
       <div className="ak-workspace-card-heading ak-finance-section-heading">
         <div>
-          <span className="ak-section-eyebrow">WITHDRAWAL WORKFLOW</span>
-          <h2 id="ak-finance-withdrawal-title">Withdrawal requests</h2>
-          <p>Creator requests are reviewed by the Group Admins before any payout can proceed.</p>
+          
+          <h2 id="ak-finance-withdrawal-title">Pending withdrawals</h2>
+          
         </div>
-        <span className="ak-finance-sandbox-tag">Sandbox workflow</span>
-      </div>
-
-      <div className="ak-finance-workflow-notice">
-        <strong>Sandbox only — no live payout is sent from this screen.</strong>
-        <p>Requests use a synthetic zero-fee quote and a non-routable destination label. A completed status is shown only after the backend records provider-confirmed reconciliation.</p>
       </div>
 
       {props.loadError ? (
@@ -341,8 +335,8 @@ export default function WithdrawalPanel(props: Props) {
           <div className="ak-finance-withdrawal-purpose">
             <small>Purpose</small>
             <p>{request.reason}</p>
-            <small>Sandbox destination label: {request.destinationLabel || "Not available"}</small>
-            <small>Sandbox quote expires: {formatDate(request.quoteExpiresAt)}</small>
+            <small>Destination reference: {request.destinationLabel || "Not available"}</small>
+            <small>Quote expires: {formatDate(request.quoteExpiresAt)}</small>
           </div>
 
           {props.approvers.length > 0 && (
@@ -462,7 +456,7 @@ export default function WithdrawalPanel(props: Props) {
       ) : (
         <div className="ak-workspace-empty">
           <strong>No withdrawal requests yet</strong>
-          <p>A new request will appear here with its approval progress and reserved amount.</p>
+          
         </div>
       )}
 
@@ -476,21 +470,21 @@ export default function WithdrawalPanel(props: Props) {
         ) : (
           <form className="ak-finance-withdrawal-form" onSubmit={createRequest}>
             <div className="ak-finance-withdrawal-form-heading">
-              <strong>Start a sandbox withdrawal request</strong>
+              <strong>Start a withdrawal request</strong>
               <span>KES only · 1–250,000</span>
             </div>
             <label htmlFor="ak-finance-withdrawal-amount">Recipient amount (KES)</label>
             <input id="ak-finance-withdrawal-amount" type="number" inputMode="numeric" min="1" max="250000" step="1" value={amount} onChange={(event) => setAmount(event.target.value)} required />
             <label htmlFor="ak-finance-withdrawal-recipient">Recipient name</label>
             <input id="ak-finance-withdrawal-recipient" type="text" maxLength={160} value={recipientName} onChange={(event) => setRecipientName(event.target.value)} required />
-            <label htmlFor="ak-finance-withdrawal-destination">Sandbox destination label</label>
+            <label htmlFor="ak-finance-withdrawal-destination">Destination reference</label>
             <input id="ak-finance-withdrawal-destination" type="text" minLength={3} maxLength={48} pattern="[A-Za-z0-9][A-Za-z0-9 _.-]{2,47}" value={destinationLabel} onChange={(event) => setDestinationLabel(event.target.value)} placeholder="e.g. TEST-RECIPIENT-01" required />
             <label htmlFor="ak-finance-withdrawal-reason">Withdrawal purpose</label>
             <textarea id="ak-finance-withdrawal-reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} required />
             <div className="ak-finance-withdrawal-quote">
-              <span>Sandbox quote</span>
+              <span>Estimated fees</span>
               <strong>0 KES fees</strong>
-              <small>Simulation quote only — not a Safaricom fee quote. The group reservation equals the recipient amount.</small>
+              <small>Final processing remains subject to provider confirmation.</small>
             </div>
             <button className="ak-finance-primary-button" type="submit" disabled={submitting}>
               {submitting ? "Creating request…" : "Submit for Group Admin approval"}
