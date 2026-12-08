@@ -292,7 +292,7 @@ export default async function GroupFinancesPage({ params }: Props) {
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon transactions" aria-hidden="true">≡</span>
-              <div><small>Staged funds</small><strong>{stagedFundsError ? "—" : money(stagedFundsMinor, group.currency_code)}</strong><span>Held during the withdrawal review window</span></div>
+              <div><small>Staged funds</small><strong>{stagedFundsError ? "—" : money(stagedFundsMinor, group.currency_code)}</strong><span></span></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card ak-finance-target-card">
               <span className="ak-finance-summary-icon target" aria-hidden="true">◎</span>
@@ -300,7 +300,7 @@ export default async function GroupFinancesPage({ params }: Props) {
                 <small>Group target</small>
                 <strong>{targetMinor === null ? "Not set" : money(targetMinor, group.currency_code)}</strong>
                 {targetMinor === null ? <span>A shared goal for this group</span> : <>
-                  <span>{targetProgress}% reached through confirmed contributions</span>
+                  <span>{targetProgress}% Progress made</span>
                   <span className="ak-finance-target-track" role="progressbar" aria-label="Group target progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={targetProgress}><i style={{ width: targetProgress + "%" }} /></span>
                 </>}
               </div>
