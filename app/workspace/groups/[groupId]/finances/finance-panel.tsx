@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 type FinancePanelProps = {
   groupId: string;
+  groupName: string;
   currencyCode: string;
   enabled: boolean;
   groupActive: boolean;
@@ -35,7 +36,7 @@ function statusLabel(status: string) {
   return labels[status] ?? status.replace(/_/g, " ");
 }
 
-export default function FinancePanel({ groupId, currencyCode, enabled, groupActive, leadershipReady, isCreator, isGroupAdmin, hasPendingApproval }: FinancePanelProps) {
+export default function FinancePanel({ groupId, groupName, currencyCode, enabled, groupActive, leadershipReady, isCreator, isGroupAdmin, hasPendingApproval }: FinancePanelProps) {
   const router = useRouter();
   const [amount, setAmount] = useState("1");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -137,7 +138,7 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
         <div className="ak-finance-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(null); }}>
           <section className="ak-finance-modal" role="dialog" aria-modal="true" aria-labelledby="ak-finance-contribute-title">
             <button type="button" className="ak-finance-modal-close" aria-label="Close" onClick={() => setModalOpen(null)}>×</button>
-            <div className="ak-workspace-card-heading"><div><h2 id="ak-finance-contribute-title">{modalOpen === "contribute" ? "Make a contribution" : modalOpen === "withdraw" ? "Withdraw from group funds" : "Review withdrawal request"}</h2><p>{modalOpen === "contribute" ? "Choose a payment service to continue." : modalOpen === "withdraw" ? "Withdrawal requests are managed through the group’s pending withdrawals." : "Eligible Group Admins can approve or reject the active request."}</p></div></div>
+            <div className="ak-workspace-card-heading"><div><h2 id="ak-finance-contribute-title">{modalOpen === "contribute" ? "Make a contribution" : modalOpen === "withdraw" ? "Withdraw from group funds" : "Review withdrawal request"}</h2><p>{modalOpen === "contribute" ? (paymentMethodSelected ? `Contribute to ${groupName}` : "Choose a payment service to continue.") : modalOpen === "withdraw" ? "" : "Eligible Group Admins can approve or reject the active request."}</p></div></div>
             {modalOpen === "withdraw" ? (!isCreator ? <div className="ak-finance-disabled"><strong>Group Creator access required</strong><p>Only the Group Creator can initiate a withdrawal.</p></div> : !groupActive ? <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>Withdrawals are disabled for inactive groups.</p></div> : !leadershipReady ? <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>Appoint the required Group Admins before requesting a withdrawal.</p></div> : <div className="ak-finance-modal-handoff"><p>Open the withdrawal request form to enter the amount, recipient and purpose.</p><button type="button" className="ak-finance-primary-button" onClick={() => { window.dispatchEvent(new CustomEvent("akiba-finance-open-withdrawal", { detail: "withdraw" })); setModalOpen(null); }}>Continue to withdrawal form</button></div>) : modalOpen === "approve" ? (!isGroupAdmin ? <div className="ak-finance-disabled"><strong>Group Admin access required</strong><p>Only eligible Group Admins on the request’s approval roster can approve or reject it. Members cannot perform this action.</p></div> : !hasPendingApproval ? <div className="ak-finance-disabled"><strong>No pending approval</strong><p>There is no withdrawal request awaiting your decision.</p></div> : <div className="ak-finance-modal-handoff"><p>Open the active request and record your approval or rejection.</p><button type="button" className="ak-finance-primary-button" onClick={() => { window.dispatchEvent(new CustomEvent("akiba-finance-open-withdrawal", { detail: "approve" })); setModalOpen(null); }}>Review withdrawal request</button></div>) : !groupActive ? (
               <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>New contributions and withdrawals are disabled.</p></div>
             ) : !enabled ? (
@@ -166,12 +167,11 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
           <label htmlFor="ak-finance-phone">M-Pesa phone number</label>
           <input id="ak-finance-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} required />
           <p className="ak-finance-helper">Check your phone for the STK prompt. Confirm the group and amount before approving it in M-Pesa.</p>
-          <button className="ak-finance-primary-button" type="submit" disabled={submitting}>{submitting ? "Requesting prompt…" : "Contribute via M-Pesa"}</button>
+          <button className="ak-finance-primary-button" type="submit" disabled={submitting}>{submitting ? "Requesting prompt…" : "Contribute"}</button>
         </form>
       )}
 
       {error && <p className="ak-finance-error" role="alert">{error}</p>}
-            <div className="ak-finance-safety-note"><strong>Payment safety</strong><p>Akiba never asks for your M-Pesa PIN. Only provider-confirmed payments are added to group funds.</p></div>
           </section>
         </div>
       )}
