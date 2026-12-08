@@ -148,10 +148,12 @@ export default async function GroupFinancesPage({ params }: Props) {
 
   let withdrawalRosterRows: Array<{ admin_user_id: string }> = [];
   let withdrawalApprovalRows: Array<{ approver_id: string; decision: "approved" | "rejected"; decided_at: string; rejection_reason: string | null }> = [];
+  let withdrawalFlagRows: Array<{ id: string; member_id: string; reason: string; status: string; created_at: string }> = [];
   let withdrawalRosterError: unknown = null;
   let withdrawalApprovalsError: unknown = null;
+  let withdrawalFlagsError: unknown = null;
   if (selectedWithdrawal) {
-    const [rosterResult, approvalsResult] = await Promise.all([
+    const [rosterResult, approvalsResult, flagsResult] = await Promise.all([
       supabase.from("akiba_withdrawal_approval_roster")
         .select("admin_user_id")
         .eq("withdrawal_request_id", selectedWithdrawal.id)
@@ -161,15 +163,22 @@ export default async function GroupFinancesPage({ params }: Props) {
         .eq("withdrawal_request_id", selectedWithdrawal.id)
         .eq("approval_version", selectedWithdrawal.approval_version)
         .order("decided_at", { ascending: true }),
+      supabase.from("akiba_withdrawal_flags")
+        .select("id,member_id,reason,status,created_at")
+        .eq("withdrawal_request_id", selectedWithdrawal.id)
+        .order("created_at", { ascending: true }),
     ]);
     withdrawalRosterRows = rosterResult.data ?? [];
     withdrawalApprovalRows = (approvalsResult.data ?? []) as typeof withdrawalApprovalRows;
+    withdrawalFlagRows = flagsResult.data ?? [];
     withdrawalRosterError = rosterResult.error;
     withdrawalApprovalsError = approvalsResult.error;
+    withdrawalFlagsError = flagsResult.error;
   }
   const workflowActorIds = Array.from(new Set([
     ...(selectedWithdrawal ? [selectedWithdrawal.initiator_id] : []),
     ...withdrawalRosterRows.map((item) => item.admin_user_id),
+    ...withdrawalFlagRows.map((item) => item.member_id),
   ]));
   const workflowProfilesResult = workflowActorIds.length
     ? await supabase.from("akiba_profiles").select("user_id,display_name,username").in("user_id", workflowActorIds)
@@ -193,6 +202,14 @@ export default async function GroupFinancesPage({ params }: Props) {
       } : null,
     };
   });
+  const withdrawalFlags = withdrawalFlagRows.map((flag) => ({
+    id: flag.id,
+    memberId: flag.member_id,
+    memberLabel: workflowLabels.get(flag.member_id) ?? "Group member",
+    reason: flag.reason,
+    status: flag.status,
+    createdAt: flag.created_at,
+  }));
   const destinationSnapshot = selectedWithdrawal?.destination_snapshot as Record<string, unknown> | null;
   const withdrawalRequestView = selectedWithdrawal ? {
     id: selectedWithdrawal.id,
@@ -212,7 +229,7 @@ export default async function GroupFinancesPage({ params }: Props) {
     stagingDeadlineAt: selectedWithdrawal.staging_deadline_at,
     resolutionNote: selectedWithdrawal.resolution_note,
   } : null;
-  const withdrawalLoadError = Boolean(withdrawalError || withdrawalRosterError || withdrawalApprovalsError);
+  const withdrawalLoadError = Boolean(withdrawalError || withdrawalRosterError || withdrawalApprovalsError || withdrawalFlagsError);
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const sandboxEnabled = process.env.MPESA_ENVIRONMENT === "sandbox" &&
     process.env.MPESA_SANDBOX_COLLECTION_ENABLED === "true" &&
@@ -299,11 +316,13 @@ export default async function GroupFinancesPage({ params }: Props) {
             currentUserId={user.id}
             isCreator={isCreator}
             isGroupAdmin={membership.role === "group_admin"}
+            isOrdinaryMember={membership.role !== "group_admin" && membership.role !== "group_creator"}
             groupActive={group.status === "active"}
             leadershipReady={leadershipReady}
             sandboxEnabled={process.env.MPESA_ENVIRONMENT === "sandbox"}
             request={withdrawalRequestView}
             approvers={workflowApprovers}
+            flags={withdrawalFlags}
             loadError={withdrawalLoadError}
           />
           <p className="ak-finance-disclaimer">Akiba does not hold or store group funds or M-Pesa PINs. Payments are processed by the payment provider. Pending, failed, cancelled or unverified payments are not included in the confirmed total.</p>
