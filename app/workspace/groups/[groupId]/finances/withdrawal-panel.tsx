@@ -469,7 +469,6 @@ export default function WithdrawalPanel(props: Props) {
       ) : (
         <div className="ak-workspace-empty">
           <strong>No withdrawal requests yet</strong>
-          
         </div>
       )}
 
@@ -494,11 +493,6 @@ export default function WithdrawalPanel(props: Props) {
             <input id="ak-finance-withdrawal-destination" type="text" minLength={3} maxLength={48} pattern="[A-Za-z0-9][A-Za-z0-9 _.-]{2,47}" value={destinationLabel} onChange={(event) => setDestinationLabel(event.target.value)} placeholder="e.g. TEST-RECIPIENT-01" required />
             <label htmlFor="ak-finance-withdrawal-reason">Withdrawal purpose</label>
             <textarea id="ak-finance-withdrawal-reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} required />
-            <div className="ak-finance-withdrawal-quote">
-              <span>Estimated fees</span>
-              <strong>0 KES fees</strong>
-              <small>Final processing remains subject to provider confirmation.</small>
-            </div>
             <button className="ak-finance-primary-button" type="submit" disabled={submitting}>
               {submitting ? "Creating request…" : "Submit for Group Admin approval"}
             </button>
