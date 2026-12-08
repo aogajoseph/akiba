@@ -130,9 +130,10 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
       </div>
       <div className="ak-finance-action-buttons">
         <button type="button" className="ak-finance-primary-button" onClick={() => { setModalOpen("contribute"); setPaymentMethodSelected(false); }}>Contribute</button>
-        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen("withdraw")}>Withdraw</button>
-        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen("approve")}>Approve / Reject</button>
+        <button type="button" className="ak-finance-secondary-button" disabled={!isCreator} title={isCreator ? "Open withdrawal request" : "Only the Group Creator can initiate withdrawals"} onClick={() => setModalOpen("withdraw")}>Withdraw</button>
+        <button type="button" className="ak-finance-secondary-button" disabled={!isGroupAdmin} title={isGroupAdmin ? "Review pending withdrawal decisions" : "Only eligible Group Admins can approve or reject withdrawals"} onClick={() => setModalOpen("approve")}>Approve / Reject</button>
       </div>
+      <p className="ak-finance-action-access">Withdrawals are initiated by the Group Creator. Approvals and rejections are restricted to Group Admins on the request’s approval roster.</p>
       {modalOpen && (
         <div className="ak-finance-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(null); }}>
           <section className="ak-finance-modal" role="dialog" aria-modal="true" aria-labelledby="ak-finance-contribute-title">
