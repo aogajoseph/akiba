@@ -1803,6 +1803,11 @@ html[data-akiba-theme="dark"] :is(.ak-group-row,.ak-quick-action,.ak-activity-ro
   .ak-workspace-member,.ak-workspace-card-heading,.ak-workspace-card-heading p) {
   border-color:#34384b;
 }
+html[data-akiba-theme="dark"] :is(.ak-notification-row.is-unread,.ak-notification-tray-item.is-unread,
+  .ak-activity-row.is-unread,.ak-group-row:hover,.ak-quick-action:hover,
+  .ak-message-inbox-row:hover,.ak-notification-tray-item:hover) {
+  background:transparent;
+}
 
 html[data-akiba-theme="dark"] :is(.ak-topbar,.ak-sidebar,.ak-workspace-topbar,.real-topbar) {
   background:#1a1e2ded;
