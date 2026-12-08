@@ -266,7 +266,6 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                       </div>
                     </div>;
                   })}</div>}
-                {isCreator && }
                 {isAdmin && <p className="ak-workspace-footnote">As a Group Admin, you can invite people and leave the group. The Creator manages membership and leadership.</p>}
               </section>
 
