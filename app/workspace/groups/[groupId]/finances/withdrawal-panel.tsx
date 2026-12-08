@@ -104,6 +104,7 @@ export default function WithdrawalPanel(props: Props) {
   const [rejectionReason, setRejectionReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [decisionBusy, setDecisionBusy] = useState(false);
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -133,6 +134,8 @@ export default function WithdrawalPanel(props: Props) {
       return;
     }
 
+    const key = idempotencyKey ?? crypto.randomUUID();
+    setIdempotencyKey(key);
     setSubmitting(true);
     setError("");
     setNotice("");
@@ -144,7 +147,7 @@ export default function WithdrawalPanel(props: Props) {
         p_recipient_name: recipientName.trim(),
         p_destination_label: destinationLabel.trim(),
         p_reason: reason.trim(),
-        p_idempotency_key: crypto.randomUUID(),
+        p_idempotency_key: key,
       });
       if (rpcError) throw rpcError;
       if (!data) throw new Error("Akiba did not return a withdrawal request reference.");
@@ -153,6 +156,7 @@ export default function WithdrawalPanel(props: Props) {
       setRecipientName("");
       setDestinationLabel("");
       setReason("");
+      setIdempotencyKey(null);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create the withdrawal request.");
