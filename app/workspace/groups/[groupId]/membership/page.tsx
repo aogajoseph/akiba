@@ -98,11 +98,6 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
     members.push({ ...row, profile: profilesById.get(row.user_id) });
   }
 
-  const memberSearch = (query.memberSearch ?? "").trim().toLocaleLowerCase();
-  const visibleMembers = memberSearch
-    ? members.filter((member) => [member.profile?.display_name, member.profile?.username, roleLabel(member.role)]
-        .some((value) => value?.toLocaleLowerCase().includes(memberSearch)))
-    : members;
   const isCreator = group.created_by === user.id && membership.role === "group_creator";
   const isAdmin = membership.role === "group_admin";
   const maxMembers = plan?.max_members ?? 100;
@@ -230,15 +225,14 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                   </div>
                 </div>
                 {activeAdminCount < requiredAdminCount && group.status === "active" && <p className="ak-membership-leadership-note">Contributions remain blocked until the Group Creator appoints {requiredAdminCount} Group Admins.</p>}
-                <MembershipSearch initialValue={query.memberSearch ?? ""} />
-                {!membersError && <div className="ak-membership-results-meta"><span>{memberSearch ? `Showing ${visibleMembers.length} of ${members.length} people` : `${members.length} active ${members.length === 1 ? "person" : "people"}`}</span></div>}
                 {membersError ? <div className="ak-workspace-empty"><strong>Members couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
-                  : visibleMembers.length === 0 ? <div className="ak-workspace-empty"><strong>No results found for {query.memberSearch?.trim()}</strong></div>
-                  : <div className="ak-workspace-member-list">{visibleMembers.map((member) => {
+                  : <MembershipSearch initialValue={query.memberSearch ?? ""} totalCount={members.length}>
+                    <div className="ak-workspace-member-list">{members.map((member) => {
                     const name = member.profile?.display_name?.trim() || "Akiba member";
                     const photo = member.profile?.avatar_path ? supabase.storage.from("avatars").getPublicUrl(member.profile.avatar_path).data.publicUrl : null;
                     const isSelf = member.user_id === user.id;
-                    return <div className="ak-workspace-member ak-membership-person" key={member.user_id}>
+                    const searchableRole = member.role === "group_admin" ? "Group Admin Admin" : member.role === "group_creator" ? "Group Creator Creator Admin" : "Member Group Member";
+                    return <div className="ak-workspace-member ak-membership-person" data-member-search={[name, member.profile?.username ?? "", searchableRole].join(" ")} key={member.user_id}>
                       <Link className="ak-profile-member-link" href={member.profile?.username ? "/workspace/people/" + encodeURIComponent(member.profile.username) : "/workspace"}>
                         {photo ? <img src={photo} alt="" /> : <span className="ak-workspace-member-fallback">{initials(name)}</span>}
                         <span className="ak-membership-person-copy"><strong>{name}{isSelf ? <em>You</em> : null}</strong><small>{member.profile?.username ? "@" + member.profile.username : "Akiba member"}</small></span>
@@ -263,7 +257,8 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                         </MembershipManageMenu>}
                       </div>
                     </div>;
-                  })}</div>}
+                  })}</div>
+                  </MembershipSearch>}
                 {isAdmin && <p className="ak-workspace-footnote">As a Group Admin, you can invite people and leave the group. The Creator manages membership and leadership.</p>}
               </section>
 
