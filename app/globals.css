@@ -3963,3 +3963,54 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-overview-next-step{
   .ak-workspace-app .ak-overview-finance-topline{align-items:flex-start;flex-direction:column;gap:8px}
   .ak-workspace-app .ak-overview-next-step{padding:15px}
 }
+
+
+/* Auth onboarding cards: replace light surfaces only in dark theme. */
+html[data-akiba-theme="dark"] .auth-shell {
+  background-image:none;
+}
+html[data-akiba-theme="dark"] .auth-shell .auth-card {
+  background:#1a1e2d;
+  border-color:#34384b;
+  box-shadow:0 18px 55px rgba(0,0,0,.22);
+}
+html[data-akiba-theme="dark"] .auth-shell .auth-form input,
+html[data-akiba-theme="dark"] .auth-shell .auth-form select,
+html[data-akiba-theme="dark"] .auth-shell .auth-form textarea {
+  background:#202536;
+  border-color:#3a4055;
+  color:#e6eaf2;
+}
+html[data-akiba-theme="dark"] .auth-shell .auth-form label {
+  color:#d6deef;
+}
+html[data-akiba-theme="dark"] .auth-shell .auth-description,
+html[data-akiba-theme="dark"] .auth-shell .auth-form small,
+html[data-akiba-theme="dark"] .auth-shell .auth-switch,
+html[data-akiba-theme="dark"] .auth-shell .auth-footnote {
+  color:#aab4ca;
+}
+html[data-akiba-theme="dark"] .auth-shell .auth-footnote {
+  border-color:#34384b;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-akiba-theme="system"] .auth-shell { background-image:none; }
+  html[data-akiba-theme="system"] .auth-shell .auth-card {
+    background:#1a1e2d;
+    border-color:#34384b;
+    box-shadow:0 18px 55px rgba(0,0,0,.22);
+  }
+  html[data-akiba-theme="system"] .auth-shell .auth-form input,
+  html[data-akiba-theme="system"] .auth-shell .auth-form select,
+  html[data-akiba-theme="system"] .auth-shell .auth-form textarea {
+    background:#202536;
+    border-color:#3a4055;
+    color:#e6eaf2;
+  }
+  html[data-akiba-theme="system"] .auth-shell .auth-form label { color:#d6deef; }
+  html[data-akiba-theme="system"] .auth-shell .auth-description,
+  html[data-akiba-theme="system"] .auth-shell .auth-form small,
+  html[data-akiba-theme="system"] .auth-shell .auth-switch,
+  html[data-akiba-theme="system"] .auth-shell .auth-footnote { color:#aab4ca; }
+  html[data-akiba-theme="system"] .auth-shell .auth-footnote { border-color:#34384b; }
+}
