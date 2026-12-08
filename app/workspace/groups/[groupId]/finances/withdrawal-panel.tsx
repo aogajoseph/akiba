@@ -119,6 +119,7 @@ export default function WithdrawalPanel(props: Props) {
     !myApproval
   );
   const approvedCount = props.approvers.filter((approver) => approver.approval?.decision === "approved").length;
+  const rejectedCount = props.approvers.filter((approver) => approver.approval?.decision === "rejected").length;
   const rejectedApproval = props.approvers.find((approver) => approver.approval?.decision === "rejected");
 
   async function createRequest(event: FormEvent<HTMLFormElement>) {
@@ -231,7 +232,7 @@ export default function WithdrawalPanel(props: Props) {
             <div><small>Recipient amount</small><strong>{formatMoney(request.recipientAmountMinor, request.currencyCode)}</strong></div>
             <div><small>Akiba fee</small><strong>{formatMoney(request.akibaFeeMinor, request.currencyCode)}</strong></div>
             <div><small>Provider fee</small><strong>{formatMoney(request.providerFeeMinor, request.currencyCode)}</strong></div>
-            <div><small>Group deduction</small><strong>{formatMoney(request.totalDebitMinor, request.currencyCode)}</strong></div>
+            <div><small>{unresolved ? "Reserved group deduction" : "Group deduction"}</small><strong>{formatMoney(request.totalDebitMinor, request.currencyCode)}</strong></div>
             <div><small>Initiated by</small><strong>{request.initiatorLabel}</strong></div>
           </div>
 
@@ -239,13 +240,14 @@ export default function WithdrawalPanel(props: Props) {
             <small>Purpose</small>
             <p>{request.reason}</p>
             <small>Sandbox destination label: {request.destinationLabel || "Not available"}</small>
+            <small>Sandbox quote expires: {formatDate(request.quoteExpiresAt)}</small>
           </div>
 
           {props.approvers.length > 0 && (
             <div className="ak-finance-approval-tracker">
               <div className="ak-finance-approval-heading">
                 <strong>Group Admin approvals</strong>
-                <span>{approvedCount} of {props.approvers.length} approved</span>
+                <span>{approvedCount} of {props.approvers.length} approved{rejectedCount > 0 ? ` · ${rejectedCount} rejected` : ""}</span>
               </div>
               <ul>
                 {props.approvers.map((approver) => (
@@ -258,6 +260,10 @@ export default function WithdrawalPanel(props: Props) {
                 ))}
               </ul>
             </div>
+          )}
+
+          {request.status === "pending_approval" && props.approvers.length === 0 && (
+            <p className="ak-finance-reconciliation-note">No approval roster is available for this request. Approval actions are disabled until the request is reviewed.</p>
           )}
 
           {request.status === "pending_approval" && (
