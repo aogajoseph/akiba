@@ -4326,3 +4326,26 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-history-row{
   .ak-workspace-app .ak-finance-history-row{align-items:flex-start}
   .ak-workspace-app .ak-finance-history-row>strong{padding-top:2px}
 }
+
+
+/* Finance ledger direction cues. */
+.ak-workspace-app .ak-finance-history-icon.credit{
+  border-color:#d7eadc;
+  background:#edf8f0;
+  color:#287b43;
+}
+.ak-workspace-app .ak-finance-history-icon.debit{
+  border-color:#f0d8d8;
+  background:#fff1f1;
+  color:#a63d42;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-history-icon.credit{
+  border-color:#365842;
+  background:#243c2b;
+  color:#b5e6c1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-history-icon.debit{
+  border-color:#654044;
+  background:#432a2d;
+  color:#f0b9bc;
+}
