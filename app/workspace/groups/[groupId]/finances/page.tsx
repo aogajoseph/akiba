@@ -23,6 +23,8 @@ type PostedTransaction = {
   currency_code: string;
   transaction_type: string;
   effective_at: string;
+  created_by: string | null;
+  actor_label: string;
   amount_minor: number;
 };
 
@@ -72,10 +74,11 @@ export default async function GroupFinancesPage({ params }: Props) {
       currency_code: string;
       transaction_type: string;
       effective_at: string;
+      created_by: string | null;
     }> = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await supabase.from("akiba_financial_transactions")
-        .select("id,reference,description,currency_code,transaction_type,effective_at")
+        .select("id,reference,description,currency_code,transaction_type,effective_at,created_by")
         .eq("group_id", group.id)
         .order("effective_at", { ascending: false })
         .range(offset, offset + 999);
@@ -110,12 +113,20 @@ export default async function GroupFinancesPage({ params }: Props) {
     const signedAmount = Number(line.amount_minor) * (line.direction === "credit" ? 1 : -1);
     groupFundsByTransaction.set(line.transaction_id, (groupFundsByTransaction.get(line.transaction_id) ?? 0) + signedAmount);
   }
-  const history: PostedTransaction[] = (transactions ?? [])
-    .filter((transaction) => groupFundsByTransaction.has(transaction.id))
-    .map((transaction) => ({
-      ...transaction,
-      amount_minor: groupFundsByTransaction.get(transaction.id) ?? 0,
-    }));
+  const postedRows = (transactions ?? []).filter((transaction) => groupFundsByTransaction.has(transaction.id));
+  const actorIds = Array.from(new Set(postedRows.map((transaction) => transaction.created_by).filter((id): id is string => Boolean(id))));
+  const { data: actorProfiles } = actorIds.length
+    ? await supabase.from("akiba_profiles").select("user_id,display_name,username").in("user_id", actorIds)
+    : { data: [] };
+  const actorLabels = new Map((actorProfiles ?? []).map((actor) => [
+    actor.user_id,
+    actor.display_name?.trim() || (actor.username ? "@" + actor.username : "Group member"),
+  ]));
+  const history: PostedTransaction[] = postedRows.map((transaction) => ({
+    ...transaction,
+    actor_label: transaction.created_by ? actorLabels.get(transaction.created_by) ?? "Group member" : "Group member",
+    amount_minor: groupFundsByTransaction.get(transaction.id) ?? 0,
+  }));
   const postedContributions = history.filter((item) => item.transaction_type === "contribution");
   const totalMinor = postedContributions.reduce((sum, item) => sum + item.amount_minor, 0);
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
@@ -178,11 +189,11 @@ export default async function GroupFinancesPage({ params }: Props) {
             <FinancePanel groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} requiredGroupAdmins={requiredGroupAdmins} />
             <section className="ak-workspace-card ak-finance-history" aria-labelledby="ak-finance-history-title">
               <div className="ak-workspace-card-heading ak-finance-section-heading">
-                <div><span className="ak-section-eyebrow">LEDGER ACTIVITY</span><h2 id="ak-finance-history-title">Transaction history</h2><p>Posted entries that change the group funds account, shown in ledger order.</p></div>
+                <div><span className="ak-section-eyebrow">LEDGER ACTIVITY</span><h2 id="ak-finance-history-title">Transaction history</h2><p>Posted entries that change the group funds account, shown newest first.</p></div>
                 <span className="ak-count-pill">{readError ? "Unavailable" : history.length + " posted"}</span>
               </div>
               {readError ? (
-                <div className="ak-workspace-empty"><strong>Contribution history couldn’t be loaded</strong><p>Refresh the page to try again. No balances have been estimated.</p></div>
+                <div className="ak-workspace-empty"><strong>Transaction history couldn’t be loaded</strong><p>Refresh the page to try again. No balances have been estimated.</p></div>
               ) : history.length === 0 ? (
                 <div className="ak-workspace-empty"><strong>No posted transactions yet</strong><p>When a financial transaction is posted to the group funds account, it will appear here.</p></div>
               ) : (
@@ -190,7 +201,7 @@ export default async function GroupFinancesPage({ params }: Props) {
                   {history.map((item) => (
                     <article className="ak-finance-history-row" key={item.id}>
                       <span className={`ak-finance-history-icon ${item.amount_minor < 0 ? "debit" : "credit"}`} aria-hidden="true">{item.amount_minor < 0 ? "−" : "+"}</span>
-                      <div><strong>{item.description || item.transaction_type.replace(/_/g, " ")}</strong><small>{item.transaction_type.replace(/_/g, " ")} · {formatDate(item.effective_at)} · Ref {item.reference}</small></div>
+                      <div><strong>{item.description || item.transaction_type.replace(/_/g, " ")}</strong><small>{item.transaction_type.replace(/_/g, " ")} · {item.actor_label} · {formatDate(item.effective_at)} · Ref {item.reference}</small></div>
                       <strong>{item.amount_minor < 0 ? "−" : "+"}{money(Math.abs(item.amount_minor), item.currency_code)}</strong>
                     </article>
                   ))}
