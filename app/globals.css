@@ -4872,3 +4872,283 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-cancel-actions .ak-f
   .ak-workspace-app .ak-finance-cancel-actions{grid-template-columns:minmax(0,1fr)}
   .ak-workspace-app .ak-finance-member-flags li{flex-direction:column;gap:6px}
 }
+
+
+/* Finance experience refinement — ledger-first, everyday product presentation. */
+.ak-workspace-app .ak-finance-heading{
+  min-height:138px;
+  border-radius:16px;
+  background:linear-gradient(115deg,#fff 0%,#fff 72%,#fbf7fa 100%);
+  box-shadow:0 8px 24px rgba(30,35,55,.045);
+}
+.ak-workspace-app .ak-finance-heading-copy .ak-workspace-back{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-bottom:14px;
+}
+.ak-workspace-app .ak-finance-heading h1{letter-spacing:-1.1px}
+.ak-workspace-app .ak-finance-heading-meta{
+  padding:10px 13px;
+  border:1px solid #f0e4eb;
+  border-radius:12px;
+  background:#fff9fc;
+}
+.ak-workspace-app .ak-finance-summary{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:11px;
+  margin:14px 0 16px;
+}
+.ak-workspace-app .ak-finance-summary-card{
+  min-height:108px;
+  padding:15px 16px;
+  border-radius:14px;
+  box-shadow:0 5px 18px rgba(30,35,55,.035);
+}
+.ak-workspace-app .ak-finance-summary-card strong{
+  font-size:clamp(16px,1.55vw,20px);
+  font-variant-numeric:tabular-nums;
+}
+.ak-workspace-app .ak-finance-summary-icon.withdrawals{
+  border-color:#f0e0d6;
+  background:#fff5ed;
+  color:#b66a36;
+}
+.ak-workspace-app .ak-finance-target-card>div{min-width:0}
+.ak-workspace-app .ak-finance-target-track{
+  display:block;
+  width:100%;
+  height:5px;
+  overflow:hidden;
+  margin-top:2px;
+  border-radius:99px;
+  background:#eeeaf0;
+}
+.ak-workspace-app .ak-finance-target-track i{
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#b82b72,#e36d9f);
+}
+.ak-workspace-app .ak-finance-grid{
+  grid-template-columns:minmax(275px,.78fr) minmax(0,1.8fr);
+  gap:14px;
+  align-items:stretch;
+}
+.ak-workspace-app .ak-finance-contribute,
+.ak-workspace-app .ak-finance-history{
+  border-radius:15px;
+  box-shadow:0 7px 22px rgba(30,35,55,.04);
+}
+.ak-workspace-app .ak-finance-contribute{
+  padding:19px;
+  background:linear-gradient(180deg,#fff 0%,#fff 78%,#fdfafd 100%);
+}
+.ak-workspace-app .ak-finance-contribute .ak-workspace-card-heading{
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:17px;
+}
+.ak-workspace-app .ak-finance-contribute .ak-workspace-card-heading h2,
+.ak-workspace-app .ak-finance-history .ak-finance-section-heading h2{
+  font-size:17px;
+  letter-spacing:-.35px;
+}
+.ak-workspace-app .ak-finance-contribute .ak-workspace-card-heading p{
+  max-width:390px;
+  font-size:10px;
+  line-height:1.6;
+}
+.ak-workspace-app .ak-finance-provider-mark{
+  border:1px solid #d8eee0;
+  border-radius:999px;
+  padding:7px 11px;
+  white-space:nowrap;
+}
+.ak-workspace-app .ak-finance-form{gap:10px}
+.ak-workspace-app .ak-finance-form label{
+  margin-top:2px;
+  font-size:10px;
+}
+.ak-workspace-app .ak-finance-form input,
+.ak-workspace-app .ak-finance-input-wrap{
+  min-height:45px;
+  border-radius:10px;
+}
+.ak-workspace-app .ak-finance-primary-button{
+  min-height:45px;
+  border-radius:10px;
+  background:#07845b;
+  border-color:#07845b;
+  font-size:11px;
+  box-shadow:0 5px 12px rgba(8,132,91,.14);
+}
+.ak-workspace-app .ak-finance-primary-button:hover:not(:disabled){
+  background:#066e4c;
+  border-color:#066e4c;
+}
+.ak-workspace-app .ak-finance-safety-note{
+  margin-top:16px;
+  border-radius:11px;
+  padding:12px 13px;
+  background:#f5fbf7;
+  border-color:#dceee3;
+}
+.ak-workspace-app .ak-finance-history{padding:19px 20px}
+.ak-workspace-app .ak-finance-history .ak-finance-section-heading{
+  align-items:center;
+  padding-bottom:14px;
+}
+.ak-workspace-app .ak-finance-history .ak-finance-section-heading p{
+  margin-top:5px;
+  font-size:10px;
+}
+.ak-workspace-app .ak-finance-history .ak-count-pill{
+  white-space:nowrap;
+  padding:7px 10px;
+  border-radius:999px;
+  background:#f5f6f9;
+  color:#687187;
+  font-size:9px;
+  font-weight:750;
+}
+.ak-workspace-app .ak-finance-table-wrap{
+  width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+}
+.ak-workspace-app .ak-finance-table{
+  width:100%;
+  min-width:690px;
+  border-collapse:separate;
+  border-spacing:0;
+  text-align:left;
+}
+.ak-workspace-app .ak-finance-table th{
+  padding:11px 10px;
+  border-bottom:1px solid #eceef3;
+  background:#fafbfc;
+  color:#788196;
+  font-size:9px;
+  font-weight:750;
+  letter-spacing:.025em;
+  white-space:nowrap;
+}
+.ak-workspace-app .ak-finance-table th:first-child{border-radius:8px 0 0 8px}
+.ak-workspace-app .ak-finance-table th:last-child{border-radius:0 8px 8px 0}
+.ak-workspace-app .ak-finance-table td{
+  padding:13px 10px;
+  border-bottom:1px solid #f0f1f5;
+  color:#454c60;
+  font-size:9px;
+  vertical-align:middle;
+}
+.ak-workspace-app .ak-finance-table tbody tr:last-child td{border-bottom:0}
+.ak-workspace-app .ak-finance-table tbody tr:hover td{background:#fcfafc}
+.ak-workspace-app .ak-finance-table td:first-child{
+  color:#687187;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.ak-workspace-app .ak-finance-table td:nth-child(2){min-width:140px}
+.ak-workspace-app .ak-finance-table td:nth-child(2)>strong{
+  display:block;
+  margin-top:4px;
+  color:#34394e;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.35;
+}
+.ak-workspace-app .ak-finance-table-type{
+  display:inline-flex;
+  align-items:center;
+  border-radius:999px;
+  padding:3px 7px;
+  background:#edf7f0;
+  color:#287b43;
+  font-size:8px;
+  font-weight:750;
+  text-transform:capitalize;
+}
+.ak-workspace-app .ak-finance-table-type.debit{
+  background:#fff1f1;
+  color:#a63d42;
+}
+.ak-workspace-app .ak-finance-table td:nth-child(3){white-space:nowrap}
+.ak-workspace-app .ak-finance-reference{
+  color:#858da0;
+  font-size:8px;
+  font-variant-numeric:tabular-nums;
+}
+.ak-workspace-app .ak-finance-table td.amount,
+.ak-workspace-app .ak-finance-table th.amount{
+  text-align:right;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.ak-workspace-app .ak-finance-table td.amount{
+  font-size:10px;
+  font-weight:800;
+}
+.ak-workspace-app .ak-finance-table td.amount.credit{color:#20834a}
+.ak-workspace-app .ak-finance-table td.amount.debit{color:#b34349}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-heading{
+  background:linear-gradient(115deg,#202a23 0%,#202a23 72%,#29242c 100%);
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-heading-meta{
+  background:#2a2630;
+  border-color:#4a3c49;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-summary-icon.withdrawals{
+  background:#3b3028;
+  border-color:#574638;
+  color:#efbd91;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-target-track{background:#3a403b}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-contribute{
+  background:linear-gradient(180deg,#202a23 0%,#202a23 78%,#202923 100%);
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-safety-note{
+  background:#20372a;
+  border-color:#365843;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-history .ak-count-pill{
+  background:#2a342d;
+  color:#c5d1c8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table th{
+  background:#263129;
+  border-color:#344238;
+  color:#aebbb1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td{
+  border-color:#344238;
+  color:#c5d1c8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table tbody tr:hover td{background:#263129}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td:nth-child(2)>strong{color:#edf3ee}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table-type{
+  background:#243c2b;
+  color:#b5e6c1;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table-type.debit{
+  background:#432a2d;
+  color:#f0b9bc;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td.amount.credit{color:#9ed8ae}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td.amount.debit{color:#f0aeb2}
+@media(max-width:1050px){
+  .ak-workspace-app .ak-finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ak-workspace-app .ak-finance-grid{grid-template-columns:minmax(260px,.75fr) minmax(0,1.5fr)}
+}
+@media(max-width:900px){
+  .ak-workspace-app .ak-finance-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .ak-workspace-app .ak-finance-summary{grid-template-columns:minmax(0,1fr);gap:8px}
+  .ak-workspace-app .ak-finance-summary-card{min-height:78px}
+  .ak-workspace-app .ak-finance-contribute,
+  .ak-workspace-app .ak-finance-history{padding:15px}
+  .ak-workspace-app .ak-finance-table{min-width:660px}
+  .ak-workspace-app .ak-finance-heading-meta{padding:8px}
+}
