@@ -210,7 +210,7 @@ export default async function GroupFinancesPage({ params }: Props) {
     stagingDeadlineAt: selectedWithdrawal.staging_deadline_at,
     resolutionNote: selectedWithdrawal.resolution_note,
   } : null;
-  const withdrawalLoadError = Boolean(withdrawalError || withdrawalRosterError || withdrawalApprovalsError || workflowProfilesError);
+  const withdrawalLoadError = Boolean(withdrawalError || withdrawalRosterError || withdrawalApprovalsError);
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const sandboxEnabled = process.env.MPESA_ENVIRONMENT === "sandbox" &&
     process.env.MPESA_SANDBOX_COLLECTION_ENABLED === "true" &&
