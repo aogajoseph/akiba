@@ -42,6 +42,8 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
   const [payment, setPayment] = useState<PaymentState | null>(null);
   const [error, setError] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [paymentMethodSelected, setPaymentMethodSelected] = useState(false);
 
   async function submitContribution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,17 +124,26 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
   return (
     <section className="ak-workspace-card ak-finance-contribute">
       <div className="ak-workspace-card-heading">
-        <div><span className="ak-section-eyebrow">ADD TO GROUP FUNDS</span><h2>Make a contribution</h2><p>Choose an amount and confirm the M-Pesa prompt on your phone. Your contribution appears here once it is confirmed.</p></div>
-        <span className="ak-finance-provider-mark">M-Pesa</span>
+        <div><h2>Group actions</h2><p>Contribute to the group, manage a withdrawal, or review a pending request.</p></div>
       </div>
-
-      {!groupActive ? (
-        <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>New contributions and withdrawals are disabled. Historical financial records remain available during the retention period.</p></div>
-      ) : !leadershipReady ? (
-        <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>The Group Creator must appoint the required {requiredGroupAdmins} active Group Admins before anyone can contribute. No payment request has been started.</p></div>
-      ) : !enabled ? (
-        <div className="ak-finance-disabled"><strong>M-Pesa payments aren’t enabled on this deployment</strong><p>You can still review the group’s financial activity. No payment request can be started until a payment option is enabled.</p></div>
-      ) : payment ? (
+      <div className="ak-finance-action-buttons">
+        <button type="button" className="ak-finance-primary-button" onClick={() => { setModalOpen(true); setPaymentMethodSelected(false); }}>Contribute</button>
+        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen(true)}>Withdraw</button>
+        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen(true)}>Approve / Reject</button>
+      </div>
+      {!groupActive ? <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>Financial actions are disabled for inactive groups.</p></div> : !leadershipReady ? <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>The Group Creator must appoint the required {requiredGroupAdmins} active Group Admins before financial actions can proceed.</p></div> : null}
+      {modalOpen && (
+        <div className="ak-finance-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>
+          <section className="ak-finance-modal" role="dialog" aria-modal="true" aria-labelledby="ak-finance-contribute-title">
+            <button type="button" className="ak-finance-modal-close" aria-label="Close" onClick={() => setModalOpen(false)}>×</button>
+            <div className="ak-workspace-card-heading"><div><h2 id="ak-finance-contribute-title">Make a contribution</h2><p>Choose a payment service to continue.</p></div></div>
+            {!groupActive ? (
+              <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>New contributions and withdrawals are disabled.</p></div>
+            ) : !leadershipReady ? (
+              <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>The Group Creator must appoint the required {requiredGroupAdmins} active Group Admins before contributions can proceed.</p></div>
+            ) : !enabled ? (
+              <div className="ak-finance-disabled"><strong>M-Pesa payments aren’t enabled here</strong><p>Payment collection is not enabled for this group at the moment.</p></div>
+            ) : payment ? (
         <div className="ak-finance-payment-state" aria-live="polite">
           <span className={`ak-finance-status-icon ${isSuccessful ? "success" : terminal ? "terminal" : "pending"}`}>{isSuccessful ? "✓" : terminal ? "!" : "…"}</span>
           <div>
@@ -147,6 +158,8 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
           )}
           {terminal && <p className="ak-finance-final-note">{isSuccessful ? "The confirmed contribution is included in the group ledger." : "This attempt did not add money to the group balance."}</p>}
         </div>
+      ) : !paymentMethodSelected ? (
+        <button type="button" className="ak-finance-payment-service" onClick={() => setPaymentMethodSelected(true)}><span className="ak-finance-provider-mark">M-Pesa</span><span><strong>M-Pesa</strong><small>Pay securely using your mobile number</small></span><b>Continue →</b></button>
       ) : (
         <form className="ak-finance-form" onSubmit={submitContribution}>
           <label htmlFor="ak-finance-amount">Amount ({currencyCode})</label>
@@ -159,7 +172,10 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
       )}
 
       {error && <p className="ak-finance-error" role="alert">{error}</p>}
-      <div className="ak-finance-safety-note"><strong>Payment safety</strong><p>Akiba never asks for your M-Pesa PIN. Never share it in chat or enter it anywhere except the official M-Pesa prompt on your phone. Only provider-confirmed payments are added to group funds.</p></div>
+            <div className="ak-finance-safety-note"><strong>Payment safety</strong><p>Akiba never asks for your M-Pesa PIN. Only provider-confirmed payments are added to group funds.</p></div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
