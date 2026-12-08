@@ -20,7 +20,6 @@ import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import InviteGroupModal from "./invite-group-modal";
-import DeactivateGroupForm from "./deactivate-group-form";
 import MembershipManageMenu from "./membership-manage-menu";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -186,11 +185,11 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
           {isCreator && group.status === "active" && (
             <section className="ak-workspace-card ak-membership-requests">
               <div className="ak-workspace-card-heading">
-                <div><span className="ak-section-eyebrow">MEMBERSHIP REVIEW</span><h2>Join requests</h2><p>People who opened a group invitation link and asked to join. They become members only after you approve.</p></div>
+                <div><h2>Join requests</h2></div>
                 <span className="ak-count-pill">{joinRequests?.length ?? 0} pending</span>
               </div>
               {!joinRequests?.length ? (
-                <div className="ak-workspace-empty"><strong>No pending join requests</strong><p>New requests from shared invitation links will appear here.</p></div>
+                <div className="ak-workspace-empty"><strong>No pending join requests</strong></div>
               ) : (
                 <div className="ak-workspace-member-list">{joinRequests.map((request) => {
                   const requester = profilesById.get(request.user_id);
@@ -223,7 +222,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
             <div className="ak-workspace-primary-column">
               <section className="ak-workspace-card">
                 <div className="ak-workspace-card-heading ak-membership-directory-heading">
-                  <div><span className="ak-section-eyebrow">MEMBER DIRECTORY</span><h2>People in this group</h2><p>Everyone who is currently part of this group, including you.</p></div>
+                  <div><h2>People in this group</h2></div>
                   <div className="ak-membership-counts">
                     <span className="ak-membership-stat"><strong>{members.length}</strong><small>of {maxMembers} people</small></span>
                     <span className="ak-membership-stat"><strong>{activeAdminCount}</strong><small>of {requiredAdminCount} Admins</small></span>
@@ -231,10 +230,10 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                 </div>
                 {activeAdminCount < requiredAdminCount && group.status === "active" && <p className="ak-membership-leadership-note">Contributions remain blocked until the Group Creator appoints {requiredAdminCount} Group Admins.</p>}
                 <form method="get" className="ak-membership-search-form" role="search">
-                  <label htmlFor="memberSearch">Search members</label>
-                  <div><input id="memberSearch" name="memberSearch" type="search" placeholder="Name, username or role" defaultValue={query.memberSearch ?? ""} /><button type="submit">Search</button>{memberSearch && <Link href={"/workspace/groups/" + group.id + "/membership"}>Clear</Link>}</div>
+                  <label htmlFor="memberSearch">Find Participants</label>
+                  <div><input id="memberSearch" name="memberSearch" type="search" placeholder="Name, username or role" defaultValue={query.memberSearch ?? ""} /><button type="submit">Search</button></div>
                 </form>
-                {!membersError && <div className="ak-membership-results-meta"><span>{memberSearch ? `Showing ${visibleMembers.length} of ${members.length} people` : `${members.length} active ${members.length === 1 ? "person" : "people"}`}</span><span>Creator-led membership</span></div>}
+                {!membersError && <div className="ak-membership-results-meta"><span>{memberSearch ? `Showing ${visibleMembers.length} of ${members.length} people` : `${members.length} active ${members.length === 1 ? "person" : "people"}`}</span></div>}
                 {membersError ? <div className="ak-workspace-empty"><strong>Members couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
                   : visibleMembers.length === 0 ? <div className="ak-workspace-empty"><strong>No matching members</strong><p>Try another name, username or role.</p></div>
                   : <div className="ak-workspace-member-list">{visibleMembers.map((member) => {
@@ -267,13 +266,13 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                       </div>
                     </div>;
                   })}</div>}
-                {isCreator && <p className="ak-workspace-footnote">You are the permanent Group Creator. Only you can manage Admin appointments, remove members or block access.</p>}
+                {isCreator && }
                 {isAdmin && <p className="ak-workspace-footnote">As a Group Admin, you can invite people and leave the group. The Creator manages membership and leadership.</p>}
               </section>
 
               <section className="ak-workspace-card">
-                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">INVITATIONS</span><h2>Pending Invitations</h2><p>Invitations that are still waiting to be accepted. All active group members can view them; only the inviter or Group Creator can cancel an invitation.</p></div></div>
-                {!invitations?.length ? <div className="ak-workspace-empty"><strong>No pending invitations</strong><p>New invitations will appear here until they are accepted, cancelled or expire.</p></div> :
+                <div className="ak-workspace-card-heading"><div><h2>Pending Invitations</h2></div></div>
+                {!invitations?.length ? <div className="ak-workspace-empty"><strong>No pending invitations</strong></div> :
                   <div className="ak-workspace-member-list">{(invitations as Invitation[]).map((invite) => {
                     const inviter = profilesById.get(invite.inviter_id);
                     const recipient = invite.recipient_username ? "@" + invite.recipient_username : invite.recipient_email || "Shareable invitation link";
@@ -294,8 +293,6 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
 
             <aside className="ak-workspace-side-column">
               <section className="ak-workspace-card ak-workspace-invite">
-                <span className="ak-invite-symbol">＋</span>
-                <span className="ak-section-eyebrow">GROW THE GROUP</span>
                 <h2>Grow your group</h2>
                 {group.status !== "active" ? (
                   <p>This group is deactivated and cannot receive invitations.</p>
@@ -304,23 +301,13 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                 ) : (
                   <InviteGroupModal groupId={group.id} inviteAction={sendGroupInvitationEmailAction} shareUrl={shareInviteUrl} />
                 )}
-                <p className="ak-workspace-footnote">Email invitations expire after 7 days. Pending invitations do not reserve a membership slot.</p>
+                <p className="ak-workspace-footnote">Invitations expire after 7 days.</p>
               </section>
 
               {isCreator && group.status === "active" && (
                 <section className="ak-workspace-card">
-                  <span className="ak-section-eyebrow">GROUP LIFECYCLE</span>
-                  <h2>Deactivate group</h2>
-                  <p>Deactivation is available only after all pending financial activity, withdrawals, payout reconciliation, held funds and the group balance are settled. Groups with financial history retain their financial records.</p>
-                  <DeactivateGroupForm groupId={group.id} />
-                  <p className="ak-workspace-footnote">The group remains viewable for six months. You can review permanent deletion eligibility from the group actions menu.</p>
-                </section>
-              )}
-
-              {isCreator && group.status === "active" && (
-                <section className="ak-workspace-card">
-                  <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">BLOCKED PEOPLE</span><h2>Blocked from this group</h2></div></div>
-                  {!blocks?.length ? <div className="ak-workspace-empty"><strong>No blocked people</strong><p>People you block will appear here.</p></div> :
+                  <div className="ak-workspace-card-heading"><div><h2>Blocked from this group</h2></div></div>
+                  {!blocks?.length ? <div className="ak-workspace-empty"><strong>No blocked people</strong></div> :
                     <div className="ak-workspace-member-list">{blocks.map((block) => {
                       const blockedProfile = profilesById.get(block.user_id);
                       return <div className="ak-workspace-member" key={block.user_id}>
