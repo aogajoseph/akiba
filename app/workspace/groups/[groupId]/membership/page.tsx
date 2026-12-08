@@ -20,6 +20,7 @@ import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import InviteGroupModal from "./invite-group-modal";
+import MembershipSearch from "./membership-search";
 import MembershipManageMenu from "./membership-manage-menu";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
@@ -229,13 +230,10 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                   </div>
                 </div>
                 {activeAdminCount < requiredAdminCount && group.status === "active" && <p className="ak-membership-leadership-note">Contributions remain blocked until the Group Creator appoints {requiredAdminCount} Group Admins.</p>}
-                <form method="get" className="ak-membership-search-form" role="search">
-                  <label htmlFor="memberSearch">Find Participants</label>
-                  <div><input id="memberSearch" name="memberSearch" type="search" placeholder="Name, username or role" defaultValue={query.memberSearch ?? ""} /><button type="submit">Search</button></div>
-                </form>
+                <MembershipSearch initialValue={query.memberSearch ?? ""} />
                 {!membersError && <div className="ak-membership-results-meta"><span>{memberSearch ? `Showing ${visibleMembers.length} of ${members.length} people` : `${members.length} active ${members.length === 1 ? "person" : "people"}`}</span></div>}
                 {membersError ? <div className="ak-workspace-empty"><strong>Members couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
-                  : visibleMembers.length === 0 ? <div className="ak-workspace-empty"><strong>No matching members</strong><p>Try another name, username or role.</p></div>
+                  : visibleMembers.length === 0 ? <div className="ak-workspace-empty"><strong>No results found for {query.memberSearch?.trim()}</strong></div>
                   : <div className="ak-workspace-member-list">{visibleMembers.map((member) => {
                     const name = member.profile?.display_name?.trim() || "Akiba member";
                     const photo = member.profile?.avatar_path ? supabase.storage.from("avatars").getPublicUrl(member.profile.avatar_path).data.publicUrl : null;
