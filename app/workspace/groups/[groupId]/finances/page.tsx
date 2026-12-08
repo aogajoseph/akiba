@@ -308,7 +308,7 @@ export default async function GroupFinancesPage({ params }: Props) {
           </section>
 
           <div className="ak-finance-grid">
-            <FinancePanel groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} isCreator={isCreator} isGroupAdmin={membership.role === "group_admin"} hasPendingApproval={Boolean(withdrawalRequestView?.status === "pending_approval" && workflowApprovers.some((approver) => approver.userId === user.id && !approver.approval))} />
+            <FinancePanel groupName={group.name} groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} isCreator={isCreator} isGroupAdmin={membership.role === "group_admin"} hasPendingApproval={Boolean(withdrawalRequestView?.status === "pending_approval" && workflowApprovers.some((approver) => approver.userId === user.id && !approver.approval))} />
             <section className="ak-workspace-card ak-finance-history" aria-labelledby="ak-finance-history-title">
               <div className="ak-workspace-card-heading ak-finance-section-heading">
                 <div><h2 id="ak-finance-history-title">Recent transactions</h2><p>A clear record of confirmed money movements.</p></div>
