@@ -141,12 +141,19 @@ export default async function GroupFinancesPage({ params }: Props) {
     "pending_approval", "approved", "staging", "payout_queued", "payout_submitted",
     "payout_processing", "reconciliation_required", "processing", "failed_pending_reconciliation",
   ]);
-  const { data: withdrawalRows, error: withdrawalError } = await supabase
-    .from("akiba_withdrawal_requests")
-    .select("id,initiator_id,currency_code,recipient_amount_minor,akiba_fee_minor,provider_fee_minor,total_debit_minor,recipient_name,destination_snapshot,reason,status,approval_version,created_at,quote_expires_at,staging_deadline_at,resolution_note")
-    .eq("group_id", group.id)
-    .order("created_at", { ascending: false })
-    .limit(10);
+  const [{ data: withdrawalRows, error: withdrawalError }, { data: stagedRows, error: stagedFundsError }] = await Promise.all([
+    supabase.from("akiba_withdrawal_requests")
+      .select("id,initiator_id,currency_code,recipient_amount_minor,akiba_fee_minor,provider_fee_minor,total_debit_minor,recipient_name,destination_snapshot,reason,status,approval_version,created_at,quote_expires_at,staging_deadline_at,resolution_note")
+      .eq("group_id", group.id)
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabase.from("akiba_withdrawal_requests")
+      .select("total_debit_minor")
+      .eq("group_id", group.id)
+      .eq("status", "staging")
+      .gt("staging_deadline_at", new Date().toISOString()),
+  ]);
+  const stagedFundsMinor = (stagedRows ?? []).reduce((sum, row) => sum + Number(row.total_debit_minor ?? 0), 0);
   const selectedWithdrawal = (withdrawalRows ?? []).find((item) => unresolvedWithdrawalStatuses.has(item.status))
     ?? (withdrawalRows ?? [])[0]
     ?? null;
@@ -252,9 +259,9 @@ export default async function GroupFinancesPage({ params }: Props) {
           <section className="ak-finance-heading" aria-labelledby="ak-finance-page-title">
             <div className="ak-finance-heading-copy">
               <Link className="ak-workspace-back" href={`/workspace/groups/${group.id}`}>← Back to {group.name}</Link>
-              <span className="ak-section-eyebrow">YOUR GROUP’S MONEY</span>
+              
               <h1 id="ak-finance-page-title">Group finances</h1>
-              <p>See what has come in, what has gone out, and every transaction recorded for your group.</p>
+              <p>Track financial activities in this group.</p>
             </div>
             <div className="ak-finance-heading-meta">
               <span className="ak-finance-currency">{group.currency_code}</span>
@@ -279,15 +286,15 @@ export default async function GroupFinancesPage({ params }: Props) {
           <section className="ak-finance-summary" aria-label="Group finance overview">
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon contributions" aria-hidden="true">↗</span>
-              <div><small>Confirmed contributions</small><strong>{readError ? "—" : money(totalMinor, group.currency_code)}</strong><span>{postedContributions.length} posted contributions</span></div>
+              <div><small>Confirmed contributions</small><strong>{readError ? "—" : money(totalMinor, group.currency_code)}</strong></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon withdrawals" aria-hidden="true">↙</span>
-              <div><small>Completed withdrawals</small><strong>{readError ? "—" : money(totalWithdrawalsMinor, group.currency_code)}</strong><span>{postedWithdrawals.length} posted withdrawals</span></div>
+              <div><small>Completed withdrawals</small><strong>{readError ? "—" : money(totalWithdrawalsMinor, group.currency_code)}</strong></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon transactions" aria-hidden="true">≡</span>
-              <div><small>Net posted funds</small><strong>{readError ? "—" : money(groupFundsBalanceMinor, group.currency_code)}</strong><span>Net movement in the group funds ledger</span></div>
+              <div><small>Staged funds</small><strong>{stagedFundsError ? "—" : money(stagedFundsMinor, group.currency_code)}</strong><span>Held during the withdrawal review window</span></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card ak-finance-target-card">
               <span className="ak-finance-summary-icon target" aria-hidden="true">◎</span>
@@ -306,13 +313,13 @@ export default async function GroupFinancesPage({ params }: Props) {
             <FinancePanel groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} requiredGroupAdmins={requiredGroupAdmins} />
             <section className="ak-workspace-card ak-finance-history" aria-labelledby="ak-finance-history-title">
               <div className="ak-workspace-card-heading ak-finance-section-heading">
-                <div><span className="ak-section-eyebrow">YOUR GROUP’S ACTIVITY</span><h2 id="ak-finance-history-title">Recent transactions</h2><p>A clear record of confirmed money movements, newest first.</p></div>
+                <div><h2 id="ak-finance-history-title">Recent transactions</h2><p>A clear record of confirmed money movements.</p></div>
                 <span className="ak-count-pill">{readError ? "Unavailable" : history.length + " transactions"}</span>
               </div>
               {readError ? (
                 <div className="ak-workspace-empty"><strong>Transaction history couldn’t be loaded</strong><p>Refresh the page to try again. No balances have been estimated.</p></div>
               ) : history.length === 0 ? (
-                <div className="ak-workspace-empty"><strong>Your group’s transactions will appear here</strong><p>Once a contribution or withdrawal is confirmed and posted, you’ll find its details in this activity list.</p></div>
+                <div className="ak-workspace-empty"><strong>No transactions yet</strong></div>
               ) : (
                 <div className="ak-finance-table-wrap">
                   <table className="ak-finance-table">
@@ -348,7 +355,6 @@ export default async function GroupFinancesPage({ params }: Props) {
             flags={withdrawalFlags}
             loadError={withdrawalLoadError}
           />
-          <p className="ak-finance-disclaimer">Akiba does not hold or store group funds or M-Pesa PINs. Payments are processed by the payment provider. Pending, failed, cancelled or unverified payments are not included in the confirmed total.</p>
           <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
       </section>
