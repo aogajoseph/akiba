@@ -50,6 +50,10 @@ jobs:
       - name: Avoid occupied Supabase service ports on hosted runners
         run: |
           sed -i 's/^port = 54322$/port = 54329/; s/^shadow_port = 54320$/shadow_port = 54328/' supabase/config.toml
+          cat >> supabase/config.toml <<'EOF'
+          [inbucket]
+          enabled = false
+          EOF
       - name: Start local Supabase stack
         run: supabase start --exclude inbucket
       - name: Apply all migrations from a clean database
