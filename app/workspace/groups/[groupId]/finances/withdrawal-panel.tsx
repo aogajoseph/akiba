@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -121,6 +121,12 @@ export default function WithdrawalPanel(props: Props) {
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [clockNow, setClockNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const request = props.request;
   const unresolved = Boolean(request && unresolvedStatuses.has(request.status));
@@ -141,7 +147,7 @@ export default function WithdrawalPanel(props: Props) {
     request &&
     request.status === "staging" &&
     request.stagingDeadlineAt &&
-    new Date(request.stagingDeadlineAt).getTime() > Date.now()
+    clockNow !== null && new Date(request.stagingDeadlineAt).getTime() > clockNow
   );
   const canFlag = Boolean(flaggingOpen && props.isOrdinaryMember && !myActiveFlag);
   const canCancel = Boolean(
