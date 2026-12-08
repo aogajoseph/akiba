@@ -5152,3 +5152,85 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td.amount.debi
   .ak-workspace-app .ak-finance-table{min-width:660px}
   .ak-workspace-app .ak-finance-heading-meta{padding:8px}
 }
+
+
+/* Finance dialogs and restrained disabled-state treatment. */
+.ak-workspace-app .ak-finance-action-buttons{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.ak-workspace-app .ak-finance-action-buttons button{min-width:0}
+.ak-workspace-app .ak-finance-modal-backdrop{
+  position:fixed;
+  z-index:1000;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(17,22,30,.58);
+  backdrop-filter:blur(5px);
+}
+.ak-workspace-app .ak-finance-modal{
+  position:relative;
+  width:min(100%,520px);
+  max-height:min(88vh,820px);
+  overflow:auto;
+  padding:25px;
+  border:1px solid #e7e9ef;
+  border-radius:18px;
+  background:#fff;
+  color:#292d40;
+  box-shadow:0 24px 80px rgba(13,18,30,.25);
+}
+.ak-workspace-app .ak-finance-modal-close{
+  position:absolute;
+  top:13px;
+  right:14px;
+  width:34px;
+  height:34px;
+  border:0;
+  border-radius:50%;
+  background:#f2f3f6;
+  color:#53596a;
+  font-size:22px;
+  cursor:pointer;
+}
+.ak-workspace-app .ak-finance-payment-service{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:14px;
+  border:1px solid #e8eaf0;
+  border-radius:12px;
+  background:#fff;
+  color:#30354a;
+  text-align:left;
+  cursor:pointer;
+}
+.ak-workspace-app .ak-finance-payment-service>span:nth-child(2){display:grid;gap:4px;flex:1}
+.ak-workspace-app .ak-finance-payment-service small{color:#858da0;font-size:10px}
+.ak-workspace-app .ak-finance-payment-service>b{font-size:10px;color:#b92c72}
+.ak-workspace-app .ak-finance-disabled{margin-top:12px}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-disabled{
+  background:#252d29;
+  border-color:#3a4840;
+  color:#e6eee8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-modal{
+  background:#202a23;
+  border-color:#3a4840;
+  color:#e6eee8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-modal-close,
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-payment-service{
+  background:#29352d;
+  border-color:#435247;
+  color:#e6eee8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-payment-service small{color:#aebbb1}
+@media(max-width:640px){
+  .ak-workspace-app .ak-finance-action-buttons{grid-template-columns:1fr}
+  .ak-workspace-app .ak-finance-modal{padding:20px 16px}
+}
