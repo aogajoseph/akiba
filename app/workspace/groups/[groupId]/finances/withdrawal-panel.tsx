@@ -300,7 +300,7 @@ export default function WithdrawalPanel(props: Props) {
         </div>
       )}
 
-      {!request && props.isCreator && (
+      {!unresolved && props.isCreator && (
         !props.groupActive ? (
           <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>New withdrawal requests are disabled.</p></div>
         ) : !props.leadershipReady ? (
