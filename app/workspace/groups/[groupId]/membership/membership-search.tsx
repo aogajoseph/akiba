@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 
 type Props = {
   initialValue: string;
@@ -22,6 +23,7 @@ export default function MembershipSearch({ initialValue, totalCount, children }:
       const searchableText = row.dataset.memberSearch?.toLocaleLowerCase() ?? "";
       const isMatch = !term || searchableText.includes(term);
       row.hidden = !isMatch;
+      row.style.display = isMatch ? "" : "none";
       if (isMatch) matches += 1;
     });
 
