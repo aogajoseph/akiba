@@ -122,7 +122,7 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
   return (
     <section className="ak-workspace-card ak-finance-contribute">
       <div className="ak-workspace-card-heading">
-        <div><span className="ak-section-eyebrow">CONTRIBUTE TO THIS GROUP</span><h2>M-Pesa contribution</h2><p>Enter the amount and M-Pesa number. Approve the STK prompt on your phone; Akiba records a contribution only after provider confirmation.</p></div>
+        <div><span className="ak-section-eyebrow">ADD TO GROUP FUNDS</span><h2>Make a contribution</h2><p>Choose an amount and confirm the M-Pesa prompt on your phone. Your contribution appears here once it is confirmed.</p></div>
         <span className="ak-finance-provider-mark">M-Pesa</span>
       </div>
 
@@ -131,7 +131,7 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
       ) : !leadershipReady ? (
         <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>The Group Creator must appoint the required {requiredGroupAdmins} active Group Admins before anyone can contribute. No payment request has been started.</p></div>
       ) : !enabled ? (
-        <div className="ak-finance-disabled"><strong>M-Pesa sandbox collection is not enabled here</strong><p>This contribution form is available only on the configured KES sandbox Preview deployment. No live payment option is enabled.</p></div>
+        <div className="ak-finance-disabled"><strong>M-Pesa payments aren’t enabled on this deployment</strong><p>You can still review the group’s financial activity. No payment request can be started until a payment option is enabled.</p></div>
       ) : payment ? (
         <div className="ak-finance-payment-state" aria-live="polite">
           <span className={`ak-finance-status-icon ${isSuccessful ? "success" : terminal ? "terminal" : "pending"}`}>{isSuccessful ? "✓" : terminal ? "!" : "…"}</span>
