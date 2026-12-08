@@ -4014,3 +4014,72 @@ html[data-akiba-theme="dark"] .auth-shell .auth-footnote {
   html[data-akiba-theme="system"] .auth-shell .auth-footnote { color:#aab4ca; }
   html[data-akiba-theme="system"] .auth-shell .auth-footnote { border-color:#34384b; }
 }
+
+
+/* Profile setup onboarding: dark surfaces for the actual profile-setup card. */
+html[data-akiba-theme="dark"] .profile-setup-shell {
+  background:#111421;
+  color:#e6eaf2;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-setup-card {
+  background:#1a1e2d;
+  border-color:#34384b;
+  box-shadow:0 12px 40px rgba(0,0,0,.22);
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-setup-card-heading h1 {
+  color:#f1f3fa;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-setup-description {
+  color:#aab4ca;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-avatar-section {
+  border-color:#34384b;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field input,
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field select,
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field textarea,
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-username-input {
+  background:#202536;
+  border-color:#3a4055;
+  color:#e6eaf2;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field>label {
+  color:#d6deef;
+}
+html[data-akiba-theme="dark"] .profile-setup-shell .profile-field input::placeholder {
+  color:#8995aa;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-akiba-theme="system"] .profile-setup-shell {
+    background:#111421;
+    color:#e6eaf2;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-setup-card {
+    background:#1a1e2d;
+    border-color:#34384b;
+    box-shadow:0 12px 40px rgba(0,0,0,.22);
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-setup-card-heading h1 {
+    color:#f1f3fa;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-setup-description {
+    color:#aab4ca;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-avatar-section {
+    border-color:#34384b;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field input,
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field select,
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field textarea,
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-username-input {
+    background:#202536;
+    border-color:#3a4055;
+    color:#e6eaf2;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field>label {
+    color:#d6deef;
+  }
+  html[data-akiba-theme="system"] .profile-setup-shell .profile-field input::placeholder {
+    color:#8995aa;
+  }
+}
