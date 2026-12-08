@@ -5234,3 +5234,16 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-payment-service smal
   .ak-workspace-app .ak-finance-action-buttons{grid-template-columns:1fr}
   .ak-workspace-app .ak-finance-modal{padding:20px 16px}
 }
+
+.ak-workspace-app .ak-finance-action-access{
+  margin:12px 0 0;
+  color:#858da0;
+  font-size:9px;
+  line-height:1.55;
+}
+.ak-workspace-app .ak-finance-action-buttons button:disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  box-shadow:none;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-action-access{color:#aebbb1}
