@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { safeInternalPath } from "@/lib/auth/redirect";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -39,12 +38,6 @@ export default async function OnboardingPage({ searchParams }: Props) {
 
   return (
     <main className="profile-setup-shell">
-      <header className="profile-setup-topbar">
-        <div className="profile-setup-brand-row">
-          <Link href="/" className="auth-brand"><img className="auth-brand-logo" src="/akiba-logo.png" alt="" />Akiba</Link>
-          <span className="profile-setup-tagline">Do more, together</span>
-        </div>
-      </header>
       <section className="profile-setup-layout">
         <section className="profile-setup-card" aria-labelledby="profile-setup-title">
           <div className="profile-setup-card-heading">
