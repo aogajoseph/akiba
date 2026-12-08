@@ -131,9 +131,6 @@ export default async function GroupFinancesPage({ params }: Props) {
   }));
   const postedContributions = history.filter((item) => item.transaction_type === "contribution");
   const totalMinor = postedContributions.reduce((sum, item) => sum + item.amount_minor, 0);
-  const postedWithdrawals = history.filter((item) => item.transaction_type === "withdrawal");
-  const totalWithdrawalsMinor = postedWithdrawals.reduce((sum, item) => sum + Math.abs(item.amount_minor), 0);
-  const groupFundsBalanceMinor = history.reduce((sum, item) => sum + item.amount_minor, 0);
   const targetMinor = group.target_amount === null ? null : Math.round(Number(group.target_amount) * 100);
   const targetProgress = targetMinor && targetMinor > 0 ? Math.min(100, Math.round((totalMinor / targetMinor) * 100)) : 0;
 
