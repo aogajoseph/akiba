@@ -37,17 +37,28 @@ type WithdrawalRequest = {
   resolutionNote: string | null;
 };
 
+type WithdrawalFlag = {
+  id: string;
+  memberId: string;
+  memberLabel: string;
+  reason: string;
+  status: string;
+  createdAt: string;
+};
+
 type Props = {
   groupId: string;
   currencyCode: string;
   currentUserId: string;
   isCreator: boolean;
   isGroupAdmin: boolean;
+  isOrdinaryMember: boolean;
   groupActive: boolean;
   leadershipReady: boolean;
   sandboxEnabled: boolean;
   request: WithdrawalRequest | null;
   approvers: WithdrawalApprover[];
+  flags: WithdrawalFlag[];
   loadError: boolean;
 };
 
@@ -104,6 +115,9 @@ export default function WithdrawalPanel(props: Props) {
   const [rejectionReason, setRejectionReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [decisionBusy, setDecisionBusy] = useState(false);
+  const [flagReason, setFlagReason] = useState("");
+  const [flagBusy, setFlagBusy] = useState(false);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -121,6 +135,21 @@ export default function WithdrawalPanel(props: Props) {
   const approvedCount = props.approvers.filter((approver) => approver.approval?.decision === "approved").length;
   const rejectedCount = props.approvers.filter((approver) => approver.approval?.decision === "rejected").length;
   const rejectedApproval = props.approvers.find((approver) => approver.approval?.decision === "rejected");
+  const activeFlags = props.flags.filter((flag) => flag.status === "active");
+  const myActiveFlag = activeFlags.find((flag) => flag.memberId === props.currentUserId) ?? null;
+  const flaggingOpen = Boolean(
+    request &&
+    request.status === "staging" &&
+    request.stagingDeadlineAt &&
+    new Date(request.stagingDeadlineAt).getTime() > Date.now()
+  );
+  const canFlag = Boolean(flaggingOpen && props.isOrdinaryMember && !myActiveFlag);
+  const canCancel = Boolean(
+    request &&
+    request.initiatorId === props.currentUserId &&
+    props.isCreator &&
+    ["pending_approval", "staging", "payout_queued"].includes(request.status)
+  );
 
   async function createRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -190,6 +219,73 @@ export default function WithdrawalPanel(props: Props) {
       setError(cause instanceof Error ? cause.message : "Could not record your decision.");
     } finally {
       setDecisionBusy(false);
+    }
+  }
+
+  async function flagWithdrawal(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!request || flagBusy || !flagReason.trim()) return;
+    setFlagBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const supabase = createClient();
+      const { error: rpcError } = await supabase.rpc("akiba_flag_withdrawal", {
+        p_withdrawal_request_id: request.id,
+        p_reason: flagReason.trim(),
+      });
+      if (rpcError) throw rpcError;
+      setFlagReason("");
+      setNotice("Your concern has been recorded for this withdrawal.");
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not flag this withdrawal.");
+    } finally {
+      setFlagBusy(false);
+    }
+  }
+
+  async function removeFlag(flagId: string) {
+    if (flagBusy) return;
+    setFlagBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const supabase = createClient();
+      const { error: rpcError } = await supabase.rpc("akiba_remove_withdrawal_flag", {
+        p_flag_id: flagId,
+      });
+      if (rpcError) throw rpcError;
+      setNotice("Your flag has been removed.");
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not remove your flag.");
+    } finally {
+      setFlagBusy(false);
+    }
+  }
+
+  async function cancelRequest() {
+    if (!request || cancelBusy || !canCancel) return;
+    const confirmed = window.confirm(
+      "Cancel this withdrawal request? The group reservation will be released if the backend confirms that no payout has been submitted or has an uncertain outcome."
+    );
+    if (!confirmed) return;
+    setCancelBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const supabase = createClient();
+      const { error: rpcError } = await supabase.rpc("akiba_cancel_withdrawal_request", {
+        p_withdrawal_request_id: request.id,
+      });
+      if (rpcError) throw rpcError;
+      setNotice("The withdrawal request was cancelled and its reservation released.");
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not cancel this withdrawal request.");
+    } finally {
+      setCancelBusy(false);
     }
   }
 
@@ -294,6 +390,60 @@ export default function WithdrawalPanel(props: Props) {
 
           {request.status === "staging" && request.stagingDeadlineAt && (
             <p className="ak-finance-staging-note">Staging deadline: {formatDate(request.stagingDeadlineAt)}. The request remains reserved during this review period.</p>
+          )}
+
+          {request.status === "staging" && (
+            <div className="ak-finance-member-flags">
+              <div className="ak-finance-flag-heading">
+                <strong>Member concerns</strong>
+                <span>{activeFlags.length} active {activeFlags.length === 1 ? "flag" : "flags"}</span>
+              </div>
+              {activeFlags.length > 0 ? (
+                <ul>
+                  {activeFlags.map((flag) => (
+                    <li key={flag.id}>
+                      <div><strong>{flag.memberLabel}</strong><p>{flag.reason}</p><small>Raised {formatDate(flag.createdAt)}</small></div>
+                      {flag.memberId === props.currentUserId && (
+                        <button type="button" className="ak-finance-text-button" disabled={flagBusy} onClick={() => removeFlag(flag.id)}>
+                          {flagBusy ? "Saving…" : "Remove my flag"}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="ak-finance-flag-empty">No active member concerns have been raised.</p>
+              )}
+              {canFlag && (
+                <form className="ak-finance-flag-form" onSubmit={flagWithdrawal}>
+                  <label htmlFor="ak-finance-flag-reason">Raise a concern about this withdrawal</label>
+                  <textarea
+                    id="ak-finance-flag-reason"
+                    rows={2}
+                    maxLength={500}
+                    value={flagReason}
+                    onChange={(event) => setFlagReason(event.target.value)}
+                    placeholder="Explain the concern so the Group Creator can review it."
+                    required
+                  />
+                  <button type="submit" className="ak-finance-secondary-button" disabled={flagBusy || !flagReason.trim()}>
+                    {flagBusy ? "Submitting…" : "Flag this withdrawal"}
+                  </button>
+                </form>
+              )}
+              {myActiveFlag && <p className="ak-finance-flag-own-note">You have an active flag on this request. You can remove it while the staging window remains open.</p>}
+              {!flaggingOpen && <p className="ak-finance-flag-own-note">The member flagging window has closed.</p>}
+              {!props.isOrdinaryMember && <p className="ak-finance-flag-own-note">Only active ordinary group members can raise a flag. Group Creators and Group Admins cannot flag requests.</p>}
+            </div>
+          )}
+
+          {canCancel && (
+            <div className="ak-finance-cancel-actions">
+              <div><strong>Cancel this request</strong><p>You can cancel before payout submission. The backend will refuse cancellation if a payout has already been submitted or its outcome is uncertain.</p></div>
+              <button type="button" className="ak-finance-secondary-button" disabled={cancelBusy} onClick={cancelRequest}>
+                {cancelBusy ? "Cancelling…" : "Cancel withdrawal request"}
+              </button>
+            </div>
           )}
           {request.status === "reconciliation_required" || request.status === "failed_pending_reconciliation" ? (
             <p className="ak-finance-reconciliation-note">The payout outcome is not yet reconciled. The reservation must remain in place until the backend confirms the final outcome.</p>
