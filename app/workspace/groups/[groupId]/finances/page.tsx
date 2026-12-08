@@ -64,8 +64,9 @@ export default async function GroupFinancesPage({ params }: Props) {
   if (!membership || membership.status !== "active") notFound();
   const isCreator = group.created_by === user.id && membership.role === "group_creator";
   const activeGroupAdminCount = (leadershipMembers ?? []).filter((member) => member.role === "group_admin").length;
-  const requiredGroupAdmins = groupPlan?.required_group_admins ?? 3;
-  const leadershipReady = activeGroupAdminCount >= requiredGroupAdmins;
+  const activeGroupCreatorCount = (leadershipMembers ?? []).filter((member) => member.role === "group_creator").length;
+  const requiredGroupAdmins = Math.max(groupPlan?.required_group_admins ?? 3, 3);
+  const leadershipReady = Boolean(groupPlan) && activeGroupCreatorCount === 1 && activeGroupAdminCount >= requiredGroupAdmins;
 
   const loadPostedTransactions = async () => {
     const rows: Array<{
