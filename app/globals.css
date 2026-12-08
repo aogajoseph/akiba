@@ -5157,8 +5157,8 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-table td.amount.debi
 /* Finance dialogs and restrained disabled-state treatment. */
 .ak-workspace-app .ak-finance-action-buttons{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:9px;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
 }
 .ak-workspace-app .ak-finance-action-buttons button{min-width:0}
 .ak-workspace-app .ak-finance-modal-backdrop{
