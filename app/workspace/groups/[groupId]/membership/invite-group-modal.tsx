@@ -46,9 +46,7 @@ export default function InviteGroupModal({
         }}>
           <section className="ak-invite-modal" role="dialog" aria-modal="true" aria-labelledby="ak-invite-modal-title">
             <button type="button" className="ak-invite-modal-close" aria-label="Close invitation dialog" onClick={() => setOpen(false)}>×</button>
-            <span className="ak-section-eyebrow">GROW THE GROUP</span>
             <h2 id="ak-invite-modal-title">Invite someone</h2>
-            <p>Email invitations go to the address you enter. A shared group link lets someone request to join; the Group Creator approves those requests.</p>
             <form ref={formRef} action={formAction} className="ak-membership-invite-form">
               <input type="hidden" name="group_id" value={groupId} />
               <label htmlFor="ak-invite-recipient-email">Email address
