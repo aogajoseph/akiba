@@ -204,6 +204,7 @@ export default function WithdrawalPanel(props: Props) {
       setDestinationLabel("");
       setReason("");
       setIdempotencyKey(null);
+      setModalMode(null);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create the withdrawal request.");
@@ -231,6 +232,7 @@ export default function WithdrawalPanel(props: Props) {
       if (rpcError) throw rpcError;
       setNotice(decision === "approved" ? "Your approval has been recorded." : "Your rejection has been recorded.");
       setRejectionReason("");
+      setModalMode(null);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not record your decision.");
