@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
 type Props = {
@@ -29,12 +29,6 @@ export default function MembershipSearch({ initialValue, totalCount, children }:
 
     setVisibleCount(matches);
   }
-
-  useEffect(() => {
-    applyFilter(value);
-    // The participant rows are server-rendered once and remain stable while typing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   function handleChange(nextValue: string) {
     setValue(nextValue);
