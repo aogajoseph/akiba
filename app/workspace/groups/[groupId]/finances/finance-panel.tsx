@@ -10,6 +10,9 @@ type FinancePanelProps = {
   groupActive: boolean;
   leadershipReady: boolean;
   requiredGroupAdmins: number;
+  isCreator: boolean;
+  isGroupAdmin: boolean;
+  hasPendingApproval: boolean;
 };
 
 type PaymentState = {
@@ -33,7 +36,7 @@ function statusLabel(status: string) {
   return labels[status] ?? status.replace(/_/g, " ");
 }
 
-export default function FinancePanel({ groupId, currencyCode, enabled, groupActive, leadershipReady, requiredGroupAdmins }: FinancePanelProps) {
+export default function FinancePanel({ groupId, currencyCode, enabled, groupActive, leadershipReady, requiredGroupAdmins, isCreator, isGroupAdmin, hasPendingApproval }: FinancePanelProps) {
   const router = useRouter();
   const [amount, setAmount] = useState("1");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -42,7 +45,7 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
   const [payment, setPayment] = useState<PaymentState | null>(null);
   const [error, setError] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState<"contribute" | "withdraw" | "approve" | null>(null);
   const [paymentMethodSelected, setPaymentMethodSelected] = useState(false);
 
   async function submitContribution(event: FormEvent<HTMLFormElement>) {
@@ -127,17 +130,17 @@ export default function FinancePanel({ groupId, currencyCode, enabled, groupActi
         <div><h2>Group actions</h2><p>Contribute to the group, manage a withdrawal, or review a pending request.</p></div>
       </div>
       <div className="ak-finance-action-buttons">
-        <button type="button" className="ak-finance-primary-button" onClick={() => { setModalOpen(true); setPaymentMethodSelected(false); }}>Contribute</button>
-        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen(true)}>Withdraw</button>
-        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen(true)}>Approve / Reject</button>
+        <button type="button" className="ak-finance-primary-button" onClick={() => { setModalOpen("contribute"); setPaymentMethodSelected(false); }}>Contribute</button>
+        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen("withdraw")}>Withdraw</button>
+        <button type="button" className="ak-finance-secondary-button" onClick={() => setModalOpen("approve")}>Approve / Reject</button>
       </div>
       {!groupActive ? <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>Financial actions are disabled for inactive groups.</p></div> : !leadershipReady ? <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>The Group Creator must appoint the required {requiredGroupAdmins} active Group Admins before financial actions can proceed.</p></div> : null}
       {modalOpen && (
-        <div className="ak-finance-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>
+        <div className="ak-finance-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(null); }}>
           <section className="ak-finance-modal" role="dialog" aria-modal="true" aria-labelledby="ak-finance-contribute-title">
             <button type="button" className="ak-finance-modal-close" aria-label="Close" onClick={() => setModalOpen(false)}>×</button>
-            <div className="ak-workspace-card-heading"><div><h2 id="ak-finance-contribute-title">Make a contribution</h2><p>Choose a payment service to continue.</p></div></div>
-            {!groupActive ? (
+            <div className="ak-workspace-card-heading"><div><h2 id="ak-finance-contribute-title">{modalOpen === "contribute" ? "Make a contribution" : modalOpen === "withdraw" ? "Withdraw from group funds" : "Review withdrawal request"}</h2><p>{modalOpen === "contribute" ? "Choose a payment service to continue." : modalOpen === "withdraw" ? "Withdrawal requests are managed through the group’s pending withdrawals." : "Eligible Group Admins can approve or reject the active request."}</p></div></div>
+            {modalOpen === "withdraw" ? (!isCreator ? <div className="ak-finance-disabled"><strong>Group Creator access required</strong><p>Only the Group Creator can initiate a withdrawal.</p></div> : !groupActive ? <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>Withdrawals are disabled for inactive groups.</p></div> : !leadershipReady ? <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>Appoint the required Group Admins before requesting a withdrawal.</p></div> : <div className="ak-finance-modal-handoff"><p>Your withdrawal form and request status are in Pending withdrawals.</p><a href="#ak-finance-withdrawal" onClick={() => setModalOpen(null)}>Continue to withdrawal request →</a></div>) : modalOpen === "approve" ? (!isGroupAdmin ? <div className="ak-finance-disabled"><strong>Group Admin access required</strong><p>Only eligible Group Admins on the request’s approval roster can approve or reject it. Members cannot perform this action.</p></div> : !hasPendingApproval ? <div className="ak-finance-disabled"><strong>No pending approval</strong><p>There is no withdrawal request awaiting your decision.</p></div> : <div className="ak-finance-modal-handoff"><p>Review the request details and record your decision in Pending withdrawals.</p><a href="#ak-finance-withdrawal" onClick={() => setModalOpen(null)}>Review pending withdrawal →</a></div>) : !groupActive ? (
               <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>New contributions and withdrawals are disabled.</p></div>
             ) : !leadershipReady ? (
               <div className="ak-finance-disabled"><strong>Group leadership is not yet established</strong><p>The Group Creator must appoint the required {requiredGroupAdmins} active Group Admins before contributions can proceed.</p></div>
