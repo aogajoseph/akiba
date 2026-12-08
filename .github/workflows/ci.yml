@@ -51,7 +51,7 @@ jobs:
         run: |
           sed -i 's/^port = 54322$/port = 54329/; s/^shadow_port = 54320$/shadow_port = 54328/' supabase/config.toml
           cat >> supabase/config.toml <<'EOF'
-          [inbucket]
+          [local_smtp]
           enabled = false
           EOF
       - name: Start local Supabase stack
