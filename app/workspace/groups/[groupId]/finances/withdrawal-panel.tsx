@@ -66,7 +66,7 @@ const unresolvedStatuses = new Set([
 const statusCopy: Record<string, string> = {
   pending_approval: "Awaiting Group Admin approvals",
   approved: "Approved — awaiting staging",
-  staging: "In the two-hour staging period",
+  staging: "In the configured staging period",
   payout_queued: "Queued for sandbox payout processing",
   payout_submitted: "Payout instruction submitted",
   payout_processing: "Payout processing",
