@@ -101,14 +101,17 @@ export default async function GroupFinancesPage({ params }: Props) {
         <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
-          <section className="ak-finance-heading">
-            <div>
+          <section className="ak-finance-heading" aria-labelledby="ak-finance-page-title">
+            <div className="ak-finance-heading-copy">
               <Link className="ak-workspace-back" href={`/workspace/groups/${group.id}`}>← Back to {group.name}</Link>
-              <span className="ak-section-eyebrow">GROUP WORKSPACE</span>
-              <h1>Group finances</h1>
-              <p>Track confirmed contributions and make a contribution to this group.</p>
+              <span className="ak-section-eyebrow">GROUP FINANCES</span>
+              <h1 id="ak-finance-page-title">Group finances</h1>
+              <p>Review confirmed contributions and the financial activity recorded for this group.</p>
             </div>
-            <span className="ak-finance-currency">{group.currency_code}</span>
+            <div className="ak-finance-heading-meta">
+              <span className="ak-finance-currency">{group.currency_code}</span>
+              <small>Group currency</small>
+            </div>
           </section>
 
           <nav className="ak-group-tabs" aria-label="Group workspace">
@@ -126,16 +129,25 @@ export default async function GroupFinancesPage({ params }: Props) {
           </div>}
 
           <section className="ak-finance-summary" aria-label="Group finance summary">
-            <article className="ak-workspace-summary-card"><span className="ak-summary-icon target">◎</span><div><small>Confirmed contributions</small><strong>{readError ? "—" : money(totalMinor, group.currency_code)}</strong><span>Only provider-confirmed funds are counted</span></div></article>
-            <article className="ak-workspace-summary-card"><span className="ak-summary-icon members">↗</span><div><small>Posted contributions</small><strong>{readError ? "—" : transactionCount ?? 0}</strong><span>Immutable ledger transactions</span></div></article>
-            <article className="ak-workspace-summary-card"><span className="ak-summary-icon role">◎</span><div><small>Group target</small><strong>{group.target_amount === null ? "Not set" : money(Number(group.target_amount) * 100, group.currency_code)}</strong><span>Shared group goal</span></div></article>
+            <article className="ak-workspace-summary-card ak-finance-summary-card">
+              <span className="ak-finance-summary-icon contributions" aria-hidden="true">↗</span>
+              <div><small>Confirmed contributions</small><strong>{readError ? "—" : money(totalMinor, group.currency_code)}</strong><span>Provider-confirmed funds posted to the ledger</span></div>
+            </article>
+            <article className="ak-workspace-summary-card ak-finance-summary-card">
+              <span className="ak-finance-summary-icon transactions" aria-hidden="true">≡</span>
+              <div><small>Posted contributions</small><strong>{readError ? "—" : transactionCount ?? 0}</strong><span>Recorded contribution transactions</span></div>
+            </article>
+            <article className="ak-workspace-summary-card ak-finance-summary-card">
+              <span className="ak-finance-summary-icon target" aria-hidden="true">◎</span>
+              <div><small>Group target</small><strong>{group.target_amount === null ? "Not set" : money(Number(group.target_amount) * 100, group.currency_code)}</strong><span>Shared group goal</span></div>
+            </article>
           </section>
 
           <div className="ak-finance-grid">
             <FinancePanel groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} requiredGroupAdmins={requiredGroupAdmins} />
-            <section className="ak-workspace-card ak-finance-history">
-              <div className="ak-workspace-card-heading">
-                <div><span className="ak-section-eyebrow">CONFIRMED ACTIVITY</span><h2>Contribution history</h2><p>Entries appear only after the provider confirms payment and the ledger posts successfully.</p></div>
+            <section className="ak-workspace-card ak-finance-history" aria-labelledby="ak-finance-history-title">
+              <div className="ak-workspace-card-heading ak-finance-section-heading">
+                <div><span className="ak-section-eyebrow">LEDGER ACTIVITY</span><h2 id="ak-finance-history-title">Contribution history</h2><p>Only provider-confirmed contributions successfully posted to the ledger appear here.</p></div>
                 <span className="ak-count-pill">{readError ? "Unavailable" : history.length + " posted"}</span>
               </div>
               {readError ? (
