@@ -2291,9 +2291,9 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-dashboard-content.ak-workspa
 html[data-akiba-theme="dark"] .ak-workspace-app .ak-dashboard-content.ak-workspace-content .ak-workspace-page-heading.ak-membership-page-heading>a.ak-workspace-back {
   color:#f3b9dc !important;
 }
-/* Give the Membership Review panel breathing room before the directory/invitations. */
-html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-requests {
-  margin-bottom:18px;
+/* Subtle separation between Join requests and the membership cards below. */
+.ak-workspace-app .ak-membership-requests {
+  margin-bottom:14px;
 }
 /* The Manage control is text-only; remove the decorative arrow in both themes. */
 .ak-membership-action-menu>summary:after {
