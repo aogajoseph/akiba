@@ -131,6 +131,11 @@ export default async function GroupFinancesPage({ params }: Props) {
   }));
   const postedContributions = history.filter((item) => item.transaction_type === "contribution");
   const totalMinor = postedContributions.reduce((sum, item) => sum + item.amount_minor, 0);
+  const postedWithdrawals = history.filter((item) => item.transaction_type === "withdrawal");
+  const totalWithdrawalsMinor = postedWithdrawals.reduce((sum, item) => sum + Math.abs(item.amount_minor), 0);
+  const groupFundsBalanceMinor = history.reduce((sum, item) => sum + item.amount_minor, 0);
+  const targetMinor = group.target_amount === null ? null : Math.round(Number(group.target_amount) * 100);
+  const targetProgress = targetMinor && targetMinor > 0 ? Math.min(100, Math.round((totalMinor / targetMinor) * 100)) : 0;
 
   const unresolvedWithdrawalStatuses = new Set([
     "pending_approval", "approved", "staging", "payout_queued", "payout_submitted",
@@ -247,9 +252,9 @@ export default async function GroupFinancesPage({ params }: Props) {
           <section className="ak-finance-heading" aria-labelledby="ak-finance-page-title">
             <div className="ak-finance-heading-copy">
               <Link className="ak-workspace-back" href={`/workspace/groups/${group.id}`}>← Back to {group.name}</Link>
-              <span className="ak-section-eyebrow">GROUP FINANCES</span>
+              <span className="ak-section-eyebrow">YOUR GROUP’S MONEY</span>
               <h1 id="ak-finance-page-title">Group finances</h1>
-              <p>Review confirmed contributions and the financial activity recorded for this group.</p>
+              <p>See what has come in, what has gone out, and every transaction recorded for your group.</p>
             </div>
             <div className="ak-finance-heading-meta">
               <span className="ak-finance-currency">{group.currency_code}</span>
@@ -271,18 +276,29 @@ export default async function GroupFinancesPage({ params }: Props) {
             {group.scheduled_delete_at && <small>Scheduled deletion: {formatDate(group.scheduled_delete_at)}</small>}
           </div>}
 
-          <section className="ak-finance-summary" aria-label="Group finance summary">
+          <section className="ak-finance-summary" aria-label="Group finance overview">
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon contributions" aria-hidden="true">↗</span>
-              <div><small>Confirmed contributions</small><strong>{readError ? "—" : money(totalMinor, group.currency_code)}</strong><span>Provider-confirmed funds posted to the ledger</span></div>
+              <div><small>Confirmed contributions</small><strong>{readError ? "—" : money(totalMinor, group.currency_code)}</strong><span>{postedContributions.length} posted contributions</span></div>
+            </article>
+            <article className="ak-workspace-summary-card ak-finance-summary-card">
+              <span className="ak-finance-summary-icon withdrawals" aria-hidden="true">↙</span>
+              <div><small>Completed withdrawals</small><strong>{readError ? "—" : money(totalWithdrawalsMinor, group.currency_code)}</strong><span>{postedWithdrawals.length} posted withdrawals</span></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon transactions" aria-hidden="true">≡</span>
-              <div><small>Posted contributions</small><strong>{readError ? "—" : postedContributions.length}</strong><span>Contributions posted to the group ledger</span></div>
+              <div><small>Net posted funds</small><strong>{readError ? "—" : money(groupFundsBalanceMinor, group.currency_code)}</strong><span>Net movement in the group funds ledger</span></div>
             </article>
-            <article className="ak-workspace-summary-card ak-finance-summary-card">
+            <article className="ak-workspace-summary-card ak-finance-summary-card ak-finance-target-card">
               <span className="ak-finance-summary-icon target" aria-hidden="true">◎</span>
-              <div><small>Group target</small><strong>{group.target_amount === null ? "Not set" : money(Number(group.target_amount) * 100, group.currency_code)}</strong><span>Shared group goal</span></div>
+              <div>
+                <small>Group target</small>
+                <strong>{targetMinor === null ? "Not set" : money(targetMinor, group.currency_code)}</strong>
+                {targetMinor === null ? <span>A shared goal for this group</span> : <>
+                  <span>{targetProgress}% reached through confirmed contributions</span>
+                  <span className="ak-finance-target-track" role="progressbar" aria-label="Group target progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={targetProgress}><i style={{ width: targetProgress + "%" }} /></span>
+                </>}
+              </div>
             </article>
           </section>
 
@@ -290,22 +306,29 @@ export default async function GroupFinancesPage({ params }: Props) {
             <FinancePanel groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} requiredGroupAdmins={requiredGroupAdmins} />
             <section className="ak-workspace-card ak-finance-history" aria-labelledby="ak-finance-history-title">
               <div className="ak-workspace-card-heading ak-finance-section-heading">
-                <div><span className="ak-section-eyebrow">LEDGER ACTIVITY</span><h2 id="ak-finance-history-title">Transaction history</h2><p>Posted entries that change the group funds account, shown newest first.</p></div>
-                <span className="ak-count-pill">{readError ? "Unavailable" : history.length + " posted"}</span>
+                <div><span className="ak-section-eyebrow">YOUR GROUP’S ACTIVITY</span><h2 id="ak-finance-history-title">Recent transactions</h2><p>A clear record of confirmed money movements, newest first.</p></div>
+                <span className="ak-count-pill">{readError ? "Unavailable" : history.length + " transactions"}</span>
               </div>
               {readError ? (
                 <div className="ak-workspace-empty"><strong>Transaction history couldn’t be loaded</strong><p>Refresh the page to try again. No balances have been estimated.</p></div>
               ) : history.length === 0 ? (
-                <div className="ak-workspace-empty"><strong>No posted transactions yet</strong><p>When a financial transaction is posted to the group funds account, it will appear here.</p></div>
+                <div className="ak-workspace-empty"><strong>Your group’s transactions will appear here</strong><p>Once a contribution or withdrawal is confirmed and posted, you’ll find its details in this activity list.</p></div>
               ) : (
-                <div className="ak-finance-history-list">
-                  {history.map((item) => (
-                    <article className="ak-finance-history-row" key={item.id}>
-                      <span className={`ak-finance-history-icon ${item.amount_minor < 0 ? "debit" : "credit"}`} aria-hidden="true">{item.amount_minor < 0 ? "−" : "+"}</span>
-                      <div><strong>{item.description || item.transaction_type.replace(/_/g, " ")}</strong><small>{item.transaction_type.replace(/_/g, " ")} · {item.actor_label} · {formatDate(item.effective_at)} · Ref {item.reference}</small></div>
-                      <strong>{item.amount_minor < 0 ? "−" : "+"}{money(Math.abs(item.amount_minor), item.currency_code)}</strong>
-                    </article>
-                  ))}
+                <div className="ak-finance-table-wrap">
+                  <table className="ak-finance-table">
+                    <thead><tr><th scope="col">Date</th><th scope="col">Activity</th><th scope="col">Member</th><th scope="col">Reference</th><th scope="col" className="amount">Amount</th></tr></thead>
+                    <tbody>
+                      {history.map((item) => (
+                        <tr key={item.id}>
+                          <td><time dateTime={item.effective_at}>{formatDate(item.effective_at)}</time></td>
+                          <td><span className={`ak-finance-table-type ${item.amount_minor < 0 ? "debit" : "credit"}`}>{item.transaction_type.replace(/_/g, " ")}</span><strong>{item.description || item.transaction_type.replace(/_/g, " ")}</strong></td>
+                          <td>{item.actor_label}</td>
+                          <td><span className="ak-finance-reference">{item.reference}</span></td>
+                          <td className={`amount ${item.amount_minor < 0 ? "debit" : "credit"}`}>{item.amount_minor < 0 ? "−" : "+"}{money(Math.abs(item.amount_minor), item.currency_code)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </section>
