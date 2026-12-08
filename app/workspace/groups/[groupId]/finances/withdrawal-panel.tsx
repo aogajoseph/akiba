@@ -296,7 +296,7 @@ export default function WithdrawalPanel(props: Props) {
   }
 
   return (
-    <section className="ak-workspace-card ak-finance-withdrawal" aria-labelledby="ak-finance-withdrawal-title">
+    <section id="ak-finance-withdrawal" className="ak-workspace-card ak-finance-withdrawal" aria-labelledby="ak-finance-withdrawal-title">
       <div className="ak-workspace-card-heading ak-finance-section-heading">
         <div>
           
