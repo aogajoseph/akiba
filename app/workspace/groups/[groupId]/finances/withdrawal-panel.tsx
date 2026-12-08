@@ -122,11 +122,21 @@ export default function WithdrawalPanel(props: Props) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [clockNow, setClockNow] = useState<number | null>(null);
+  const [modalMode, setModalMode] = useState<"withdraw" | "approve" | null>(null);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
-    return () => window.clearInterval(interval);
-  }, []);
+    const openWorkflow = (event: Event) => {
+      const mode = (event as CustomEvent<"withdraw" | "approve">).detail;
+      if (mode === "withdraw" && props.isCreator && props.groupActive && props.leadershipReady && !unresolved) setModalMode("withdraw");
+      if (mode === "approve" && props.isGroupAdmin && canDecide) setModalMode("approve");
+    };
+    window.addEventListener("akiba-finance-open-withdrawal", openWorkflow);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("akiba-finance-open-withdrawal", openWorkflow);
+    };
+  }, [props.isCreator, props.groupActive, props.leadershipReady, props.isGroupAdmin, unresolved, canDecide]);
 
   const request = props.request;
   const unresolved = Boolean(request && unresolvedStatuses.has(request.status));
@@ -362,8 +372,8 @@ export default function WithdrawalPanel(props: Props) {
             <p className="ak-finance-reconciliation-note">No approval roster is available for this request. Approval actions are disabled until the request is reviewed.</p>
           )}
 
-          {request.status === "pending_approval" && (
-            <div className="ak-finance-approval-actions">
+          {request.status === "pending_approval" && modalMode === "approve" && (
+            <div className="ak-finance-modal-backdrop" role="presentation"><section className="ak-finance-modal" role="dialog" aria-modal="true" aria-labelledby="ak-finance-approval-modal-title"><button type="button" className="ak-finance-modal-close" aria-label="Close" onClick={() => setModalMode(null)}>×</button><h2 id="ak-finance-approval-modal-title">Review withdrawal request</h2><div className="ak-finance-approval-actions">
               {canDecide ? (
                 <>
                   <p>Your decision is recorded against this request’s frozen approval roster.</p>
@@ -385,7 +395,7 @@ export default function WithdrawalPanel(props: Props) {
               ) : (
                 <p>Only Group Admins included in the request-time approval roster can approve or reject this request.</p>
               )}
-            </div>
+            </div></section></div>
           )}
 
           {request.status === "staging" && request.stagingDeadlineAt && (
@@ -460,7 +470,7 @@ export default function WithdrawalPanel(props: Props) {
         </div>
       )}
 
-      {!props.loadError && !unresolved && props.isCreator && (
+      {!props.loadError && !unresolved && props.isCreator && modalMode === "withdraw" && (
         !props.groupActive ? (
           <div className="ak-finance-disabled"><strong>This group has been deactivated</strong><p>New withdrawal requests are disabled.</p></div>
         ) : !props.leadershipReady ? (
@@ -468,7 +478,7 @@ export default function WithdrawalPanel(props: Props) {
         ) : !props.sandboxEnabled || props.currencyCode !== "KES" ? (
           <div className="ak-finance-disabled"><strong>Sandbox withdrawal requests are not enabled here</strong><p>This workflow is available only for KES groups in the configured sandbox environment.</p></div>
         ) : (
-          <form className="ak-finance-withdrawal-form" onSubmit={createRequest}>
+          <div className="ak-finance-modal-backdrop" role="presentation"><section className="ak-finance-modal" role="dialog" aria-modal="true" aria-labelledby="ak-finance-withdrawal-modal-title"><button type="button" className="ak-finance-modal-close" aria-label="Close" onClick={() => setModalMode(null)}>×</button><h2 id="ak-finance-withdrawal-modal-title">New withdrawal request</h2><form className="ak-finance-withdrawal-form" onSubmit={createRequest}>
             <div className="ak-finance-withdrawal-form-heading">
               <strong>Start a withdrawal request</strong>
               <span>KES only · 1–250,000</span>
@@ -489,7 +499,7 @@ export default function WithdrawalPanel(props: Props) {
             <button className="ak-finance-primary-button" type="submit" disabled={submitting}>
               {submitting ? "Creating request…" : "Submit for Group Admin approval"}
             </button>
-          </form>
+          </form></section></div>
         )
       )}
 
