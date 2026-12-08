@@ -16,11 +16,12 @@ import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutline
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 
 type Props = { params: Promise<{ groupId: string }> };
-type PostedContribution = {
+type PostedTransaction = {
   id: string;
   reference: string;
   description: string;
   currency_code: string;
+  transaction_type: string;
   effective_at: string;
   amount_minor: number;
 };
@@ -63,19 +64,19 @@ export default async function GroupFinancesPage({ params }: Props) {
   const requiredGroupAdmins = groupPlan?.required_group_admins ?? 3;
   const leadershipReady = activeGroupAdminCount >= requiredGroupAdmins;
 
-  const loadPostedContributionTransactions = async () => {
+  const loadPostedTransactions = async () => {
     const rows: Array<{
       id: string;
       reference: string;
       description: string;
       currency_code: string;
+      transaction_type: string;
       effective_at: string;
     }> = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await supabase.from("akiba_financial_transactions")
-        .select("id,reference,description,currency_code,effective_at")
+        .select("id,reference,description,currency_code,transaction_type,effective_at")
         .eq("group_id", group.id)
-        .eq("transaction_type", "contribution")
         .order("effective_at", { ascending: false })
         .range(offset, offset + 999);
       if (error) return { data: null, error };
@@ -84,14 +85,13 @@ export default async function GroupFinancesPage({ params }: Props) {
     }
     return { data: rows, error: null };
   };
-  const loadGroupFundsCredits = async () => {
-    const rows: Array<{ transaction_id: string; amount_minor: number }> = [];
+  const loadGroupFundsEntries = async () => {
+    const rows: Array<{ transaction_id: string; amount_minor: number; direction: string }> = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await supabase.from("akiba_financial_ledger_entries")
-        .select("transaction_id,amount_minor")
+        .select("transaction_id,amount_minor,direction")
         .eq("group_id", group.id)
         .eq("account_code", "group_funds")
-        .eq("direction", "credit")
         .order("id", { ascending: true })
         .range(offset, offset + 999);
       if (error) return { data: null, error };
@@ -103,19 +103,21 @@ export default async function GroupFinancesPage({ params }: Props) {
   const [
     { data: transactions, error: transactionError },
     { data: ledgerLines, error: ledgerError },
-  ] = await Promise.all([loadPostedContributionTransactions(), loadGroupFundsCredits()]);
+  ] = await Promise.all([loadPostedTransactions(), loadGroupFundsEntries()]);
 
-  const linesByTransaction = new Map<string, number>();
+  const groupFundsByTransaction = new Map<string, number>();
   for (const line of ledgerLines ?? []) {
-    linesByTransaction.set(line.transaction_id, (linesByTransaction.get(line.transaction_id) ?? 0) + Number(line.amount_minor));
+    const signedAmount = Number(line.amount_minor) * (line.direction === "credit" ? 1 : -1);
+    groupFundsByTransaction.set(line.transaction_id, (groupFundsByTransaction.get(line.transaction_id) ?? 0) + signedAmount);
   }
-  const history: PostedContribution[] = (transactions ?? [])
-    .filter((transaction) => linesByTransaction.has(transaction.id))
+  const history: PostedTransaction[] = (transactions ?? [])
+    .filter((transaction) => groupFundsByTransaction.has(transaction.id))
     .map((transaction) => ({
       ...transaction,
-      amount_minor: linesByTransaction.get(transaction.id) ?? 0,
+      amount_minor: groupFundsByTransaction.get(transaction.id) ?? 0,
     }));
-  const totalMinor = history.reduce((sum, item) => sum + item.amount_minor, 0);
+  const postedContributions = history.filter((item) => item.transaction_type === "contribution");
+  const totalMinor = postedContributions.reduce((sum, item) => sum + item.amount_minor, 0);
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const sandboxEnabled = process.env.MPESA_ENVIRONMENT === "sandbox" &&
     process.env.MPESA_SANDBOX_COLLECTION_ENABLED === "true" &&
@@ -187,9 +189,9 @@ export default async function GroupFinancesPage({ params }: Props) {
                 <div className="ak-finance-history-list">
                   {history.map((item) => (
                     <article className="ak-finance-history-row" key={item.id}>
-                      <span className="ak-finance-history-icon">✓</span>
-                      <div><strong>{item.description || "Group contribution"}</strong><small>{formatDate(item.effective_at)} · Ref {item.reference}</small></div>
-                      <strong>{money(item.amount_minor, item.currency_code)}</strong>
+                      <span className={`ak-finance-history-icon ${item.amount_minor < 0 ? "debit" : "credit"}`} aria-hidden="true">{item.amount_minor < 0 ? "−" : "+"}</span>
+                      <div><strong>{item.description || item.transaction_type.replace(/_/g, " ")}</strong><small>{item.transaction_type.replace(/_/g, " ")} · {formatDate(item.effective_at)} · Ref {item.reference}</small></div>
+                      <strong>{item.amount_minor < 0 ? "−" : "+"}{money(Math.abs(item.amount_minor), item.currency_code)}</strong>
                     </article>
                   ))}
                 </div>
