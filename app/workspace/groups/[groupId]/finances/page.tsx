@@ -166,7 +166,7 @@ export default async function GroupFinancesPage({ params }: Props) {
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon transactions" aria-hidden="true">≡</span>
-              <div><small>Posted contributions</small><strong>{readError ? "—" : history.length}</strong><span>Recorded contribution transactions</span></div>
+              <div><small>Posted contributions</small><strong>{readError ? "—" : postedContributions.length}</strong><span>Contributions posted to the group ledger</span></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon target" aria-hidden="true">◎</span>
@@ -178,13 +178,13 @@ export default async function GroupFinancesPage({ params }: Props) {
             <FinancePanel groupId={group.id} currencyCode={group.currency_code} enabled={sandboxEnabled && group.status === "active"} groupActive={group.status === "active"} leadershipReady={leadershipReady} requiredGroupAdmins={requiredGroupAdmins} />
             <section className="ak-workspace-card ak-finance-history" aria-labelledby="ak-finance-history-title">
               <div className="ak-workspace-card-heading ak-finance-section-heading">
-                <div><span className="ak-section-eyebrow">LEDGER ACTIVITY</span><h2 id="ak-finance-history-title">Contribution history</h2><p>Only provider-confirmed contributions successfully posted to the ledger appear here.</p></div>
+                <div><span className="ak-section-eyebrow">LEDGER ACTIVITY</span><h2 id="ak-finance-history-title">Transaction history</h2><p>Posted entries that change the group funds account, shown in ledger order.</p></div>
                 <span className="ak-count-pill">{readError ? "Unavailable" : history.length + " posted"}</span>
               </div>
               {readError ? (
                 <div className="ak-workspace-empty"><strong>Contribution history couldn’t be loaded</strong><p>Refresh the page to try again. No balances have been estimated.</p></div>
               ) : history.length === 0 ? (
-                <div className="ak-workspace-empty"><strong>No confirmed contributions yet</strong><p>When a contribution is confirmed and posted, it will appear here.</p></div>
+                <div className="ak-workspace-empty"><strong>No posted transactions yet</strong><p>When a financial transaction is posted to the group funds account, it will appear here.</p></div>
               ) : (
                 <div className="ak-finance-history-list">
                   {history.map((item) => (
