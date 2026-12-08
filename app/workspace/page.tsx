@@ -186,9 +186,9 @@ export default async function WorkspacePage() {
           <div className="ak-dashboard-grid">
             <div className="ak-dashboard-primary">
               <section className="ak-panel" id="your-groups">
-                <div className="ak-panel-heading"><div><h2>Your Groups</h2><p>Shared plans and purposes you&apos;re part of.</p></div>{groupRows.length > 0 && <span className="ak-panel-count">{groupRows.length} total</span>}</div>
+                <div className="ak-panel-heading"><div><h2>Your Groups</h2></div>{groupRows.length > 0 && <span className="ak-panel-count">{groupRows.length} total</span>}</div>
                 {groupsError ? <div className="ak-inline-error">Your groups couldn&apos;t be loaded. <a href="/workspace">Try again</a>.</div> : groupRows.length === 0 ? (
-                  <div className="ak-empty"><span className="ak-empty-icon">♧</span><h3>Your first group starts here</h3><p>Create a group for a celebration, a family goal, a trip or anything you want to organise together.</p><Link href="/workspace/new" className="ak-primary">＋ Create your first Group</Link></div>
+                  <div className="ak-empty"><span className="ak-empty-icon">♧</span><h3>Your first group starts here</h3><p>Create a group to start organizing an event or goal with others.</p><Link href="/workspace/new" className="ak-primary">＋ Create your first Group</Link></div>
                 ) : (
                   <div className="ak-group-list">{groupRows.slice(0, 5).map((group) => <Link href={"/workspace/groups/" + group.id} className="ak-group-row" key={group.id}>{groupImageUrls.get(group.id) ? <img className="ak-group-icon ak-group-image" src={groupImageUrls.get(group.id)} alt="" /> : <span className={"ak-group-icon " + (group.purpose === "event" ? "event" : "goal")}>{group.purpose === "event" ? "▦" : "◎"}</span>}<span className="ak-group-copy"><strong>{group.name}</strong><small>{group.purpose === "event" ? "Event" : group.purpose === "chama" ? "Chama" : "Goal"} · {group.group_type.replaceAll("_", " ")} · {group.currency_code}{group.description ? " · " + group.description : ""}</small></span><span className="ak-group-date">{shortDate(group.created_at)}</span><span className="ak-chevron">›</span></Link>)}</div>
                 )}
@@ -198,7 +198,7 @@ export default async function WorkspacePage() {
               
 
               <section className="ak-panel ak-activity-panel">
-                <div className="ak-panel-heading"><div><h2>Recent Activity</h2><p>Your five latest notifications across all groups.</p></div></div>
+                <div className="ak-panel-heading"><div><h2>Recent Activity</h2></div></div>
                 {notificationsError ? <div className="ak-inline-error">Recent notifications couldn&apos;t be loaded.</div> : notificationRows.length === 0 ? <div className="ak-empty ak-empty-compact"><span className="ak-empty-icon">◷</span><h3>No notifications yet</h3><p>Updates from your groups will appear here.</p></div> : <div className="ak-activity-list">{notificationRows.map((item) => <NotificationActivityLink key={item.id} id={item.id} href={item.href} unread={!item.read_at} title={item.title} body={item.body} date={shortDate(item.created_at)} eventType={item.event_type} />)}</div>}
                 <Link className="ak-panel-footer" href="/workspace/notifications">See all notifications</Link>
               </section>
