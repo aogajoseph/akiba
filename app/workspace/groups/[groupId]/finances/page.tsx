@@ -63,18 +63,47 @@ export default async function GroupFinancesPage({ params }: Props) {
   const requiredGroupAdmins = groupPlan?.required_group_admins ?? 3;
   const leadershipReady = activeGroupAdminCount >= requiredGroupAdmins;
 
-  const [{ data: transactions, error: transactionError, count: transactionCount }, { data: ledgerLines, error: ledgerError }] = await Promise.all([
-    supabase.from("akiba_financial_transactions")
-      .select("id,reference,description,currency_code,effective_at", { count: "exact" })
-      .eq("group_id", group.id)
-      .eq("transaction_type", "contribution")
-      .order("effective_at", { ascending: false }),
-    supabase.from("akiba_financial_ledger_entries")
-      .select("transaction_id,amount_minor")
-      .eq("group_id", group.id)
-      .eq("account_code", "group_funds")
-      .eq("direction", "credit"),
-  ]);
+  const loadPostedContributionTransactions = async () => {
+    const rows: Array<{
+      id: string;
+      reference: string;
+      description: string;
+      currency_code: string;
+      effective_at: string;
+    }> = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabase.from("akiba_financial_transactions")
+        .select("id,reference,description,currency_code,effective_at")
+        .eq("group_id", group.id)
+        .eq("transaction_type", "contribution")
+        .order("effective_at", { ascending: false })
+        .range(offset, offset + 999);
+      if (error) return { data: null, error };
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    return { data: rows, error: null };
+  };
+  const loadGroupFundsCredits = async () => {
+    const rows: Array<{ transaction_id: string; amount_minor: number }> = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabase.from("akiba_financial_ledger_entries")
+        .select("transaction_id,amount_minor")
+        .eq("group_id", group.id)
+        .eq("account_code", "group_funds")
+        .eq("direction", "credit")
+        .order("id", { ascending: true })
+        .range(offset, offset + 999);
+      if (error) return { data: null, error };
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    return { data: rows, error: null };
+  };
+  const [
+    { data: transactions, error: transactionError },
+    { data: ledgerLines, error: ledgerError },
+  ] = await Promise.all([loadPostedContributionTransactions(), loadGroupFundsCredits()]);
 
   const linesByTransaction = new Map<string, number>();
   for (const line of ledgerLines ?? []) {
@@ -135,7 +164,7 @@ export default async function GroupFinancesPage({ params }: Props) {
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon transactions" aria-hidden="true">≡</span>
-              <div><small>Posted contributions</small><strong>{readError ? "—" : transactionCount ?? 0}</strong><span>Recorded contribution transactions</span></div>
+              <div><small>Posted contributions</small><strong>{readError ? "—" : history.length}</strong><span>Recorded contribution transactions</span></div>
             </article>
             <article className="ak-workspace-summary-card ak-finance-summary-card">
               <span className="ak-finance-summary-icon target" aria-hidden="true">◎</span>
