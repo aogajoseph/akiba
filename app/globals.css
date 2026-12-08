@@ -5247,3 +5247,38 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-payment-service smal
   box-shadow:none;
 }
 html[data-akiba-theme="dark"] .ak-workspace-app .ak-finance-action-access{color:#aebbb1}
+
+
+/* Membership page: dark theme surfaces retain readable text without changing light mode. */
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-leadership-note{
+  background:transparent;
+  border-color:#5a4b31;
+  color:#e3c98f;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-leadership-note:before{
+  background:#44371f;
+  color:#e3c98f;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-person-role>span{
+  background:transparent;
+  border-color:#3c4650;
+  color:#d5ded8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-person-role>span.admin{
+  background:#3a263b;
+  border-color:#6c3c5c;
+  color:#ff9acb;
+}
+html[data-akiba-theme="dark"] .ak-invite-modal{
+  background:#202a23;
+  border-color:#3a4840;
+  color:#e6eee8;
+}
+html[data-akiba-theme="dark"] .ak-invite-modal h2{color:#edf3ee}
+html[data-akiba-theme="dark"] .ak-invite-modal>p{color:#aebbb1}
+html[data-akiba-theme="dark"] .ak-invite-modal-close,
+html[data-akiba-theme="dark"] .ak-invite-modal-secondary{
+  background:#29352d;
+  border-color:#435247;
+  color:#e6eee8;
+}
