@@ -171,9 +171,10 @@ export default async function GroupFinancesPage({ params }: Props) {
     ...(selectedWithdrawal ? [selectedWithdrawal.initiator_id] : []),
     ...withdrawalRosterRows.map((item) => item.admin_user_id),
   ]));
-  const { data: workflowProfiles } = workflowActorIds.length
+  const workflowProfilesResult = workflowActorIds.length
     ? await supabase.from("akiba_profiles").select("user_id,display_name,username").in("user_id", workflowActorIds)
-    : { data: [], error: null };
+    : null;
+  const workflowProfiles = workflowProfilesResult?.data ?? [];
   const workflowLabels = new Map((workflowProfiles ?? []).map((item) => [
     item.user_id,
     item.display_name?.trim() || (item.username ? "@" + item.username : "Group member"),
