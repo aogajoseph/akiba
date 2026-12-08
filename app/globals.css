@@ -2218,9 +2218,6 @@ html[data-akiba-theme="dark"] .ak-membership-person-role>span.admin {
   background:#3a263b;
   border-color:#6c3c5c;
 }
-html[data-akiba-theme="dark"] .ak-workspace-app .ak-workspace-member-list {
-  gap:8px;
-}
 html[data-akiba-theme="dark"] .ak-workspace-app .ak-membership-person {
   border:1px solid #34384b;
   border-radius:11px;
@@ -2291,6 +2288,11 @@ html[data-akiba-theme="dark"] .ak-workspace-app .ak-dashboard-content.ak-workspa
 html[data-akiba-theme="dark"] .ak-workspace-app .ak-dashboard-content.ak-workspace-content .ak-workspace-page-heading.ak-membership-page-heading>a.ak-workspace-back {
   color:#f3b9dc !important;
 }
+/* Subtle separation between participant cards in the membership directory. */
+.ak-workspace-app .ak-workspace-member-list {
+  gap:8px;
+}
+
 /* Subtle separation between Join requests and the membership cards below. */
 .ak-workspace-app .ak-membership-requests {
   margin-bottom:14px;
