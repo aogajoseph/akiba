@@ -126,17 +126,8 @@ export default function WithdrawalPanel(props: Props) {
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
-    const openWorkflow = (event: Event) => {
-      const mode = (event as CustomEvent<"withdraw" | "approve">).detail;
-      if (mode === "withdraw" && props.isCreator && props.groupActive && props.leadershipReady && !unresolved) setModalMode("withdraw");
-      if (mode === "approve" && props.isGroupAdmin && canDecide) setModalMode("approve");
-    };
-    window.addEventListener("akiba-finance-open-withdrawal", openWorkflow);
-    return () => {
-      window.clearInterval(interval);
-      window.removeEventListener("akiba-finance-open-withdrawal", openWorkflow);
-    };
-  }, [props.isCreator, props.groupActive, props.leadershipReady, props.isGroupAdmin, unresolved, canDecide]);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const request = props.request;
   const unresolved = Boolean(request && unresolvedStatuses.has(request.status));
@@ -166,6 +157,16 @@ export default function WithdrawalPanel(props: Props) {
     props.isCreator &&
     ["pending_approval", "staging", "payout_queued"].includes(request.status)
   );
+
+  useEffect(() => {
+    const openWorkflow = (event: Event) => {
+      const mode = (event as CustomEvent<"withdraw" | "approve">).detail;
+      if (mode === "withdraw" && props.isCreator && props.groupActive && props.leadershipReady && !unresolved) setModalMode("withdraw");
+      if (mode === "approve" && props.isGroupAdmin && canDecide) setModalMode("approve");
+    };
+    window.addEventListener("akiba-finance-open-withdrawal", openWorkflow);
+    return () => window.removeEventListener("akiba-finance-open-withdrawal", openWorkflow);
+  }, [props.isCreator, props.groupActive, props.leadershipReady, props.isGroupAdmin, unresolved, canDecide]);
 
   async function createRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
