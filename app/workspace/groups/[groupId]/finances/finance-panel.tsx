@@ -9,7 +9,6 @@ type FinancePanelProps = {
   enabled: boolean;
   groupActive: boolean;
   leadershipReady: boolean;
-  requiredGroupAdmins: number;
   isCreator: boolean;
   isGroupAdmin: boolean;
   hasPendingApproval: boolean;
@@ -36,7 +35,7 @@ function statusLabel(status: string) {
   return labels[status] ?? status.replace(/_/g, " ");
 }
 
-export default function FinancePanel({ groupId, currencyCode, enabled, groupActive, leadershipReady, requiredGroupAdmins, isCreator, isGroupAdmin, hasPendingApproval }: FinancePanelProps) {
+export default function FinancePanel({ groupId, currencyCode, enabled, groupActive, leadershipReady, isCreator, isGroupAdmin, hasPendingApproval }: FinancePanelProps) {
   const router = useRouter();
   const [amount, setAmount] = useState("1");
   const [phoneNumber, setPhoneNumber] = useState("");
