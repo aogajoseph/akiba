@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./group-chat.module.css";
@@ -50,9 +50,46 @@ function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
 
 function formatTime(value: string) {
   return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
+function formatFullDateTime(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "full",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function getLocalDayKey(value: string) {
+  const date = new Date(value);
+  return [date.getFullYear(), date.getMonth(), date.getDate()].join("-");
+}
+
+function formatDayLabel(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  if (getLocalDayKey(value) === getLocalDayKey(today.toISOString())) return "Today";
+  if (getLocalDayKey(value) === getLocalDayKey(yesterday.toISOString())) return "Yesterday";
+
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
+  }).format(date);
+}
+
+function isGroupedMessage(previous: ChatMessage | undefined, current: ChatMessage) {
+  if (!previous || previous.author_id !== current.author_id) return false;
+  if (getLocalDayKey(previous.created_at) !== getLocalDayKey(current.created_at)) return false;
+
+  const elapsed = new Date(current.created_at).getTime() - new Date(previous.created_at).getTime();
+  return elapsed >= 0 && elapsed <= 5 * 60 * 1000;
 }
 
 function formatTypingIndicator(names: string[]) {
@@ -661,26 +698,45 @@ export default function GroupChat({ groupId }: { groupId: string }) {
             <h3>Start the conversation</h3>
             <p>Share an update or ask the group a question. Your message will stay here for members to see.</p>
           </div>
-        ) : messages.map((message) => (
-          <article id={"message-" + message.id} key={message.id} className={[message.isMine ? styles.messageMine : styles.message, highlightedMessageId === message.id ? styles.messageReferenced : ""].filter(Boolean).join(" ")}>
-            <div className={styles.messageAvatar} aria-hidden="true">{message.avatarUrl ? <img src={message.avatarUrl} alt="" /> : message.authorName.slice(0, 1).toUpperCase()}</div>
-            <div className={styles.messageBody}>
-              <div className={styles.messageMeta}><b>{message.isMine ? "You" : message.authorName}</b><time dateTime={message.created_at}>{formatTime(message.created_at)}</time></div>
-              {message.replyPreview && <button type="button" className={styles.replyPreview} onClick={() => message.parent_message_id && jumpToRepliedMessage(message.parent_message_id)}>↪ {message.replyPreview.slice(0, 120)}</button>}
-              {(message.deleted_at || (message.body.trim() && message.body !== ATTACHMENT_ONLY_BODY)) && <p className={message.deleted_at ? styles.deletedMessageText : undefined}>{message.deleted_at ? "This message was deleted" : message.body}</p>}
-              <GroupChatAttachmentList groupId={groupId} messageId={message.id} deleted={Boolean(message.deleted_at)} refreshKey={attachmentRefreshKeys[message.id] ?? 0} />
-              {!message.deleted_at && <GroupChatReactions groupId={groupId} messageId={message.id} currentUserId={currentUserId} refreshKey={reactionRefreshKeys[message.id] ?? 0} />}
-              {message.edited_at && !message.deleted_at && <small className={styles.editedLabel}>Edited</small>}
-              <div className={styles.messageActions}>
-                <button type="button" onClick={() => { setEditingMessage(null); setReplyTarget(message); }}>Reply</button>
-                {!message.deleted_at && message.isMine && <>
-                  <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(message); setDraft(message.body); }}>Edit</button>
-                  <button type="button" disabled={mutatingMessageId === message.id} onClick={() => { setSendError(""); setDeleteTarget(message); }}>Delete</button>
-                </>}
-              </div>
-            </div>
-          </article>
-        ))}
+        ) : messages.map((message, index) => {
+          const previous = messages[index - 1];
+          const grouped = isGroupedMessage(previous, message);
+          const startsNewDay = !previous || getLocalDayKey(previous.created_at) !== getLocalDayKey(message.created_at);
+          const fullTimestamp = formatFullDateTime(message.created_at);
+
+          return (
+            <Fragment key={message.id}>
+              {startsNewDay && (
+                <div className={styles.dateDivider} role="separator" aria-label={formatDayLabel(message.created_at)}>
+                  <span>{formatDayLabel(message.created_at)}</span>
+                </div>
+              )}
+              <article id={"message-" + message.id} className={[message.isMine ? styles.messageMine : styles.message, grouped ? styles.messageGrouped : "", highlightedMessageId === message.id ? styles.messageReferenced : ""].filter(Boolean).join(" ")}>
+                <div className={styles.messageAvatar} aria-hidden="true">{message.avatarUrl ? <img src={message.avatarUrl} alt="" /> : message.authorName.slice(0, 1).toUpperCase()}</div>
+                <div className={styles.messageBody}>
+                  {!grouped && (
+                    <div className={styles.messageMeta}>
+                      <b>{message.isMine ? "You" : message.authorName}</b>
+                      <time dateTime={message.created_at} title={fullTimestamp} aria-label={fullTimestamp}>{formatTime(message.created_at)}</time>
+                    </div>
+                  )}
+                  {message.replyPreview && <button type="button" className={styles.replyPreview} onClick={() => message.parent_message_id && jumpToRepliedMessage(message.parent_message_id)}>↪ {message.replyPreview.slice(0, 120)}</button>}
+                  {(message.deleted_at || (message.body.trim() && message.body !== ATTACHMENT_ONLY_BODY)) && <p className={message.deleted_at ? styles.deletedMessageText : undefined}>{message.deleted_at ? "This message was deleted" : message.body}</p>}
+                  <GroupChatAttachmentList groupId={groupId} messageId={message.id} deleted={Boolean(message.deleted_at)} refreshKey={attachmentRefreshKeys[message.id] ?? 0} />
+                  {!message.deleted_at && <GroupChatReactions groupId={groupId} messageId={message.id} currentUserId={currentUserId} refreshKey={reactionRefreshKeys[message.id] ?? 0} />}
+                  {message.edited_at && !message.deleted_at && <small className={styles.editedLabel}>Edited</small>}
+                  <div className={styles.messageActions}>
+                    <button type="button" onClick={() => { setEditingMessage(null); setReplyTarget(message); }}>Reply</button>
+                    {!message.deleted_at && message.isMine && <>
+                      <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(message); setDraft(message.body); }}>Edit</button>
+                      <button type="button" disabled={mutatingMessageId === message.id} onClick={() => { setSendError(""); setDeleteTarget(message); }}>Delete</button>
+                    </>}
+                  </div>
+                </div>
+              </article>
+            </Fragment>
+          );
+        })}
         {Object.keys(typingUsers).length > 0 && <div className={styles.typingIndicator} aria-live="polite">{formatTypingIndicator(Object.values(typingUsers))}</div>}
         <div ref={messagesEndRef} />
       </div>
