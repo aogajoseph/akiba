@@ -689,13 +689,29 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   useEffect(() => {
     if (!deleteTarget) return;
     document.querySelector<HTMLButtonElement>("[data-chat-delete-cancel]")?.focus();
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && !mutatingMessageId) setDeleteTarget(null);
+    function handleDialogKeys(event: KeyboardEvent) {
+      if (event.key === "Escape" && !mutatingMessageId) {
+        setDeleteTarget(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = document.querySelector<HTMLElement>("[role='alertdialog']");
+      const controls = dialog?.querySelectorAll<HTMLElement>("button:not(:disabled)");
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
-    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleDialogKeys);
     return () => {
-      window.removeEventListener("keydown", handleEscape);
-      deleteTriggerRef.current?.focus();
+      window.removeEventListener("keydown", handleDialogKeys);
+      if (!document.querySelector("[role='alertdialog']")) deleteTriggerRef.current?.focus();
     };
   }, [deleteTarget, mutatingMessageId]);
 
