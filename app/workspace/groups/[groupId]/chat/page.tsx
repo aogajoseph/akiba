@@ -55,15 +55,6 @@ export default async function GroupChatPage({ params }: Props) {
         <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
-          <section className="ak-finance-heading">
-            <div>
-              <Link className="ak-workspace-back" href={"/workspace/groups/" + group.id}>← Back to {group.name}</Link>
-              <span className="ak-section-eyebrow">GROUP WORKSPACE</span>
-              <h1>Group chat</h1>
-              <p>Coordinate with the people in this group. Messages stay within this group conversation.</p>
-            </div>
-          </section>
-
           <nav className="ak-group-tabs" aria-label="Group workspace">
             <Link href={"/workspace/groups/" + group.id}><DashboardOutlinedIcon />Overview</Link>
             <Link href={"/workspace/groups/" + group.id + "/finances"}><AccountBalanceWalletOutlinedIcon />Finances</Link>
