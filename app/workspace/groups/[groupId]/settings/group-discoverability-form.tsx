@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { setGroupDiscoverability } from "@/app/workspace/actions";
 
-function SaveDiscoverySettingButton({ disabled }: { disabled: boolean }) {
+function SaveDiscoverySettingButton() {
   const { pending } = useFormStatus();
 
   return (
@@ -37,7 +37,7 @@ export default function GroupDiscoverabilityForm({
           <input type="checkbox" name="is_discoverable" value="true" checked={isDiscoverable} onChange={(event) => setIsDiscoverable(event.target.checked)} />
           <span><strong>Make this group public</strong><small>Public groups are listed on search results so other Akiba users can request to join</small></span>
         </label>
-        <SaveDiscoverySettingButton disabled={!isDiscoverable} />
+        <SaveDiscoverySettingButton />
       </form>
     </section>
   );
