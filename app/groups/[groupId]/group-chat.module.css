@@ -519,3 +519,40 @@
 :global(html[data-akiba-theme="dark"]) .messageMeta time:focus-visible {
   color: #d5e8da;
 }
+
+
+/* Stage 3: keep message actions contextual without hiding them from keyboard or touch users. */
+.messageActions{opacity:0;transform:translateY(2px);transition:opacity .16s ease,transform .16s ease}
+.message:hover .messageActions,.messageMine:hover .messageActions,
+.message:focus-within .messageActions,.messageMine:focus-within .messageActions{opacity:1;transform:translateY(0)}
+.messageActions button{min-height:26px;padding:4px 3px;font-size:10px}
+.messageMine .messageActions{justify-content:flex-end}
+@media (hover:none),(pointer:coarse){
+  .messageActions{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .messageActions{transition:none}
+}
+
+/* A single composer surface contains the reply/edit context, draft and attachments. */
+.composer{padding:12px 16px 13px}
+.composerContext{margin:-12px -16px 12px;border:0;border-bottom:1px solid #dce9df;border-radius:0;padding:10px 16px}
+.composerInput{border:1px solid #dfe7e1;border-radius:10px;background:#fcfdfc;transition:border-color .15s ease,box-shadow .15s ease}
+.composerInput:focus-within{border-color:#8db99a;box-shadow:0 0 0 3px #d9ecdf}
+.composer .composerInput textarea{border:0;border-radius:10px 10px 0 0;background:transparent;outline:0;box-shadow:none;resize:vertical}
+.composer .composerInput textarea:focus{outline:0;border-color:transparent}
+.composerInput .attachmentComposer{margin:0;padding:0 10px 9px}
+.composerInput .attachButton{width:32px;height:32px}
+.composerFooter{margin-top:10px}
+@media(max-width:700px){
+  .composer{padding:11px 12px 12px}
+  .composerContext{margin:-11px -12px 10px;padding:9px 12px;gap:7px;flex-wrap:wrap}
+  .composerContext span{font-size:9px}
+  .composerContext p{flex-basis:100%;order:2}
+  .composerContext button{margin-left:auto}
+  .composerInput .attachmentComposer{padding:0 8px 8px}
+}
+:global(html[data-akiba-theme="dark"]) .composerInput{background:#11171a;border-color:#3b4841}
+:global(html[data-akiba-theme="dark"]) .composerInput:focus-within{border-color:#78ad87;box-shadow:0 0 0 3px rgba(49,90,64,.35)}
+:global(html[data-akiba-theme="dark"]) .composer .composerInput textarea{background:transparent}
+:global(html[data-akiba-theme="dark"]) .composerContext{border-bottom-color:#3b5142}
