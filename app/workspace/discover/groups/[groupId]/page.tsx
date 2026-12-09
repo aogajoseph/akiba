@@ -60,8 +60,7 @@ export default async function PublicGroupPreviewPage({ params, searchParams }: P
         </header>
         <div className="ak-dashboard-content ak-workspace-content ak-public-group-preview">
           <div className="ak-workspace-page-heading">
-            <div><span className="ak-section-eyebrow">SEARCH &amp; DISCOVERY</span><h1>Group preview</h1><p>Explore the group before deciding whether to request membership.</p></div>
-          <Link className="ak-workspace-back" href="/workspace">Dashboard</Link>
+            <div><span className="ak-section-eyebrow">SEARCH &amp; DISCOVERY</span><h1>Group preview</h1></div>
           </div>
 
           {query.requested === "1" && group.join_status === "pending" ? <p className="ak-settings-success" role="status">Join request sent. The Group Creator will review it.</p> : null}
@@ -73,18 +72,17 @@ export default async function PublicGroupPreviewPage({ params, searchParams }: P
               <div><h2>{group.group_name}</h2><p>{group.group_purpose === "event" ? "Event" : group.group_purpose === "chama" ? "Chama" : "Goal"} · {group.group_type.replaceAll("_", " ")}</p></div>
             </div>
             {group.group_description ? <p className="ak-public-group-description">{group.group_description}</p> : <p className="ak-public-group-description">The Group Creator has not added a description yet.</p>}
-            <div className="ak-public-group-meta"><span>{Number(group.member_count).toLocaleString()} active {Number(group.member_count) === 1 ? "member" : "members"}</span><span>Creator-led membership</span></div>
+            <div className="ak-public-group-meta"><span>{Number(group.member_count).toLocaleString()} active {Number(group.member_count) === 1 ? "member" : "members"}</span></div>
             <div className="ak-settings-divider" />
             <div className="ak-public-group-creator">
               {creatorAvatar ? <img src={creatorAvatar} alt="" /> : <span>{initials(group.creator_display_name)}</span>}
               <div><small>GROUP CREATOR</small><strong>{group.creator_display_name}</strong><Link href={"/workspace/people/" + group.creator_username}>@{group.creator_username}</Link></div>
             </div>
-            <div className="ak-public-group-access-note"><strong>What happens if you request to join?</strong><p>Your request goes to the Group Creator. You become a member only after they approve it. Group chat, member-only activity and financial features remain unavailable until then.</p></div>
             <div className="ak-public-group-action">
               {group.join_status === "pending" ? <p role="status">Your join request is pending review.</p> : (
                 <form action={requestPublicGroupJoin}>
                   <input type="hidden" name="group_id" value={group.group_id} />
-                  <button className="ak-primary" type="submit">Request to join</button>
+                  <button className="ak-primary" type="submit">Request to join Group</button>
                 </form>
               )}
               <Link href="/workspace">Return to dashboard</Link>
