@@ -222,7 +222,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
           <section className="ak-workspace-summary" aria-label="Group at a glance">
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon members" aria-hidden="true"><GroupsOutlinedIcon /></span>
-              <div><small>Participants</small><strong>{membersError ? "—" : members.length}</strong></div>
+              <div><small>Participants</small><strong>{membersError ? "—" : members.length}</strong><span>In this group</span></div>
             </article>
             <article className="ak-workspace-summary-card">
               <span className="ak-summary-icon role" aria-hidden="true"><DashboardOutlinedIcon /></span>
