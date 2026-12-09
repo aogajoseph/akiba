@@ -56,12 +56,10 @@ export default function GroupSettingsForm({
   return (
     <form ref={formRef} className="ak-group-settings-form" onSubmit={submit}>
       <input type="hidden" name="group_id" value={group.id} />
-      <input type="hidden" name="remove_group_image" value={removeImage ? "true" : "false"} />
       <section className="ak-workspace-card ak-settings-section">
         <div className="ak-workspace-card-heading"><div>
           <span className="ak-section-eyebrow">GROUP IDENTITY</span>
-          <h2>Make this group recognisable</h2>
-          <p>Update the name, category, image and description members see.</p>
+          <h2>Update group Identity</h2>
         </div></div>
         <div className="ak-settings-fields">
           <label className="ak-settings-field"><span>Group name <em>Required</em></span><input name="name" defaultValue={group.name} maxLength={80} required /></label>
@@ -75,10 +73,10 @@ export default function GroupSettingsForm({
                 <img src={selectedImagePreview} alt="Preview of the new group image" />
                 <p className="ak-settings-inline-note">New image preview · this image will be uploaded when you save.</p>
               </div>
-            ) : imageUrl && !removeImage ? (
+            ) : imageUrl ? (
               <div className="ak-settings-image-preview">
-                <img src={imageUrl} alt={group.name + " group"} />
-                <button type="button" onClick={() => setRemoveImage(true)}>Remove current image</button>
+                {!removeImage && <img src={imageUrl} alt={group.name + " group"} />}
+                <label><input type="checkbox" name="remove_group_image" value="true" checked={removeImage} onChange={(event) => setRemoveImage(event.target.checked)} /> Remove current image</label>
               </div>
             ) : null}
             {removeImage && <p className="ak-settings-inline-note">The current image will be removed when you save.</p>}
@@ -98,16 +96,15 @@ export default function GroupSettingsForm({
       <section className="ak-workspace-card ak-settings-section">
         <div className="ak-workspace-card-heading"><div>
           <span className="ak-section-eyebrow">{isEvent ? "EVENT DETAILS" : "GOAL DETAILS"}</span>
-          <h2>{isEvent ? "The event plan" : "The shared objective"}</h2>
-          <p>{isEvent ? "Keep the occasion and its contribution timeline clear." : "Keep the target and its completion timeline clear."}</p>
+          <h2>{isEvent ? "The event plan" : "Update group objective"}</h2>
         </div></div>
         <div className="ak-settings-fields">
           {isEvent && <>
             <label className="ak-settings-field"><span>Location <small>Optional</small></span><input name="event_location" defaultValue={group.event_location ?? ""} maxLength={200} placeholder="Venue or event location" /></label>
             <label className="ak-settings-field"><span>Event date <small>Optional</small></span><input name="event_date" type="date" defaultValue={group.event_date ?? ""} /></label>
           </>}
-          <label className="ak-settings-field"><span>Deadline <small>Optional</small></span><input name="deadline" type="date" defaultValue={group.deadline ?? ""} /><small>{isEvent ? "The date by which contributions should ideally be completed. It can differ from the event date." : "When you hope to complete contributions towards this goal."}</small></label>
-          <label className="ak-settings-field"><span>Target amount <small>Optional</small></span><input name="target_amount" type="number" min="0.01" max="999999999999.99" step="0.01" defaultValue={group.target_amount ?? ""} placeholder="e.g. 100000" /><small>A shared group target, not an automatic amount each member must pay.</small></label>
+          <label className="ak-settings-field"><span>Contribution Deadline <small>Optional</small></span><input name="deadline" type="date" defaultValue={group.deadline ?? ""} />{isEvent && <small>The date by which contributions should ideally be completed. It can differ from the event date.</small>}</label>
+          <label className="ak-settings-field"><span>Target amount <small>Optional</small></span><input name="target_amount" type="number" min="0.01" max="999999999999.99" step="0.01" defaultValue={group.target_amount ?? ""} placeholder="e.g. 100000" /></label>
           <div className="ak-settings-field">
             <span>Currency</span>
             {currencyLocked ? <>
@@ -121,7 +118,7 @@ export default function GroupSettingsForm({
           </div>
         </div>
       </section>
-      <div className="ak-settings-save-row"><p>Only the Group Creator can change these settings.</p><button className="workspace-primary" type="submit" disabled={pending}>{pending ? "Saving changes…" : "Save changes"}</button></div>
+      <div className="ak-settings-save-row"><button className="workspace-primary" type="submit" disabled={pending}>{pending ? "Saving changes…" : "Save changes"}</button></div>
     </form>
   );
 }

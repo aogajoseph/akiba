@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -15,15 +15,6 @@ export type NotificationBellItem = {
   read_at: string | null;
 };
 
-function relativeTime(value: string) {
-  const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
-  const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  if (Math.abs(seconds) < 60) return formatter.format(-seconds, "second");
-  if (Math.abs(seconds) < 3600) return formatter.format(-Math.round(seconds / 60), "minute");
-  if (Math.abs(seconds) < 86400) return formatter.format(-Math.round(seconds / 3600), "hour");
-  return formatter.format(-Math.round(seconds / 86400), "day");
-}
-
 type Props = {
   unreadCount?: number;
   notifications?: NotificationBellItem[];
@@ -31,9 +22,35 @@ type Props = {
 
 export default function NotificationBell({ unreadCount: initialUnreadCount, notifications: initialNotifications }: Props) {
   const [open, setOpen] = useState(false);
+  const trayRootRef = useRef<HTMLDivElement>(null);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount ?? 0);
   const [notifications, setNotifications] = useState(initialNotifications ?? []);
   const router = useRouter();
+
+
+  useEffect(() => {
+    const onOverlay = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== "notifications") setOpen(false);
+    };
+    window.addEventListener("akiba:workspace-overlay", onOverlay);
+    return () => window.removeEventListener("akiba:workspace-overlay", onOverlay);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!trayRootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   useEffect(() => {
     let active = true;
@@ -81,14 +98,14 @@ export default function NotificationBell({ unreadCount: initialUnreadCount, noti
   }
 
   return (
-    <div className="ak-notification-bell">
+    <div className="ak-notification-bell" ref={trayRootRef}>
       <button
         type="button"
         className="ak-notification-bell-trigger"
         aria-label={unreadCount > 0 ? "Notifications, " + unreadCount + " unread" : "Notifications"}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => { const next = !open; setOpen(next); if (next) window.dispatchEvent(new CustomEvent("akiba:workspace-overlay", { detail: "notifications" })); }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
         {unreadCount > 0 && <span className="ak-notification-bell-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
@@ -96,7 +113,7 @@ export default function NotificationBell({ unreadCount: initialUnreadCount, noti
       {open && (
         <div className="ak-notification-tray" role="dialog" aria-label="Recent notifications">
           <div className="ak-notification-tray-heading"><strong>Notifications</strong><span>{unreadCount} unread</span></div>
-          {notifications.length === 0 ? <p className="ak-notification-tray-empty">You’re all caught up.</p> : (
+          {notifications.length === 0 ? <p className="ak-notification-tray-empty">Nothing at the moment</p> : (
             <div className="ak-notification-tray-list">
               {notifications.map((item) => {
                 const isUnread = !item.read_at;
@@ -108,7 +125,7 @@ export default function NotificationBell({ unreadCount: initialUnreadCount, noti
                     onClick={(event) => { event.preventDefault(); void openNotification(item.id, item.href, isUnread); }}
                   >
                     <span className="ak-notification-tray-dot" />
-                    <span><strong>{item.title}</strong><small>{item.body}</small><time>{relativeTime(item.created_at)}</time></span>
+                    <span><strong>{item.title}</strong><small>{item.body}</small><time>{new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(item.created_at))}</time></span>
                   </Link>
                 );
               })}

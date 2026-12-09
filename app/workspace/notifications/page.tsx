@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell, { type NotificationBellItem } from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 
@@ -12,15 +13,6 @@ type Notification = NotificationBellItem & { group_id: string };
 
 function initials(value: string) {
   return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
-}
-
-function relativeTime(value: string, now: Date) {
-  const seconds = Math.round((now.getTime() - new Date(value).getTime()) / 1000);
-  const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  if (Math.abs(seconds) < 60) return formatter.format(-seconds, "second");
-  if (Math.abs(seconds) < 3600) return formatter.format(-Math.round(seconds / 60), "minute");
-  if (Math.abs(seconds) < 86400) return formatter.format(-Math.round(seconds / 3600), "hour");
-  return formatter.format(-Math.round(seconds / 86400), "day");
 }
 
 function dateHeading(value: string, now: Date) {
@@ -78,42 +70,16 @@ export default async function NotificationsPage({ searchParams }: Props) {
   return (
     <main className="ak-dashboard ak-workspace-app">
       <NotificationRealtime />
-      <aside className="ak-sidebar">
-        <Link href="/workspace" className="ak-brand"><img src="/akiba-logo.png" alt="" /><span>Akiba</span></Link>
-        <nav className="ak-nav" aria-label="Main navigation">
-          <span className="ak-nav-label">WORKSPACE</span>
-          <Link href="/workspace" className="ak-nav-link"><span>⌂</span>Home</Link>
-          <Link href="/workspace/groups" className="ak-nav-link"><span>♧</span>My Groups</Link>
-          <Link href="/workspace/invitations" className="ak-nav-link"><span>✉</span>Invitations</Link>
-          <NotificationSidebarLink active />
-          <MessagesSidebarLink />
-          <span className="ak-nav-label ak-nav-label-spaced">ACCOUNT</span>
-          <span className="ak-nav-link ak-nav-muted" aria-disabled="true"><span>♙</span>My Profile</span>
-          <span className="ak-nav-link ak-nav-muted" aria-disabled="true"><span>⚙</span>Settings</span>
-        </nav>
-        <div className="ak-sidebar-bottom">
-          <div className="ak-sidebar-promo"><span className="ak-promo-mark">✳</span><strong>Do more, together</strong><p>Bring people together around the things that matter.</p><Link href="/workspace/new">Create a group <span>→</span></Link></div>
-          <div className="ak-sidebar-user">
-            {avatarUrl ? <img src={avatarUrl} alt="" /> : <span className="ak-avatar-fallback">{initials(profile.display_name)}</span>}
-            <span className="ak-sidebar-user-copy"><strong>{profile.display_name}</strong><small>@{profile.username}</small></span>
-            <form action={signOut}><button type="submit" aria-label="Sign out" title="Sign out">↗</button></form>
-          </div>
-        </div>
-      </aside>
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-workspace-top-crumb"><Link href="/workspace">Workspace</Link><span>/</span><strong>Notifications</strong></div>
-          <div className="ak-topbar-right"><NotificationBell unreadCount={unreadCount} notifications={(preview ?? []) as Notification[]} /><MessageBell /><div className="ak-topbar-avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials(profile.display_name)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={unreadCount} notifications={(preview ?? []) as Notification[]} /><MessageBell /></>} />
         <div className="ak-dashboard-content ak-workspace-content">
-          <div className="ak-workspace-page-heading"><div><span className="ak-section-eyebrow">YOUR UPDATES</span><h1>Notifications</h1><p>Everything happening across your groups, in chronological order.</p></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
+          <div className="ak-workspace-page-heading"><div><h1>Notifications</h1></div><Link className="ak-workspace-back" href="/workspace">← Back to workspace</Link></div>
           {params.error ? <p className="ak-finance-error" role="alert">{params.error}</p> : null}
           {markAllError ? <p className="ak-finance-error" role="alert">We couldn’t update your notification read status. Please refresh to try again.</p> : null}
           <section className="ak-workspace-card">
-            <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">INBOX</span><h2>All notifications</h2><p>{total} notifications · Page {page} of {totalPages}</p></div><span className="ak-count-pill">{unreadCount} unread</span></div>
+            <div className="ak-workspace-card-heading"><div><p>{total} notifications · Page {page} of {totalPages}</p></div><span className="ak-count-pill">{unreadCount} unread</span></div>
             {error ? <div className="ak-workspace-empty" role="alert"><strong>Notifications couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
-              : rows.length === 0 ? <div className="ak-workspace-empty"><strong>You’re all caught up</strong><p>Invitations, membership changes and other group activity will appear here.</p></div>
+              : rows.length === 0 ? <div className="ak-workspace-empty"><strong>Nothing at the moment</strong><p>Invitations, membership changes and other group activity will appear here.</p></div>
                 : <div className="ak-notification-date-groups">{Array.from(grouped.entries()).map(([heading, items]) => (
                   <section className="ak-notification-date-group" key={heading}>
                     <h3>{heading}</h3>
@@ -123,7 +89,7 @@ export default async function NotificationsPage({ searchParams }: Props) {
                         <div className="ak-notification-copy">
                           <Link href={item.href}><strong>{item.title}</strong></Link>
                           <p>{item.body}</p>
-                          <small>{relativeTime(item.created_at, now)}</small>
+                          <small>{new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date(item.created_at))}</small>
                         </div>
                         {item.read_at ? <span className="ak-notification-read">Read</span> : <span className="ak-notification-unread-label">New</span>}
                       </article>
@@ -136,7 +102,7 @@ export default async function NotificationsPage({ searchParams }: Props) {
               {page < totalPages ? <Link href={"/workspace/notifications?page=" + (page + 1)}>Older →</Link> : <span />}
             </nav>}
           </section>
-          <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
+          <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
       </section>
     </main>

@@ -4,7 +4,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 const questions = [
   [
     'How are group funds protected?',
-    "All withdrawal requests must be approved by the group's appointed Admins. Members can flag suspicious withdrawals, triggering a protective hold for review.",
+    "After all withdrawal requests are approved by the group's appointed Admins, a 2-hour staging period allows members to raise suspicion flags to stop withdrawals. If a flag is not removed at the staging deadline, the funds are sent back to the group's contributions.",
   ],
   [
     'What happens when a withdrawal is rejected or disputed?',

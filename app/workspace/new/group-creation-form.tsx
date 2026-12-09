@@ -67,6 +67,7 @@ export function GroupCreationForm({ error }: { error?: string }) {
   const [groupType, setGroupType] = useState<string>("birthday");
   const [groupName, setGroupName] = useState("");
   const [description, setDescription] = useState("");
+  const [isDiscoverable, setIsDiscoverable] = useState(false);
   const currency = "KES";
   const [targetAmount, setTargetAmount] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -126,6 +127,7 @@ export function GroupCreationForm({ error }: { error?: string }) {
         <label><span className="ak-field-heading">Group name <em className="ak-field-meta required">Required</em></span><input name="name" value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={80} required placeholder="e.g. John's 30th Birthday" /></label>
         <label><span className="ak-field-heading">Description <small className="ak-field-meta">Optional</small></span><textarea name="description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Tell members what this group is about..." /></label>
         <label><span className="ak-field-heading">Group image <small className="ak-field-meta">Optional</small></span><small>JPG, PNG or WebP · up to 5 MB</small><input name="group_image" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+        <label className="ak-discovery-choice"><input type="checkbox" name="is_discoverable" value="true" checked={isDiscoverable} onChange={(event) => setIsDiscoverable(event.target.checked)} /><span><strong>Make this group public</strong><small>Public groups are listed on search results.</small></span></label>
       </section>
 
       <section id="ak-create-step-1" className="ak-create-section" hidden={step !== 1}>
@@ -160,14 +162,16 @@ export function GroupCreationForm({ error }: { error?: string }) {
         <div className="ak-create-review">
           <div><small>GROUP NAME</small><strong>{groupName.trim() || "Not provided"}</strong></div>
           {description.trim() && <div><small>DESCRIPTION</small><span>{description}</span></div>}
+          <div><small>DISCOVERY</small><strong>{isDiscoverable ? "Listed in Search & Discovery" : "Not listed · invitation/link only"}</strong></div>
           <div><small>GROUP TYPE</small><strong>{catalogue[category].label}</strong></div>
           <div><small>CATEGORY</small><strong>{selectedType?.[1]}</strong></div>
           <div><small>CURRENCY</small><strong>{currency || "KES"}</strong></div>
           {targetAmount && <div><small>TARGET AMOUNT</small><strong>{currency} {Number(targetAmount).toLocaleString()}</strong></div>}
           {eventDate && <div><small>EVENT DATE</small><strong>{eventDate}</strong></div>}
+          {eventLocation.trim() && <div><small>EVENT LOCATION</small><strong>{eventLocation.trim()}</strong></div>}
           {deadline && <div><small>CONTRIBUTION DEADLINE</small><strong>{deadline}</strong></div>}
         </div>
-        <div className="ak-private-note"><span>♙</span><div><strong>Private group</strong><small>Only the people invited to this group will have access.</small></div></div>
+        <div className="ak-private-note"><span>♙</span><div><strong>Private membership</strong><small>Only the people in this group have access to what happens within it.</small></div></div>
         <p className="ak-create-footnote">As the Group Creator, you must appoint three Group Admins before the group can start receiving contributions.</p>
       </section>
 

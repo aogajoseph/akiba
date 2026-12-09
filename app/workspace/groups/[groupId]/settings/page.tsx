@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell, { type NotificationBellItem } from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
@@ -13,10 +14,11 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import GroupSettingsForm from "./group-settings-form";
+import GroupDiscoverabilityForm from "./group-discoverability-form";
 
 type Props = {
   params: Promise<{ groupId: string }>;
-  searchParams?: Promise<{ saved?: string; error?: string }>;
+  searchParams?: Promise<{ saved?: string; error?: string; discoverability?: string }>;
 };
 
 function initials(value: string) {
@@ -32,7 +34,7 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
 
   const [{ data: group, error: groupError }, { data: profile }] = await Promise.all([
     supabase.from("akiba_groups")
-      .select("id,name,purpose,group_type,description,currency_code,target_amount,event_date,event_location,deadline,group_image_path,created_by,status")
+      .select("id,name,purpose,group_type,description,currency_code,target_amount,event_date,event_location,deadline,group_image_path,created_by,status,is_discoverable")
       .eq("id", groupId)
       .maybeSingle(),
     supabase.from("akiba_profiles")
@@ -71,34 +73,9 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
   return (
     <main className="ak-dashboard ak-workspace-app">
       <NotificationRealtime />
-      <aside className="ak-sidebar">
-        <Link href="/workspace" className="ak-brand"><img src="/akiba-logo.png" alt="" /><span>Akiba</span></Link>
-        <nav className="ak-nav" aria-label="Main navigation">
-          <span className="ak-nav-label">WORKSPACE</span>
-          <Link href="/workspace" className="ak-nav-link"><span>⌂</span>Home</Link>
-          <Link href="/workspace/groups" className="ak-nav-link active"><span>♧</span>My Groups</Link>
-          <NotificationSidebarLink />
-          <MessagesSidebarLink />
-          <span className="ak-nav-label ak-nav-label-spaced">ACCOUNT</span>
-          <span className="ak-nav-link ak-nav-muted" aria-disabled="true"><span>♙</span>My Profile</span>
-          <span className="ak-nav-link ak-nav-muted" aria-disabled="true"><span>⚙</span>Settings</span>
-        </nav>
-        <div className="ak-sidebar-bottom">
-          <div className="ak-sidebar-promo"><span className="ak-promo-mark">✳</span><strong>Do more, together</strong><p>Bring people together around the things that matter.</p><Link href="/workspace/new">Create a group <span>→</span></Link></div>
-          <div className="ak-sidebar-user">
-            {avatarUrl ? <img src={avatarUrl} alt="" /> : <span className="ak-avatar-fallback">{initials(profile.display_name)}</span>}
-            <span className="ak-sidebar-user-copy"><strong>{profile.display_name}</strong><small>@{profile.username}</small></span>
-            <form action={signOut}><button type="submit" aria-label="Sign out" title="Sign out">↗</button></form>
-          </div>
-        </div>
-      </aside>
 
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-workspace-top-crumb"><Link href="/workspace/groups">My Groups</Link><span>/</span><Link href={`/workspace/groups/${group.id}`}>{group.name}</Link><span>/</span><strong>Settings</strong></div>
-          <div className="ak-topbar-right"><NotificationBell unreadCount={notificationCount} notifications={notificationRows.slice(0, 5)} /><MessageBell /><div className="ak-topbar-avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials(profile.display_name)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={avatarUrl} controls={<><NotificationBell unreadCount={notificationCount} notifications={notificationRows.slice(0, 5)} /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
           <section className="ak-workspace-card ak-settings-page-heading">
@@ -107,12 +84,10 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
                 {groupImageUrl ? <img src={groupImageUrl} alt={group.name + " group"} /> : <span>{initials(group.name)}</span>}
               </div>
               <div>
-                <span className="ak-section-eyebrow">GROUP WORKSPACE</span>
                 <h1>{group.name}</h1>
                 <p>Manage the information and details associated with this group.</p>
               </div>
             </div>
-            <Link className="ak-settings-back-link" href={`/workspace/groups/${group.id}`}>← Back to overview</Link>
           </section>
 
           <nav className="ak-group-tabs" aria-label="Group workspace">
@@ -120,11 +95,13 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
             <Link href={`/workspace/groups/${group.id}/finances`}><AccountBalanceWalletOutlinedIcon />Finances</Link>
             <Link href={`/workspace/groups/${group.id}/membership`}><GroupsOutlinedIcon />Membership</Link>
             <Link href={`/workspace/groups/${group.id}/chat`}><ChatBubbleOutlineOutlinedIcon />Chat{chatUnreadCount > 0 && <span className="ak-group-tab-unread-badge">{chatUnreadCount > 99 ? "99+" : chatUnreadCount}</span>}</Link>
-            <Link className="active" aria-current="page" href={`/workspace/groups/${group.id}/settings`}><SettingsOutlinedIcon />Settings</Link>
+            {isCreator ? <Link className="active" aria-current="page" href={`/workspace/groups/${group.id}/settings`}><SettingsOutlinedIcon />Settings</Link> : <span aria-disabled="true" title="Only the Group Creator can access group settings"><SettingsOutlinedIcon />Settings</span>}
           </nav>
 
           {query.error && <p className="ak-finance-error" role="alert">{query.error}</p>}
           {query.saved === "1" && <p className="ak-settings-success" role="status">Group settings saved successfully.</p>}
+          {query.discoverability === "public" && <p className="ak-settings-success" role="status">This group is now public.</p>}
+          {query.discoverability === "private" && <p className="ak-settings-success" role="status">This group is no longer public.</p>}
 
           {!isCreator ? (
             <section className="ak-workspace-card ak-settings-access-warning" role="alert">
@@ -151,6 +128,8 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
               </div>
             </section>
           ) : (
+            <>
+            <GroupDiscoverabilityForm groupId={group.id} enabled={group.is_discoverable === true} />
             <GroupSettingsForm
               group={{
                 id: group.id,
@@ -167,9 +146,10 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
               imageUrl={groupImageUrl}
               currencyLocked={currencyLocked}
             />
+            </>
           )}
 
-          <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
+          <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
       </section>
     </main>

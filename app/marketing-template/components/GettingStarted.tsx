@@ -7,7 +7,7 @@ import SavingsRoundedIcon from '@mui/icons-material/SavingsRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 
 const steps = [
-  { title: 'Join the platform', desc: 'Create your Akiba account using your email address or phone number.', Icon: PersonAddAlt1RoundedIcon },
+  { title: 'Join the platform', desc: 'Create your Akiba account using your email address.', Icon: PersonAddAlt1RoundedIcon },
   { title: 'Set up your profile', desc: 'Create your profile and choose a unique username so other Akiba users can recognize you.', Icon: AccountCircleRoundedIcon },
   { title: 'Create or join a group', desc: 'Create a group or accept an invitation to join one.', Icon: CreateNewFolderRoundedIcon },
   { title: 'Set up your group', desc: 'Describe your group, invite participants, and appoint at least three Group Admins.', Icon: SettingsRoundedIcon },

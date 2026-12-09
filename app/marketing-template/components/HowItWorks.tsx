@@ -12,7 +12,7 @@ const stages = [
   { num: '03', title: 'Governance', desc: "The Group Creator appoints three Group Admins from among the group's members.", Icon: AccountBalanceWalletRoundedIcon },
   { num: '04', title: 'Group Activity', desc: 'Everyone contributes toward the shared purpose and communicates through the group chat.', Icon: ChatRoundedIcon },
   { num: '05', title: 'Progress Tracking', desc: 'Everyone reviews financial updates, group activities, and shared records in one place.', Icon: HistoryRoundedIcon },
-  { num: '06', title: 'Closure', desc: 'Once the group has fulfilled its purpose, the Group Creator can deactivate it or retain it for future use.', Icon: FactCheckRoundedIcon },
+  { num: '06', title: 'Closure', desc: 'Once the group has fulfilled its purpose, the Group Creator can delete or retain it for future use.', Icon: FactCheckRoundedIcon },
 ];
 
 export default function HowItWorks() {

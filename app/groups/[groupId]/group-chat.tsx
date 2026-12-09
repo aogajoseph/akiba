@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./group-chat.module.css";
@@ -50,9 +50,46 @@ function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
 
 function formatTime(value: string) {
   return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
+function formatFullDateTime(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "full",
     timeStyle: "short",
   }).format(new Date(value));
+}
+
+function getLocalDayKey(value: string) {
+  const date = new Date(value);
+  return [date.getFullYear(), date.getMonth(), date.getDate()].join("-");
+}
+
+function formatDayLabel(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  if (getLocalDayKey(value) === getLocalDayKey(today.toISOString())) return "Today";
+  if (getLocalDayKey(value) === getLocalDayKey(yesterday.toISOString())) return "Yesterday";
+
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
+  }).format(date);
+}
+
+function isGroupedMessage(previous: ChatMessage | undefined, current: ChatMessage) {
+  if (!previous || previous.author_id !== current.author_id) return false;
+  if (getLocalDayKey(previous.created_at) !== getLocalDayKey(current.created_at)) return false;
+
+  const elapsed = new Date(current.created_at).getTime() - new Date(previous.created_at).getTime();
+  return elapsed >= 0 && elapsed <= 5 * 60 * 1000;
 }
 
 function formatTypingIndicator(names: string[]) {
@@ -66,7 +103,7 @@ function formatTypingIndicator(names: string[]) {
 }
 
 export default function GroupChat({ groupId }: { groupId: string }) {
-  const [groupName, setGroupName] = useState("Group conversation");
+  const [groupName, setGroupName] = useState("Loading group…");
   const [currentUserId, setCurrentUserId] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -79,6 +116,8 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   const [connection, setConnection] = useState<"connecting" | "connected" | "reconnecting">("connecting");
   const [sending, setSending] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [newMessagesCount, setNewMessagesCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [sendError, setSendError] = useState("");
@@ -95,12 +134,15 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   const lastReadCursorRef = useRef<string | null>(null);
   const initialScrollDoneRef = useRef(false);
   const wasAtBottomRef = useRef(true);
+  const pendingScrollRestoreRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+  const latestMessageIdRef = useRef<string | null>(null);
   const chatChannelRef = useRef<RealtimeChannel | null>(null);
   const typingStopTimerRef = useRef<number | null>(null);
   const typingBroadcastAtRef = useRef(0);
   const typingTimeoutsRef = useRef<Map<string, number>>(new Map());
   const typingNameCacheRef = useRef<Map<string, string>>(new Map());
   const replyHighlightTimerRef = useRef<number | null>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const hydrateMessages = useCallback(async (rows: MessageRow[], userId: string) => {
     const client = clientRef.current;
@@ -255,7 +297,6 @@ export default function GroupChat({ groupId }: { groupId: string }) {
         setMessages(mergeMessages([], hydrated));
         setHasMore(rows.length === PAGE_SIZE);
         setStatus("ready");
-
         channel = client
           .channel("group:" + groupId + ":chat", { config: { private: true } })
           .on("broadcast", { event: "message_created" }, ({ payload }) => {
@@ -368,6 +409,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     if (!client || !oldest || loadingOlder || !hasMore) return;
 
     setLoadingOlder(true);
+    setHistoryError("");
     const cursor = oldest as MessageCursor;
     const { data, error } = await client
       .from("akiba_group_messages")
@@ -382,16 +424,26 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       .limit(PAGE_SIZE);
 
     if (error) {
-      setSendError("Older messages couldn't be loaded. Please try again.");
+      setHistoryError("Earlier messages couldn't be loaded. Check your connection and retry.");
       setLoadingOlder(false);
       return;
     }
 
+    setHistoryError("");
+
     const rows = (data ?? []) as MessageRow[];
     const hydrated = await hydrateMessages(rows, currentUserId);
-    setMessages((current) => mergeMessages(current, hydrated));
+    if (hydrated.length) {
+      const viewport = messagesViewportRef.current;
+      if (viewport) pendingScrollRestoreRef.current = { scrollHeight: viewport.scrollHeight, scrollTop: viewport.scrollTop };
+      setMessages((current) => mergeMessages(current, hydrated));
+    }
     setHasMore(rows.length === PAGE_SIZE);
     setLoadingOlder(false);
+  }
+
+  async function retryInitialLoad() {
+    window.location.reload();
   }
 
   async function jumpToRepliedMessage(messageId: string) {
@@ -483,7 +535,9 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       if (!editingMessage && attachmentFiles.length) {
         setAttachmentRefreshKeys((current) => ({ ...current, [data.id]: (current[data.id] ?? 0) + 1 }));
       }
-      requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }));
+      wasAtBottomRef.current = true;
+      setNewMessagesCount(0);
+      requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
     } catch (uploadError) {
       // Keep the same message ID and the selected files so a retry completes
       // this message instead of creating a duplicate conversation entry.
@@ -534,11 +588,16 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     };
   }, [groupId, messages, status]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (status !== "ready" || messages.length === 0) return;
     const viewport = messagesViewportRef.current;
     if (!viewport) return;
-    if (!initialScrollDoneRef.current) {
+
+    const pendingRestore = pendingScrollRestoreRef.current;
+    if (pendingRestore) {
+      viewport.scrollTop = pendingRestore.scrollTop + (viewport.scrollHeight - pendingRestore.scrollHeight);
+      pendingScrollRestoreRef.current = null;      wasAtBottomRef.current = false;
+    } else if (!initialScrollDoneRef.current) {
       viewport.scrollTop = viewport.scrollHeight;
       initialScrollDoneRef.current = true;
       wasAtBottomRef.current = true;
@@ -547,10 +606,30 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     }
   }, [messages, status]);
 
+  useEffect(() => {
+    const latest = messages[messages.length - 1];
+    if (!latest) return;
+    const previousLatestId = latestMessageIdRef.current;
+    if (previousLatestId && previousLatestId !== latest.id &&
+      latest.author_id !== currentUserIdRef.current && !wasAtBottomRef.current) {
+      setNewMessagesCount((count) => count + 1);
+    }
+    latestMessageIdRef.current = latest.id;
+  }, [messages]);
+
   function handleMessagesScroll() {
     const viewport = messagesViewportRef.current;
     if (!viewport) return;
     wasAtBottomRef.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 48;
+    if (wasAtBottomRef.current) setNewMessagesCount(0);
+  }
+
+  function jumpToLatestMessages() {
+    const viewport = messagesViewportRef.current;
+    if (!viewport) return;
+    wasAtBottomRef.current = true;
+    setNewMessagesCount(0);
+    viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
   }
 
   async function confirmDeleteMessage() {
@@ -607,11 +686,31 @@ export default function GroupChat({ groupId }: { groupId: string }) {
 
   useEffect(() => {
     if (!deleteTarget) return;
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && !mutatingMessageId) setDeleteTarget(null);
+    document.querySelector<HTMLButtonElement>("[data-chat-delete-cancel]")?.focus();
+    function handleDialogKeys(event: KeyboardEvent) {
+      if (event.key === "Escape" && !mutatingMessageId) {
+        setDeleteTarget(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = document.querySelector<HTMLElement>("[role='alertdialog']");
+      const controls = dialog?.querySelectorAll<HTMLElement>("button:not(:disabled)");
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleDialogKeys);
+    return () => {
+      window.removeEventListener("keydown", handleDialogKeys);
+      if (!document.querySelector("[role='alertdialog']")) deleteTriggerRef.current?.focus();
+    };
   }, [deleteTarget, mutatingMessageId]);
 
   function handleComposerKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
@@ -622,7 +721,17 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   }
 
   if (status === "loading") {
-    return <section className={styles.chatCard} aria-live="polite"><div className={styles.loadingCard}><span className={styles.spinner} /><p>Opening your group conversation…</p></div></section>;
+    return (
+      <section className={styles.chatCard} aria-label="Group conversation" aria-busy="true">
+        <div className={styles.loadingCard} role="status" aria-live="polite">
+          <span className={styles.spinner} aria-hidden="true" />
+          <p>Opening your group conversation…</p>
+          <div className={styles.chatSkeleton} aria-hidden="true">
+            <span /><span /><span /><span /><span />
+          </div>
+        </div>
+      </section>
+    );
   }
 
   if (status === "denied" || status === "error") {
@@ -632,6 +741,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
           <span className={styles.accessIcon}>!</span>
           <h2>Conversation unavailable</h2>
           <p>{errorMessage}</p>
+          {status === "error" && <button type="button" className={styles.retryButton} onClick={retryInitialLoad}>Try again</button>}
         </div>
       </section>
     );
@@ -639,68 +749,98 @@ export default function GroupChat({ groupId }: { groupId: string }) {
 
   return (
     <section ref={chatContainerRef} className={styles.chatCard} aria-label="Group conversation">
+      <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{newMessagesCount > 0 ? newMessagesCount + (newMessagesCount === 1 ? " new message" : " new messages") + " received." : ""}{sending ? " Sending message." : ""}{loadingOlder ? " Loading earlier messages." : ""}</p>
       <div className={styles.chatHeader}>
         <div>
+          <div className={styles.groupNameHeading} aria-live="polite">
+            <h1>{groupName}</h1>
+          </div>
           <h2>Group chat</h2>
-          <p>Only active members of this group can read or send messages.</p>
+          <p>Only the participants of this group can read or send messages.</p>
         </div>
         <div className={styles.chatHeaderActions}>
-          <span className={styles.connection}>
+          <span className={styles.connection} role="status" aria-live="polite">
             <span className={connection === "connected" ? styles.onlineDot : styles.offlineDot} />
             {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
           </span>
-          <span className={styles.secureLabel}><span>●</span> Group-only</span>
         </div>
       </div>
       <GroupChatPresence groupId={groupId} currentUserId={currentUserId} />
-      <div ref={messagesViewportRef} className={styles.messages} onScroll={handleMessagesScroll}>
-        {hasMore && <button type="button" className={styles.olderButton} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Loading older messages…" : "Load earlier messages"}</button>}
+      <div className={styles.messagesShell}>
+      <div ref={messagesViewportRef} className={styles.messages} onScroll={handleMessagesScroll} role="region" aria-label="Messages" aria-busy={loadingOlder}>
+        {hasMore && <button type="button" className={styles.olderButton} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Loading earlier messages…" : historyError ? "Retry loading earlier messages" : "Load earlier messages"}</button>}
+        {historyError && <p className={styles.historyError} role="alert">{historyError}</p>}
         {messages.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>✉</div>
             <h3>Start the conversation</h3>
-            <p>Share an update or ask the group a question. Your message will stay here for members to see.</p>
+            <p>Be the first to share an update or ask the group a question.</p>
           </div>
-        ) : messages.map((message) => (
-          <article id={"message-" + message.id} key={message.id} className={[message.isMine ? styles.messageMine : styles.message, highlightedMessageId === message.id ? styles.messageReferenced : ""].filter(Boolean).join(" ")}>
-            <div className={styles.messageAvatar} aria-hidden="true">{message.avatarUrl ? <img src={message.avatarUrl} alt="" /> : message.authorName.slice(0, 1).toUpperCase()}</div>
-            <div className={styles.messageBody}>
-              <div className={styles.messageMeta}><b>{message.isMine ? "You" : message.authorName}</b><time dateTime={message.created_at}>{formatTime(message.created_at)}</time></div>
-              {message.replyPreview && <button type="button" className={styles.replyPreview} onClick={() => message.parent_message_id && jumpToRepliedMessage(message.parent_message_id)}>↪ {message.replyPreview.slice(0, 120)}</button>}
-              {(message.deleted_at || (message.body.trim() && message.body !== ATTACHMENT_ONLY_BODY)) && <p className={message.deleted_at ? styles.deletedMessageText : undefined}>{message.deleted_at ? "This message was deleted" : message.body}</p>}
-              <GroupChatAttachmentList groupId={groupId} messageId={message.id} deleted={Boolean(message.deleted_at)} refreshKey={attachmentRefreshKeys[message.id] ?? 0} />
-              {!message.deleted_at && <GroupChatReactions groupId={groupId} messageId={message.id} currentUserId={currentUserId} refreshKey={reactionRefreshKeys[message.id] ?? 0} />}
-              {message.edited_at && !message.deleted_at && <small className={styles.editedLabel}>Edited</small>}
-              <div className={styles.messageActions}>
-                <button type="button" onClick={() => { setEditingMessage(null); setReplyTarget(message); }}>Reply</button>
-                {!message.deleted_at && message.isMine && <>
-                  <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(message); setDraft(message.body); }}>Edit</button>
-                  <button type="button" disabled={mutatingMessageId === message.id} onClick={() => { setSendError(""); setDeleteTarget(message); }}>Delete</button>
-                </>}
-              </div>
-            </div>
-          </article>
-        ))}
+        ) : messages.map((message, index) => {
+          const previous = messages[index - 1];
+          const grouped = isGroupedMessage(previous, message);
+          const startsNewDay = !previous || getLocalDayKey(previous.created_at) !== getLocalDayKey(message.created_at);
+          const fullTimestamp = formatFullDateTime(message.created_at);
+
+          return (
+            <Fragment key={message.id}>
+              {startsNewDay && (
+                <div className={styles.dateDivider} role="separator" aria-label={formatDayLabel(message.created_at)}>
+                  <span>{formatDayLabel(message.created_at)}</span>
+                </div>
+              )}
+              <article id={"message-" + message.id} className={[message.isMine ? styles.messageMine : styles.message, grouped ? styles.messageGrouped : "", highlightedMessageId === message.id ? styles.messageReferenced : ""].filter(Boolean).join(" ")}>
+                <div className={styles.messageAvatar} aria-hidden="true">{message.avatarUrl ? <img src={message.avatarUrl} alt="" /> : message.authorName.slice(0, 1).toUpperCase()}</div>
+                <div className={styles.messageBody}>
+                  {!grouped && (
+                    <div className={styles.messageMeta}>
+                      <b>{message.isMine ? "You" : message.authorName}</b>
+                      <time dateTime={message.created_at} title={fullTimestamp} aria-label={fullTimestamp}>{formatTime(message.created_at)}</time>
+                    </div>
+                  )}
+                  {message.replyPreview && <button type="button" className={styles.replyPreview} onClick={() => message.parent_message_id && jumpToRepliedMessage(message.parent_message_id)}>↪ {message.replyPreview.slice(0, 120)}</button>}
+                  {(message.deleted_at || (message.body.trim() && message.body !== ATTACHMENT_ONLY_BODY)) && <p className={message.deleted_at ? styles.deletedMessageText : undefined}>{message.deleted_at ? "This message was deleted" : message.body}</p>}
+                  <GroupChatAttachmentList groupId={groupId} messageId={message.id} deleted={Boolean(message.deleted_at)} refreshKey={attachmentRefreshKeys[message.id] ?? 0} />
+                  {!message.deleted_at && <GroupChatReactions groupId={groupId} messageId={message.id} currentUserId={currentUserId} refreshKey={reactionRefreshKeys[message.id] ?? 0} />}
+                  {message.edited_at && !message.deleted_at && <small className={styles.editedLabel}>Edited</small>}
+                  <div className={styles.messageActions}>
+                    <button type="button" onClick={() => { setEditingMessage(null); setReplyTarget(message); }}>Reply</button>
+                    {!message.deleted_at && message.isMine && <>
+                      <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(message); setDraft(message.body); }}>Edit</button>
+                      <button type="button" disabled={mutatingMessageId === message.id} onClick={(event) => { deleteTriggerRef.current = event.currentTarget; setSendError(""); setDeleteTarget(message); }}>Delete</button>
+                    </>}
+                  </div>
+                </div>
+              </article>
+            </Fragment>
+          );
+        })}
         {Object.keys(typingUsers).length > 0 && <div className={styles.typingIndicator} aria-live="polite">{formatTypingIndicator(Object.values(typingUsers))}</div>}
         <div ref={messagesEndRef} />
       </div>
+      {newMessagesCount > 0 && <button type="button" className={styles.newMessagesButton} onClick={jumpToLatestMessages} aria-label={newMessagesCount + " new messages. Jump to latest."}>{newMessagesCount === 1 ? "1 new message" : newMessagesCount + " new messages"} <span aria-hidden="true">↓</span></button>}
+      </div>
       {errorMessage && <p className={styles.inlineError} role="alert">{errorMessage}</p>}
       {sendError && <p className={styles.inlineError} role="alert">{sendError}</p>}
-      {(replyTarget || editingMessage) && <div className={styles.composerContext}>
-        <span>{editingMessage ? "Editing your message" : "Replying to " + (replyTarget?.isMine ? "your message" : replyTarget?.authorName)}</span>
-        <p>{editingMessage?.body ?? replyTarget?.body}</p>
-        <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(null); setDraft(""); }}>Cancel</button>
-      </div>}
-      <form className={styles.composer} onSubmit={sendMessage}>
+      <form className={styles.composer} onSubmit={sendMessage} aria-busy={sending}>
+        {(replyTarget || editingMessage) && <div className={styles.composerContext}>
+          <span>{editingMessage ? "Editing your message" : "Replying to " + (replyTarget?.isMine ? "your message" : replyTarget?.authorName)}</span>
+          <p>{editingMessage?.body ?? replyTarget?.body}</p>
+          <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(null); setDraft(""); }} aria-label="Cancel reply or edit">Cancel</button>
+        </div>}
         <label className={styles.srOnly} htmlFor="group-chat-message">Write a group message</label>
-        <textarea id="group-chat-message" value={draft} onChange={(event) => handleDraftChange(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write a message…" maxLength={1000} rows={2} disabled={sending || status !== "ready"} />
-        <GroupChatAttachmentPicker files={attachmentFiles} onFilesChange={setAttachmentFiles} disabled={sending || Boolean(editingMessage) || status !== "ready"} />
-        <div className={styles.composerFooter}>
-          <span>{draft.length}/1000 · Enter to send, Shift+Enter for a new line</span>
-          <button type="submit" disabled={(!draft.trim() && attachmentFiles.length === 0) || sending || status !== "ready"}>{sending ? (editingMessage ? "Saving…" : "Sending…") : (editingMessage ? "Save edit" : "Send message")} <span aria-hidden="true">→</span></button>
+        <div className={styles.composerRow}>
+          <div className={styles.composerInput}>
+            <GroupChatAttachmentPicker files={attachmentFiles} onFilesChange={setAttachmentFiles} disabled={sending || Boolean(editingMessage) || status !== "ready"} />
+            <textarea id="group-chat-message" value={draft} onChange={(event) => handleDraftChange(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write a message…" maxLength={1000} rows={1} disabled={sending || status !== "ready"} />
+          </div>
+          <button type="submit" className={styles.sendButton} aria-label={sending ? (editingMessage ? "Saving message" : "Sending message") : (editingMessage ? "Save edit" : "Send message")} title={editingMessage ? "Save edit" : "Send message"} disabled={(!draft.trim() && attachmentFiles.length === 0) || sending || status !== "ready"}>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />
+            </svg>
+          </button>
         </div>
       </form>
-      <p className={styles.footerNote}>Messages are for group coordination. Contributions and withdrawals are recorded separately.</p>
       {deleteTarget && (
         <div className={styles.dialogBackdrop} onClick={() => { if (!mutatingMessageId) setDeleteTarget(null); }}>
           <section
@@ -717,7 +857,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
               The message will be removed from the conversation for everyone in this group. This action cannot be undone.
             </p>
             <div className={styles.deleteDialogActions}>
-              <button type="button" className={styles.deleteCancel} disabled={mutatingMessageId === deleteTarget.id} onClick={() => setDeleteTarget(null)}>Cancel</button>
+              <button type="button" className={styles.deleteCancel} data-chat-delete-cancel disabled={mutatingMessageId === deleteTarget.id} onClick={() => setDeleteTarget(null)}>Cancel</button>
               <button type="button" className={styles.deleteConfirm} disabled={mutatingMessageId === deleteTarget.id} onClick={() => void confirmDeleteMessage()}>
                 {mutatingMessageId === deleteTarget.id ? "Deleting…" : "Delete message"}
               </button>

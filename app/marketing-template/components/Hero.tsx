@@ -30,7 +30,7 @@ export default function Hero() {
  return <Box id="hero" sx={{scrollMarginTop:110,background:'radial-gradient(ellipse at 50% 0%,rgba(236,30,123,.09),transparent 65%)'}}>
  <Container maxWidth="lg" sx={{pt:{xs:17,md:22},pb:9,textAlign:'center'}}>
  <Typography variant="h1" sx={{display:'flex',justifyContent:'center',flexWrap:'wrap',gap:1,fontSize:'clamp(3rem, 10vw, 3.5rem)'}}>Do more, <Box component="span" sx={{color:'#E91E78'}}>together.</Box></Typography>
- <Typography variant="body1" sx={{maxWidth:900,mx:'auto',mt:3,color:'text.secondary',textAlign:'center'}}>Akiba is a finance coordination platform that helps people contribute and spend money as a team to<Box component="br" sx={{display:{xs:'none',md:'block'}}}/> plan events or achieve shared goals.</Typography>
+ <Typography variant="body1" sx={{maxWidth:566,mx:'auto',mt:3,color:'text.secondary',textAlign:'center'}}>Akiba is a group finance coordination and record keeping platform that helps people organize events and achieve shared financial goals conveniently.</Typography>
  <Stack direction={{xs:'column',sm:'row'}} spacing={2} justifyContent="center" sx={{mt:4,maxWidth:370,mx:'auto'}}>
  <Button href="/login" size="medium" variant="outlined" fullWidth sx={{py:1.1}}>Sign In</Button><Button href="/signup" size="medium" variant="contained" fullWidth sx={{py:1.1,bgcolor:'#E91E78','&:hover':{bgcolor:'#C21863'}}}>Create Account</Button></Stack>
  <Typography variant="caption" color="text.secondary" sx={{display:'block',mt:2}}>By joining Akiba, you agree to our <Link href="https://akiba-kappa.vercel.app/terms" sx={{ fontWeight: 700 }}>Terms of Service</Link>.</Typography>

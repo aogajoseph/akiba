@@ -16,10 +16,12 @@ import { createClient } from "@/lib/supabase/server";
 import NotificationRealtime from "@/app/workspace/notification-realtime";
 import NotificationBell from "@/app/workspace/notification-bell";
 import MessageBell from "@/app/workspace/message-bell";
+import WorkspaceHeader from "@/app/workspace/workspace-header";
 import NotificationSidebarLink from "@/app/workspace/notification-sidebar-link";
 import MessagesSidebarLink from "@/app/workspace/messages-sidebar-link";
 import InviteGroupModal from "./invite-group-modal";
-import DeactivateGroupForm from "./deactivate-group-form";
+import MembershipSearch from "./membership-search";
+import MembershipManageMenu from "./membership-manage-menu";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
@@ -96,11 +98,6 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
     members.push({ ...row, profile: profilesById.get(row.user_id) });
   }
 
-  const memberSearch = (query.memberSearch ?? "").trim().toLocaleLowerCase();
-  const visibleMembers = memberSearch
-    ? members.filter((member) => [member.profile?.display_name, member.profile?.username, roleLabel(member.role)]
-        .some((value) => value?.toLocaleLowerCase().includes(memberSearch)))
-    : members;
   const isCreator = group.created_by === user.id && membership.role === "group_creator";
   const isAdmin = membership.role === "group_admin";
   const maxMembers = plan?.max_members ?? 100;
@@ -138,35 +135,9 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
   return (
     <main className="ak-dashboard ak-workspace-app">
       <NotificationRealtime />
-      <aside className="ak-sidebar">
-        <Link href="/workspace" className="ak-brand"><img src="/akiba-logo.png" alt="" /><span>Akiba</span></Link>
-        <nav className="ak-nav" aria-label="Main navigation">
-          <span className="ak-nav-label">WORKSPACE</span>
-          <Link href="/workspace" className="ak-nav-link"><span>⌂</span>Home</Link>
-          <Link href="/workspace/groups" className="ak-nav-link active"><span>♧</span>My Groups</Link>
-          <Link href="/workspace/invitations" className="ak-nav-link"><span>✉</span>Invitations</Link>
-          <NotificationSidebarLink />
-          <MessagesSidebarLink />
-          <span className="ak-nav-label ak-nav-label-spaced">ACCOUNT</span>
-          <span className="ak-nav-link ak-nav-muted" aria-disabled="true"><span>♙</span>My Profile</span>
-          <span className="ak-nav-link ak-nav-muted" aria-disabled="true"><span>⚙</span>Settings</span>
-        </nav>
-        <div className="ak-sidebar-bottom">
-          <div className="ak-sidebar-promo"><span className="ak-promo-mark">✳</span><strong>Do more, together</strong><p>Bring people together around the things that matter.</p><Link href="/workspace/new">Create a group <span>→</span></Link></div>
-          <div className="ak-sidebar-user">
-            {userAvatarUrl ? <img src={userAvatarUrl} alt="" /> : <span className="ak-avatar-fallback">{initials(profile.display_name)}</span>}
-            <span className="ak-sidebar-user-copy"><strong>{profile.display_name}</strong><small>@{profile.username}</small></span>
-            <form action={signOut}><button type="submit" aria-label="Sign out" title="Sign out">↗</button></form>
-          </div>
-        </div>
-      </aside>
 
       <section className="ak-main">
-        <header className="ak-topbar">
-          <div className="ak-mobile-brand"><img src="/akiba-logo.png" alt="" />Akiba</div>
-          <div className="ak-workspace-top-crumb"><Link href="/workspace/groups">My Groups</Link><span>/</span><Link href={"/workspace/groups/" + group.id}>{group.name}</Link><span>/</span><strong>Membership</strong></div>
-          <div className="ak-topbar-right"><NotificationBell /><MessageBell /><div className="ak-topbar-avatar">{userAvatarUrl ? <img src={userAvatarUrl} alt="" /> : initials(profile.display_name)}</div></div>
-        </header>
+        <WorkspaceHeader displayName={profile.display_name} username={profile.username} avatarUrl={userAvatarUrl} controls={<><NotificationBell /><MessageBell /></>} />
 
         <div className="ak-dashboard-content ak-workspace-content">
           <div className="ak-workspace-page-heading ak-membership-page-heading">
@@ -187,7 +158,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
             <Link href={"/workspace/groups/" + group.id + "/finances"}><AccountBalanceWalletOutlinedIcon />Finances</Link>
             <Link className="active" aria-current="page" href={"/workspace/groups/" + group.id + "/membership"}><GroupsOutlinedIcon />Membership</Link>
             <Link className="" href={`/workspace/groups/${group.id}/chat`}><ChatBubbleOutlineOutlinedIcon />Chat</Link>
-            <span aria-disabled="true" title="Group settings are coming soon"><SettingsOutlinedIcon />Settings</span>
+            {isCreator ?             <Link href={`/workspace/groups/${group.id}/settings`}><SettingsOutlinedIcon />Settings</Link> :             <span aria-disabled="true" title="Only the Group Creator can access group settings"><SettingsOutlinedIcon />Settings</span>}
           </nav>
 
           {query.membershipError && <p className="ak-finance-error" role="alert">{query.membershipError}</p>}
@@ -195,7 +166,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
 
           {group.status !== "active" && (
             <section className="ak-workspace-card">
-              <strong>This group has been deactivated.</strong><p>Invitations and membership changes are no longer available.</p>
+              <strong>This group has been deactivated.</strong><p>Invitations and ordinary membership changes are no longer available. Group Admins can still step down during retention to resolve account ownership.</p>
               {group.status === "deactivated" && group.scheduled_delete_at && <p>Scheduled for deletion: {formatDate(group.scheduled_delete_at)}</p>}
               {isCreator && group.status === "deactivated" && (
                 <form action={reactivateGroup}>
@@ -210,11 +181,11 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
           {isCreator && group.status === "active" && (
             <section className="ak-workspace-card ak-membership-requests">
               <div className="ak-workspace-card-heading">
-                <div><span className="ak-section-eyebrow">MEMBERSHIP REVIEW</span><h2>Join requests</h2><p>People who opened a group invitation link and asked to join. They become members only after you approve.</p></div>
+                <div><h2>Join requests</h2></div>
                 <span className="ak-count-pill">{joinRequests?.length ?? 0} pending</span>
               </div>
               {!joinRequests?.length ? (
-                <div className="ak-workspace-empty"><strong>No pending join requests</strong><p>New requests from shared invitation links will appear here.</p></div>
+                <div className="ak-workspace-empty"><strong>No pending join requests</strong></div>
               ) : (
                 <div className="ak-workspace-member-list">{joinRequests.map((request) => {
                   const requester = profilesById.get(request.user_id);
@@ -247,56 +218,53 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
             <div className="ak-workspace-primary-column">
               <section className="ak-workspace-card">
                 <div className="ak-workspace-card-heading ak-membership-directory-heading">
-                  <div><span className="ak-section-eyebrow">MEMBER DIRECTORY</span><h2>People in this group</h2><p>Everyone who is currently part of this group, including you.</p></div>
+                  <div><h2>People in this group</h2></div>
                   <div className="ak-membership-counts">
                     <span className="ak-membership-stat"><strong>{members.length}</strong><small>of {maxMembers} people</small></span>
                     <span className="ak-membership-stat"><strong>{activeAdminCount}</strong><small>of {requiredAdminCount} Admins</small></span>
                   </div>
                 </div>
                 {activeAdminCount < requiredAdminCount && group.status === "active" && <p className="ak-membership-leadership-note">Contributions remain blocked until the Group Creator appoints {requiredAdminCount} Group Admins.</p>}
-                <form method="get" className="ak-membership-search-form" role="search">
-                  <label htmlFor="memberSearch">Search members</label>
-                  <div><input id="memberSearch" name="memberSearch" type="search" placeholder="Name, username or role" defaultValue={query.memberSearch ?? ""} /><button type="submit">Search</button>{memberSearch && <Link href={"/workspace/groups/" + group.id + "/membership"}>Clear</Link>}</div>
-                </form>
-                {!membersError && <div className="ak-membership-results-meta"><span>{memberSearch ? `Showing ${visibleMembers.length} of ${members.length} people` : `${members.length} active ${members.length === 1 ? "person" : "people"}`}</span><span>Creator-led membership</span></div>}
                 {membersError ? <div className="ak-workspace-empty"><strong>Members couldn’t be loaded</strong><p>Please refresh the page to try again.</p></div>
-                  : visibleMembers.length === 0 ? <div className="ak-workspace-empty"><strong>No matching members</strong><p>Try another name, username or role.</p></div>
-                  : <div className="ak-workspace-member-list">{visibleMembers.map((member) => {
+                  : <MembershipSearch initialValue={query.memberSearch ?? ""} totalCount={members.length}>
+                    <div className="ak-workspace-member-list">{members.map((member) => {
                     const name = member.profile?.display_name?.trim() || "Akiba member";
                     const photo = member.profile?.avatar_path ? supabase.storage.from("avatars").getPublicUrl(member.profile.avatar_path).data.publicUrl : null;
                     const isSelf = member.user_id === user.id;
-                    return <div className="ak-workspace-member ak-membership-person" key={member.user_id}>
-                      {photo ? <img src={photo} alt="" /> : <span className="ak-workspace-member-fallback">{initials(name)}</span>}
-                      <div className="ak-membership-person-copy"><strong>{name}{isSelf ? <em>You</em> : null}</strong><small>{member.profile?.username ? "@" + member.profile.username : "Akiba member"}</small></div>
+                    const searchableRole = member.role === "group_admin" ? "Group Admin Admin" : member.role === "group_creator" ? "Group Creator Creator Admin" : "Member Group Member";
+                    return <div className="ak-workspace-member ak-membership-person" data-member-search={[name, member.profile?.username ?? "", searchableRole].join(" ")} key={member.user_id}>
+                      <Link className="ak-profile-member-link" href={member.profile?.username ? "/workspace/people/" + encodeURIComponent(member.profile.username) : "/workspace"}>
+                        {photo ? <img src={photo} alt="" /> : <span className="ak-workspace-member-fallback">{initials(name)}</span>}
+                        <span className="ak-membership-person-copy"><strong>{name}{isSelf ? <em>You</em> : null}</strong><small>{member.profile?.username ? "@" + member.profile.username : "Akiba member"}</small></span>
+                      </Link>
                       <div className="ak-workspace-member-role ak-membership-person-role"><span className={member.role !== "member" ? "admin" : ""}>{roleLabel(member.role)}</span>
-                        {isCreator && !isSelf && group.status === "active" && <details className="ak-member-actions ak-membership-action-menu">
-                          <summary>Manage</summary>
+                        {isCreator && !isSelf && group.status === "active" && <MembershipManageMenu className="ak-member-actions ak-membership-action-menu">
                           <div className="ak-membership-action-menu-content">
                           <form action={setGroupAdmin}>
                             <input type="hidden" name="group_id" value={group.id} /><input type="hidden" name="user_id" value={member.user_id} />
                             <input type="hidden" name="action" value={member.role === "group_admin" ? "demote" : "appoint"} />
-                            <button type="submit" aria-label={member.role === "group_admin" ? `Demote ${name} to Member` : `Appoint ${name} as Group Admin`} disabled={!plan || (member.role === "member" && activeAdminCount >= (plan.max_group_admins ?? 0))}>{member.role === "group_admin" ? "Demote" : "Appoint Admin"}</button>
+                            <button type="submit" aria-label={member.role === "group_admin" ? `Demote ${name} to Member` : `Appoint ${name} as Group Admin`} disabled={!plan || (member.role === "member" && activeAdminCount >= (plan.max_group_admins ?? 0))}>{member.role === "group_admin" ? "Demote participant" : "Appoint Admin"}</button>
                           </form>
                           <form action={removeGroupMember}>
                             <input type="hidden" name="group_id" value={group.id} /><input type="hidden" name="user_id" value={member.user_id} />
-                            <button type="submit" className="ak-member-danger" aria-label={`Remove ${name} from this group`}>Remove</button>
+                            <button type="submit" className="ak-member-danger" aria-label={`Remove ${name} from this group`}>Remove participant</button>
                           </form>
                           <form action={removeGroupMember}>
                             <input type="hidden" name="group_id" value={group.id} /><input type="hidden" name="user_id" value={member.user_id} /><input type="hidden" name="block" value="true" />
-                            <button type="submit" className="ak-member-danger" aria-label={`Block ${name} from this group`}>Block</button>
+                            <button type="submit" className="ak-member-danger" aria-label={`Block ${name} from this group`}>Block participant</button>
                           </form>
                           </div>
-                        </details>}
+                        </MembershipManageMenu>}
                       </div>
                     </div>;
-                  })}</div>}
-                {isCreator && <p className="ak-workspace-footnote">You are the permanent Group Creator. Only you can manage Admin appointments, remove members or block access.</p>}
+                  })}</div>
+                  </MembershipSearch>}
                 {isAdmin && <p className="ak-workspace-footnote">As a Group Admin, you can invite people and leave the group. The Creator manages membership and leadership.</p>}
               </section>
 
               <section className="ak-workspace-card">
-                <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">INVITATIONS</span><h2>Pending Invitations</h2><p>Invitations that are still waiting to be accepted. All active group members can view them; only the inviter or Group Creator can cancel an invitation.</p></div></div>
-                {!invitations?.length ? <div className="ak-workspace-empty"><strong>No pending invitations</strong><p>New invitations will appear here until they are accepted, cancelled or expire.</p></div> :
+                <div className="ak-workspace-card-heading"><div><h2>Pending Invitations</h2></div></div>
+                {!invitations?.length ? <div className="ak-workspace-empty"><strong>No pending invitations</strong></div> :
                   <div className="ak-workspace-member-list">{(invitations as Invitation[]).map((invite) => {
                     const inviter = profilesById.get(invite.inviter_id);
                     const recipient = invite.recipient_username ? "@" + invite.recipient_username : invite.recipient_email || "Shareable invitation link";
@@ -317,8 +285,6 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
 
             <aside className="ak-workspace-side-column">
               <section className="ak-workspace-card ak-workspace-invite">
-                <span className="ak-invite-symbol">＋</span>
-                <span className="ak-section-eyebrow">GROW THE GROUP</span>
                 <h2>Grow your group</h2>
                 {group.status !== "active" ? (
                   <p>This group is deactivated and cannot receive invitations.</p>
@@ -327,23 +293,13 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                 ) : (
                   <InviteGroupModal groupId={group.id} inviteAction={sendGroupInvitationEmailAction} shareUrl={shareInviteUrl} />
                 )}
-                <p className="ak-workspace-footnote">Email invitations expire after 7 days. Pending invitations do not reserve a membership slot.</p>
+                <p className="ak-workspace-footnote">Invitations expire after 7 days.</p>
               </section>
 
               {isCreator && group.status === "active" && (
                 <section className="ak-workspace-card">
-                  <span className="ak-section-eyebrow">GROUP LIFECYCLE</span>
-                  <h2>Deactivate group</h2>
-                  <p>Deactivation is available only after all pending financial activity, withdrawals, payout reconciliation, held funds and the group balance are settled. Groups with financial history retain their financial records.</p>
-                  <DeactivateGroupForm groupId={group.id} />
-                  <p className="ak-workspace-footnote">The group remains viewable for six months. You can review permanent deletion eligibility from the group actions menu.</p>
-                </section>
-              )}
-
-              {isCreator && group.status === "active" && (
-                <section className="ak-workspace-card">
-                  <div className="ak-workspace-card-heading"><div><span className="ak-section-eyebrow">BLOCKED PEOPLE</span><h2>Blocked from this group</h2></div></div>
-                  {!blocks?.length ? <div className="ak-workspace-empty"><strong>No blocked people</strong><p>People you block will appear here.</p></div> :
+                  <div className="ak-workspace-card-heading"><div><h2>Blocked from this group</h2></div></div>
+                  {!blocks?.length ? <div className="ak-workspace-empty"><strong>No blocked people</strong></div> :
                     <div className="ak-workspace-member-list">{blocks.map((block) => {
                       const blockedProfile = profilesById.get(block.user_id);
                       return <div className="ak-workspace-member" key={block.user_id}>
@@ -355,7 +311,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
                 </section>
               )}
 
-              {!isCreator && group.status === "active" && (
+              {!isCreator && (group.status === "active" || (isAdmin && group.status === "deactivated")) && (
                 <section className="ak-workspace-card">
                   <span className="ak-section-eyebrow">YOUR MEMBERSHIP</span>
                   <h2>{isAdmin ? "Group Admin" : "Member"}</h2>
@@ -369,7 +325,7 @@ export default async function GroupMembershipPage({ params, searchParams }: Prop
 
             </aside>
           </div>
-          <footer className="ak-footer"><span>Akiba · A Globe Software product</span><span>Do more, together.</span></footer>
+          <footer className="ak-footer"><span className="ak-footer-attribution">Akiba · A Globe Technologies product · Globe Software Division</span><span>Do more, together.</span></footer>
         </div>
       </section>
     </main>
