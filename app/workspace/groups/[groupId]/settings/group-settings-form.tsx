@@ -73,9 +73,9 @@ export default function GroupSettingsForm({
                 <img src={selectedImagePreview} alt="Preview of the new group image" />
                 <p className="ak-settings-inline-note">New image preview · this image will be uploaded when you save.</p>
               </div>
-            ) : imageUrl && !removeImage ? (
+            ) : imageUrl ? (
               <div className="ak-settings-image-preview">
-                <img src={imageUrl} alt={group.name + " group"} />
+                {!removeImage && <img src={imageUrl} alt={group.name + " group"} />}
                 <label><input type="checkbox" name="remove_group_image" value="true" checked={removeImage} onChange={(event) => setRemoveImage(event.target.checked)} /> Remove current image</label>
               </div>
             ) : null}
