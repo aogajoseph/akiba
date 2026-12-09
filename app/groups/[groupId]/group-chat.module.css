@@ -592,3 +592,12 @@
 :global(html[data-akiba-theme="dark"]) .composerInput .attachButton:hover{background:#24362a;color:#d1e7d6}
 :global(html[data-akiba-theme="dark"]) .sendButton{background:#24734f;border-color:#36865f;color:#fff}
 :global(html[data-akiba-theme="dark"]) .sendButton:hover:not(:disabled){background:#2d865d}
+
+
+/* Dark mode: keep the focus treatment on the composer wrapper, not the inner textarea. */
+:global(html[data-akiba-theme="dark"]) .composer .composerInput textarea:focus,
+:global(html[data-akiba-theme="dark"]) .composer .composerInput textarea:focus-visible {
+  outline: 0;
+  border: 0;
+  box-shadow: none;
+}
