@@ -26,7 +26,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     .maybeSingle();
 
   let imagePath = memberGroup?.group_image_path ?? null;
-  if (memberGroup && (memberGroup.status !== "active" || memberGroup.deleted_at)) {
+  if (memberGroup?.deleted_at) {
     return new Response(null, { status: 404 });
   }
 
