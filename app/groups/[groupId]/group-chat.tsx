@@ -752,11 +752,11 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   return (
     <section ref={chatContainerRef} className={styles.chatCard} aria-label="Group conversation">
       <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{newMessagesCount > 0 ? newMessagesCount + (newMessagesCount === 1 ? " new message" : " new messages") + " received." : ""}{sending ? " Sending message." : ""}{loadingOlder ? " Loading earlier messages." : ""}</p>
-      <div className={styles.groupNameHeading} aria-live="polite">
-        <h1>{groupName}</h1>
-      </div>
       <div className={styles.chatHeader}>
         <div>
+          <div className={styles.groupNameHeading} aria-live="polite">
+            <h1>{groupName}</h1>
+          </div>
           <h2>Group chat</h2>
           <p>Only active members of this group can read or send messages.</p>
         </div>
