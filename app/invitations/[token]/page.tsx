@@ -48,9 +48,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
       : Promise.resolve({ data: null }),
   ]);
   if (!group) notFound();
-  const groupImageUrl = group.group_image_path
-    ? admin.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl
-    : null;
+  const groupImageUrl: string | null = null; // Invitation previews do not expose private-group images before membership.
   const groupPurpose = group.purpose === "event" ? "Event" : group.purpose === "goal" ? "Goal" : "Group";
 
   const status = isReusableLink
