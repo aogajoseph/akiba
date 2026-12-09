@@ -697,3 +697,39 @@
 .groupNameHeading h1{margin:0;color:#20372a;font-size:17px;font-weight:750;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere;}
 :global(html[data-akiba-theme="dark"]) .groupNameHeading h1{color:#edf4ef;}
 @media(max-width:700px){.groupNameHeading{padding-bottom:8px;}.groupNameHeading h1{font-size:16px;}}
+
+/* Message alignment and clearer light-theme ownership cues. */
+.messageMine {
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+}
+
+:global(html:not([data-akiba-theme="dark"])) .message .messageBody {
+  background: #f0f3f1;
+  border-color: #dce5de;
+  box-shadow: 0 1px 2px rgba(28, 53, 38, .035);
+}
+:global(html:not([data-akiba-theme="dark"])) .message .messageMeta b {
+  color: #344b3c;
+}
+:global(html:not([data-akiba-theme="dark"])) .message .messageBody p {
+  color: #34483b;
+}
+:global(html:not([data-akiba-theme="dark"])) .messageMine .messageBody {
+  background: #e0f1e5;
+  border-color: #b9d9c2;
+  box-shadow: 0 1px 3px rgba(28, 88, 52, .075);
+}
+:global(html:not([data-akiba-theme="dark"])) .messageMine .messageMeta b {
+  color: #205b39;
+}
+:global(html:not([data-akiba-theme="dark"])) .messageMine .messageMeta time {
+  color: #5f806b;
+}
+:global(html:not([data-akiba-theme="dark"])) .messageMine .messageBody p {
+  color: #294a35;
+}
+:global(html:not([data-akiba-theme="dark"])) .messageMine .messageAvatar {
+  background: #d5eadb;
+  color: #176b50;
+}
