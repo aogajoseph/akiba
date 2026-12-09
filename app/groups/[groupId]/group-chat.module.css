@@ -156,15 +156,54 @@
 }
 
 
-/* Dark theme: remove the light chat surfaces without changing the light theme. */
-:global(html[data-akiba-theme="dark"]) .chatCard > div,
-:global(html[data-akiba-theme="dark"]) .composer {
-  background: transparent !important;
+/* Dark theme: complete, explicit surface and text tokens.
+   All overrides are theme-scoped so the established light palette remains unchanged. */
+:global(html[data-akiba-theme="dark"]) .chatHeader,
+:global(html[data-akiba-theme="dark"]) .messages,
+:global(html[data-akiba-theme="dark"]) .composer,
+:global(html[data-akiba-theme="dark"]) .loadingCard,
+:global(html[data-akiba-theme="dark"]) .accessCard {
+  background: #171c20;
+  border-color: #343e38;
+  color: #e7eee9;
 }
+
+:global(html[data-akiba-theme="dark"]) .chatHeader {
+  border-bottom-color: #2d3731;
+}
+:global(html[data-akiba-theme="dark"]) .chatHeader h2,
+:global(html[data-akiba-theme="dark"]) .emptyState h3,
+:global(html[data-akiba-theme="dark"]) .accessCard h1 {
+  color: #edf4ef;
+}
+:global(html[data-akiba-theme="dark"]) .chatHeader p,
+:global(html[data-akiba-theme="dark"]) .emptyState p,
+:global(html[data-akiba-theme="dark"]) .loadingCard p,
+:global(html[data-akiba-theme="dark"]) .accessCard p {
+  color: #a5b2a9;
+}
+
+:global(html[data-akiba-theme="dark"]) .connection {
+  background: #202923;
+  border-color: #3a4940;
+  color: #c0ccc3;
+}
+:global(html[data-akiba-theme="dark"]) .onlineDot {
+  background: #62c785;
+}
+:global(html[data-akiba-theme="dark"]) .offlineDot {
+  background: #e1ae61;
+}
+:global(html[data-akiba-theme="dark"]) .secureLabel {
+  background: #203329;
+  border-color: #3d6249;
+  color: #b9e2c4;
+}
+
 :global(html[data-akiba-theme="dark"]) .presenceBar {
+  background: #1b2220;
+  border-color: #343e38;
   color: #b8c5bc;
-  background: transparent !important;
-  border-color: #343d37;
 }
 :global(html[data-akiba-theme="dark"]) .presenceCount {
   color: #a9d8b5;
@@ -173,37 +212,43 @@
   background: #62c785;
 }
 :global(html[data-akiba-theme="dark"]) .lastSeenText {
-  color: #8d9b91;
+  color: #94a197;
 }
 
-
-/* Dark-mode message styling: distinct incoming and outgoing bubbles with readable content. */
 :global(html[data-akiba-theme="dark"]) .messages {
-  background: transparent;
-  border-color: #343d37;
+  border-left-color: #343e38;
+  border-right-color: #343e38;
 }
 :global(html[data-akiba-theme="dark"]) .messageBody {
-  background: #202536;
-  border-color: #394154;
+  background: #222b32;
+  border-color: #3b4850;
 }
 :global(html[data-akiba-theme="dark"]) .messageMine .messageBody {
-  background: #20352d;
-  border-color: #365746;
+  background: #20382d;
+  border-color: #3b624a;
 }
 :global(html[data-akiba-theme="dark"]) .messageMeta b {
-  color: #e8edf6;
+  color: #e8f0ea;
 }
 :global(html[data-akiba-theme="dark"]) .messageMeta time {
-  color: #a0acba;
+  color: #a5b2aa;
 }
 :global(html[data-akiba-theme="dark"]) .messageBody p {
-  color: #dce3ee;
+  color: #dce6df;
 }
 :global(html[data-akiba-theme="dark"]) .messageMine .messageBody p {
-  color: #d8eee0;
+  color: #d9eee0;
+}
+:global(html[data-akiba-theme="dark"]) .messageAvatar {
+  background: #303d45;
+  color: #d7e3dc;
+}
+:global(html[data-akiba-theme="dark"]) .messageMine .messageAvatar {
+  background: #294536;
+  color: #d3f0dc;
 }
 :global(html[data-akiba-theme="dark"]) .replyPreview {
-  background: #263b32;
+  background: #293b31;
   color: #c2e3ce;
   border-left-color: #79b891;
 }
@@ -214,99 +259,200 @@
   color: #d3f0dc;
 }
 :global(html[data-akiba-theme="dark"]) .editedLabel {
-  color: #9aa8b8 !important;
+  color: #aab7ae !important;
+}
+:global(html[data-akiba-theme="dark"]) .deletedMessageText {
+  color: #a4afa8 !important;
+}
+:global(html[data-akiba-theme="dark"]) .messageReferenced .messageBody {
+  background-color: #392b3b;
+  border-color: #875d83;
+}
+
+:global(html[data-akiba-theme="dark"]) .emptyIcon {
+  background: #24382b;
+  color: #a8d9b5;
+}
+:global(html[data-akiba-theme="dark"]) .spinner {
+  border-color: #35483b;
+  border-top-color: #73c58d;
+}
+:global(html[data-akiba-theme="dark"]) .accessIcon {
+  background: #3b3022;
+  color: #f0c27c;
+}
+:global(html[data-akiba-theme="dark"]) .inlineError,
+:global(html[data-akiba-theme="dark"]) .attachmentError,
+:global(html[data-akiba-theme="dark"]) .reactionError {
+  background: #3a2524;
+  color: #ffb4aa;
+}
+:global(html[data-akiba-theme="dark"]) .inlineError {
+  border: 1px solid #68403c;
+}
+
+:global(html[data-akiba-theme="dark"]) .composer {
+  border-color: #343e38;
 }
 :global(html[data-akiba-theme="dark"]) .composer textarea {
-  background: #171b29;
-  border-color: #394154;
-  color: #e5eaf4;
+  background: #11171a;
+  border-color: #3b4841;
+  color: #e7eee9;
 }
 :global(html[data-akiba-theme="dark"]) .composer textarea::placeholder {
-  color: #8e9aab;
+  color: #89988e;
 }
 :global(html[data-akiba-theme="dark"]) .composer textarea:focus {
-  outline-color: #365746;
-  border-color: #6c9f7e;
+  outline-color: #315a40;
+  border-color: #78ad87;
 }
 :global(html[data-akiba-theme="dark"]) .composerFooter > span,
 :global(html[data-akiba-theme="dark"]) .footerNote {
-  color: #9aa6b5;
+  color: #9eaaa2;
+}
+:global(html[data-akiba-theme="dark"]) .composerFooter button {
+  background: #24734f;
+  border-color: #36865f;
+  color: #fff;
+}
+:global(html[data-akiba-theme="dark"]) .composerFooter button:hover:not(:disabled) {
+  background: #2d865d;
 }
 :global(html[data-akiba-theme="dark"]) .composerContext {
-  background: #202536;
-  border-color: #394154;
+  background: #202b25;
+  border-color: #3b5142;
   color: #b9dfc6;
 }
 :global(html[data-akiba-theme="dark"]) .composerContext p,
 :global(html[data-akiba-theme="dark"]) .composerContext button {
-  color: #aeb9c9;
+  color: #afbeb4;
+}
+
+:global(html[data-akiba-theme="dark"]) .olderButton {
+  background: #222d27;
+  border-color: #3b5142;
+  color: #b9dfc6;
+}
+:global(html[data-akiba-theme="dark"]) .olderButton:hover:not(:disabled) {
+  background: #2a3a30;
 }
 :global(html[data-akiba-theme="dark"]) .attachmentItem,
 :global(html[data-akiba-theme="dark"]) .pendingAttachment {
-  background: #202536;
-  border-color: #394154;
-  color: #d6deea;
+  background: #222b32;
+  border-color: #3b4850;
+  color: #d6e1d9;
+}
+:global(html[data-akiba-theme="dark"]) .attachmentImageButton {
+  background: #303d45;
 }
 :global(html[data-akiba-theme="dark"]) .attachmentDetails b {
-  color: #e2e8f2;
+  color: #e2ece5;
 }
 :global(html[data-akiba-theme="dark"]) .attachmentDetails small,
 :global(html[data-akiba-theme="dark"]) .pendingAttachment small,
 :global(html[data-akiba-theme="dark"]) .attachmentHint {
-  color: #9ba8b8;
+  color: #a4b1a8;
+}
+:global(html[data-akiba-theme="dark"]) .pendingAttachment > span {
+  color: #a9d8b5;
+}
+:global(html[data-akiba-theme="dark"]) .pendingAttachment button {
+  color: #bdc9c1;
 }
 :global(html[data-akiba-theme="dark"]) .attachmentFileIcon {
-  background: #293448;
+  background: #2b3c32;
   color: #b8d8c2;
 }
 :global(html[data-akiba-theme="dark"]) .attachmentDownload,
 :global(html[data-akiba-theme="dark"]) .attachButton {
-  background: #293448;
-  border-color: #435067;
+  background: #29372f;
+  border-color: #43594a;
   color: #c7e6d0;
 }
-:global(html[data-akiba-theme="dark"]) .attachmentPdfPreview {
-  background: #171b29;
-  border-color: #394154;
+:global(html[data-akiba-theme="dark"]) .attachButton:hover,
+:global(html[data-akiba-theme="dark"]) .attachmentDownload:hover {
+  background: #34483a;
 }
+:global(html[data-akiba-theme="dark"]) .attachmentPdfPreview {
+  background: #11171a;
+  border-color: #3b4850;
+}
+
 :global(html[data-akiba-theme="dark"]) .reactionChip,
 :global(html[data-akiba-theme="dark"]) .addReactionButton {
-  background: #202536;
-  border-color: #394154;
+  background: #222b32;
+  border-color: #3b4850;
   color: #c6d4e4;
 }
 :global(html[data-akiba-theme="dark"]) .reactionChipSelected {
   background: #294536;
-  border-color: #4f805f;
+  border-color: #568667;
   color: #d3f0dc;
 }
 :global(html[data-akiba-theme="dark"]) .reactionChip small {
   color: #aab7c7;
 }
 :global(html[data-akiba-theme="dark"]) .reactionPicker {
-  background: #202536;
-  border-color: #394154;
+  background: #202a30;
+  border-color: #3b4850;
 }
 :global(html[data-akiba-theme="dark"]) .reactionPicker button {
-  background: #293448;
+  background: #303d45;
+  color: #e3ece6;
+}
+:global(html[data-akiba-theme="dark"]) .reactionPicker button:hover {
+  background: #3a4b42;
 }
 :global(html[data-akiba-theme="dark"]) .typingIndicator {
   color: #a9c8b3;
 }
-:global(html[data-akiba-theme="dark"]) .olderButton {
-  background: #202536;
-  border-color: #394154;
-  color: #b9dfc6;
+
+:global(html[data-akiba-theme="dark"]) .deleteDialog {
+  background: #1b2420;
+  border-color: #3a4940;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, .45);
 }
-:global(html[data-akiba-theme="dark"]) .messageReferenced .messageBody {
-  background-color: #382638;
-  border-color: #8b4e78;
+:global(html[data-akiba-theme="dark"]) .deleteDialog h3 {
+  color: #edf4ef;
 }
-:global(html[data-akiba-theme="dark"]) .messageAvatar {
-  background: #293448;
-  color: #c6d4e4;
+:global(html[data-akiba-theme="dark"]) .deleteDialog > p {
+  color: #afbbb2;
 }
-:global(html[data-akiba-theme="dark"]) .messageMine .messageAvatar {
-  background: #294536;
-  color: #d3f0dc;
+:global(html[data-akiba-theme="dark"]) .deleteDialogIcon {
+  background: #3b2927;
+  color: #ffb4aa;
+}
+:global(html[data-akiba-theme="dark"]) .deleteCancel {
+  background: #27332c;
+  border-color: #46564b;
+  color: #d0dbd3;
+}
+:global(html[data-akiba-theme="dark"]) .deleteConfirm {
+  background: #b8443d;
+  border-color: #c65a52;
+  color: #fff;
+}
+:global(html[data-akiba-theme="dark"]) .deleteCancel:focus-visible,
+:global(html[data-akiba-theme="dark"]) .deleteConfirm:focus-visible,
+:global(html[data-akiba-theme="dark"]) .attachButton:focus-visible {
+  outline-color: #6b9d78;
+}
+
+:global(html[data-akiba-theme="dark"]) .composer textarea:focus-visible,
+:global(html[data-akiba-theme="dark"]) .olderButton:focus-visible,
+:global(html[data-akiba-theme="dark"]) .messageActions button:focus-visible,
+:global(html[data-akiba-theme="dark"]) .reactionChip:focus-visible,
+:global(html[data-akiba-theme="dark"]) .reactionChipSelected:focus-visible,
+:global(html[data-akiba-theme="dark"]) .addReactionButton:focus-visible,
+:global(html[data-akiba-theme="dark"]) .attachmentDownload:focus-visible {
+  outline: 2px solid #79b891;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-akiba-theme="dark"]) .spinner,
+  :global(html[data-akiba-theme="dark"]) .messageBody {
+    animation: none;
+    transition: none;
+  }
 }
