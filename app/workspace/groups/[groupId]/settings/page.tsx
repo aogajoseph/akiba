@@ -84,12 +84,10 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
                 {groupImageUrl ? <img src={groupImageUrl} alt={group.name + " group"} /> : <span>{initials(group.name)}</span>}
               </div>
               <div>
-                <span className="ak-section-eyebrow">GROUP WORKSPACE</span>
                 <h1>{group.name}</h1>
                 <p>Manage the information and details associated with this group.</p>
               </div>
             </div>
-            <Link className="ak-settings-back-link" href={`/workspace/groups/${group.id}`}>← Back to overview</Link>
           </section>
 
           <nav className="ak-group-tabs" aria-label="Group workspace">
