@@ -104,7 +104,7 @@ export default async function AccountSettingsPage({ searchParams }: Props) {
               : <div className="ak-account-groups-list">{visibleMemberships.map((membership) => {
                 const group = groups.get(membership.group_id);
                 if (!group) return null;
-                const imageUrl = group.group_image_path ? supabase.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+                const imageUrl = group.group_image_path ? `/api/groups/${group.id}/image` : null;
                 return <Link className="ak-account-group-row" href={"/workspace/groups/" + group.id} key={group.id}>
                   {imageUrl ? <img className="ak-account-group-avatar" src={imageUrl} alt="" /> : <span className="ak-account-group-avatar ak-account-group-fallback">{initials(group.name)}</span>}
                   <span className="ak-account-group-copy"><strong>{group.name}</strong><small>{roleLabel(membership.role)}</small></span>
