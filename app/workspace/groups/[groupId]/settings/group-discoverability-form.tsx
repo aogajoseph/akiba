@@ -8,7 +8,7 @@ function SaveDiscoverySettingButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
 
   return (
-    <button className="workspace-primary" type="submit" disabled={disabled || pending}>
+    <button className="workspace-primary" type="submit" disabled={pending}>
       {pending ? "Saving discovery setting..." : "Save discovery setting"}
     </button>
   );
