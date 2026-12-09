@@ -297,7 +297,6 @@ export default function GroupChat({ groupId }: { groupId: string }) {
         setMessages(mergeMessages([], hydrated));
         setHasMore(rows.length === PAGE_SIZE);
         setStatus("ready");
-
         channel = client
           .channel("group:" + groupId + ":chat", { config: { private: true } })
           .on("broadcast", { event: "message_created" }, ({ payload }) => {
@@ -597,8 +596,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     const pendingRestore = pendingScrollRestoreRef.current;
     if (pendingRestore) {
       viewport.scrollTop = pendingRestore.scrollTop + (viewport.scrollHeight - pendingRestore.scrollHeight);
-      pendingScrollRestoreRef.current = null;
-      wasAtBottomRef.current = false;
+      pendingScrollRestoreRef.current = null;      wasAtBottomRef.current = false;
     } else if (!initialScrollDoneRef.current) {
       viewport.scrollTop = viewport.scrollHeight;
       initialScrollDoneRef.current = true;
@@ -758,7 +756,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
             <h1>{groupName}</h1>
           </div>
           <h2>Group chat</h2>
-          <p>Only active members of this group can read or send messages.</p>
+          <p>Only the participants of this group can read or send messages.</p>
         </div>
         <div className={styles.chatHeaderActions}>
           <span className={styles.connection} role="status" aria-live="polite">
@@ -776,7 +774,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>✉</div>
             <h3>Start the conversation</h3>
-            <p>Share an update or ask the group a question. Your message will stay here for members to see.</p>
+            <p>Be the first to share an update or ask the group a question.</p>
           </div>
         ) : messages.map((message, index) => {
           const previous = messages[index - 1];
