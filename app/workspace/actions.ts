@@ -823,7 +823,7 @@ export async function setGroupDiscoverability(formData: FormData) {
   if (error) redirect("/workspace/groups/" + groupId + "/settings?error=" + encodeURIComponent("The discovery setting could not be updated. Only the Group Creator can change it."));
   revalidatePath("/workspace/groups/" + groupId + "/settings");
   revalidatePath("/workspace");
-  redirect("/workspace/groups/" + groupId + "/settings?discoverability=saved");
+  redirect("/workspace/groups/" + groupId + "/settings?discoverability=" + (enabled ? "public" : "private"));
 }
 
 export async function sendGroupInvitationsByUsername(formData: FormData) {
