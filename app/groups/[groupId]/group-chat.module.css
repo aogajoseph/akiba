@@ -690,3 +690,10 @@
 :global(html[data-akiba-theme="dark"]) .chatSkeleton span{background:linear-gradient(90deg,#26382e 25%,#31463a 45%,#26382e 65%);background-size:220% 100%}
 :global(html[data-akiba-theme="dark"]) .retryButton{border-color:#4d9468;background:#28734d;color:#fff}
 :global(html[data-akiba-theme="dark"]) .historyError{background:#3a2928;color:#ffc0b8}
+
+
+/* Group identity sits above the conversation title without repeating workspace navigation. */
+.groupNameHeading{padding:18px 22px 0;}
+.groupNameHeading h1{margin:0;color:#20372a;font-size:20px;font-weight:750;line-height:1.25;letter-spacing:-.025em;overflow-wrap:anywhere;}
+:global(html[data-akiba-theme="dark"]) .groupNameHeading h1{color:#edf4ef;}
+@media(max-width:700px){.groupNameHeading{padding:15px 14px 0;}.groupNameHeading h1{font-size:18px;}}
