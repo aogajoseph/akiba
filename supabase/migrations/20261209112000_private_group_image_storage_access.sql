@@ -52,7 +52,6 @@ end;
 $function$;
 
 revoke all on function akiba_private.can_access_group_image(text) from public, anon, authenticated;
-grant usage on schema akiba_private to authenticated;
 grant execute on function akiba_private.can_access_group_image(text) to authenticated;
 
 drop policy if exists "Anyone can view group images" on storage.objects;
