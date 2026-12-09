@@ -103,7 +103,7 @@ function formatTypingIndicator(names: string[]) {
 }
 
 export default function GroupChat({ groupId }: { groupId: string }) {
-  const [groupName, setGroupName] = useState("Group conversation");
+  const [groupName, setGroupName] = useState("Loading group…");
   const [currentUserId, setCurrentUserId] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -752,6 +752,9 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   return (
     <section ref={chatContainerRef} className={styles.chatCard} aria-label="Group conversation">
       <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{newMessagesCount > 0 ? newMessagesCount + (newMessagesCount === 1 ? " new message" : " new messages") + " received." : ""}{sending ? " Sending message." : ""}{loadingOlder ? " Loading earlier messages." : ""}</p>
+      <div className={styles.groupNameHeading} aria-live="polite">
+        <h1>{groupName}</h1>
+      </div>
       <div className={styles.chatHeader}>
         <div>
           <h2>Group chat</h2>
@@ -762,7 +765,6 @@ export default function GroupChat({ groupId }: { groupId: string }) {
             <span className={connection === "connected" ? styles.onlineDot : styles.offlineDot} />
             {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
           </span>
-          <span className={styles.secureLabel}><span>●</span> Group-only</span>
         </div>
       </div>
       <GroupChatPresence groupId={groupId} currentUserId={currentUserId} />
@@ -822,7 +824,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       </div>
       {errorMessage && <p className={styles.inlineError} role="alert">{errorMessage}</p>}
       {sendError && <p className={styles.inlineError} role="alert">{sendError}</p>}
-      <form className={styles.composer} onSubmit={sendMessage} aria-busy={sending} aria-describedby="group-chat-composer-help">
+      <form className={styles.composer} onSubmit={sendMessage} aria-busy={sending}>
         {(replyTarget || editingMessage) && <div className={styles.composerContext}>
           <span>{editingMessage ? "Editing your message" : "Replying to " + (replyTarget?.isMine ? "your message" : replyTarget?.authorName)}</span>
           <p>{editingMessage?.body ?? replyTarget?.body}</p>
@@ -840,11 +842,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
             </svg>
           </button>
         </div>
-        <div className={styles.composerFooter}>
-          <span id="group-chat-composer-help">{draft.length}/1000 · Enter to send, Shift+Enter for a new line</span>
-        </div>
       </form>
-      <p className={styles.footerNote}>Messages are for group coordination. Contributions and withdrawals are recorded separately.</p>
       {deleteTarget && (
         <div className={styles.dialogBackdrop} onClick={() => { if (!mutatingMessageId) setDeleteTarget(null); }}>
           <section
