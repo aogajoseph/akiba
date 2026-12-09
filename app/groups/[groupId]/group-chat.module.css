@@ -670,3 +670,23 @@
   color:#c4e5ce;
   box-shadow:0 5px 18px rgba(0,0,0,.3);
 }
+
+
+/* Stage 5: loading, recovery and accessibility affordances. */
+.chatSkeleton{display:grid;gap:13px;width:min(100%,420px);margin:28px auto 0}
+.chatSkeleton span{display:block;height:34px;border-radius:11px;background:linear-gradient(90deg,#edf1ed 25%,#f7f9f7 45%,#edf1ed 65%);background-size:220% 100%;animation:chatSkeletonPulse 1.35s ease-in-out infinite}
+.chatSkeleton span:nth-child(2),.chatSkeleton span:nth-child(4){width:76%;margin-left:auto}
+.chatSkeleton span:nth-child(3){width:88%}
+@keyframes chatSkeletonPulse{0%{background-position:100% 0}100%{background-position:-120% 0}}
+.retryButton{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:17px;padding:9px 15px;border:1px solid #176b50;border-radius:8px;background:#176b50;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.retryButton:focus-visible,.olderButton:focus-visible,.newMessagesButton:focus-visible,.attachButton:focus-visible,.sendButton:focus-visible{outline:3px solid #b9dfc5;outline-offset:3px}
+.historyError{width:min(100% - 24px,440px);margin:8px auto;padding:9px 11px;border-radius:7px;background:#fff2f0;color:#a63a32;font-size:10px;line-height:1.5}
+.messages[aria-busy="true"]{cursor:progress}
+@media(prefers-reduced-motion:reduce){
+ .chatSkeleton span{animation:none}
+ .spinner{animation:none}
+ .messages{scroll-behavior:auto}
+}
+:global(html[data-akiba-theme="dark"]) .chatSkeleton span{background:linear-gradient(90deg,#26382e 25%,#31463a 45%,#26382e 65%);background-size:220% 100%}
+:global(html[data-akiba-theme="dark"]) .retryButton{border-color:#4d9468;background:#28734d;color:#fff}
+:global(html[data-akiba-theme="dark"]) .historyError{background:#3a2928;color:#ffc0b8}
