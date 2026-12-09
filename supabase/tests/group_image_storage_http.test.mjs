@@ -44,6 +44,14 @@ try {
     throw new Error("Anonymous request retrieved a private group-image object (HTTP 200)");
   }
 
+  // Legacy public URLs must stop serving cached/origin content once the bucket
+  // is private; this is the URL shape previously emitted by getPublicUrl().
+  const legacyPublicUrl = apiUrl.replace(/\\/$/, "") + "/storage/v1/object/public/group-images/" + encodedPath;
+  const legacyPublicDownload = await fetch(legacyPublicUrl);
+  if (legacyPublicDownload.ok) {
+    throw new Error("Legacy public group-image URL still serves an anonymous download");
+  }
+
   const listing = await fetch(listUrl, {
     method: "POST",
     headers: { ...anonymousHeaders, "Content-Type": "application/json" },
