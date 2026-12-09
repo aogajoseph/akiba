@@ -45,9 +45,7 @@ export default async function PublicGroupPreviewPage({ params, searchParams }: P
   if (!group) notFound();
   if (group.join_status === "member") redirect("/workspace/groups/" + group.group_id);
 
-  const groupImage = group.group_image_path
-    ? supabase.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl
-    : null;
+  const groupImage = group.group_image_path ? `/api/groups/${group.group_id}/image` : null;
   const creatorAvatar = group.creator_avatar_path
     ? supabase.storage.from("avatars").getPublicUrl(group.creator_avatar_path).data.publicUrl
     : null;
