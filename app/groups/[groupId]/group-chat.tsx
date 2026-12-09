@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./group-chat.module.css";
@@ -116,6 +116,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   const [connection, setConnection] = useState<"connecting" | "connected" | "reconnecting">("connecting");
   const [sending, setSending] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [newMessagesCount, setNewMessagesCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [sendError, setSendError] = useState("");
@@ -132,6 +133,8 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   const lastReadCursorRef = useRef<string | null>(null);
   const initialScrollDoneRef = useRef(false);
   const wasAtBottomRef = useRef(true);
+  const pendingScrollRestoreRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
+  const latestMessageIdRef = useRef<string | null>(null);
   const chatChannelRef = useRef<RealtimeChannel | null>(null);
   const typingStopTimerRef = useRef<number | null>(null);
   const typingBroadcastAtRef = useRef(0);
@@ -426,7 +429,11 @@ export default function GroupChat({ groupId }: { groupId: string }) {
 
     const rows = (data ?? []) as MessageRow[];
     const hydrated = await hydrateMessages(rows, currentUserId);
-    setMessages((current) => mergeMessages(current, hydrated));
+    if (hydrated.length) {
+      const viewport = messagesViewportRef.current;
+      if (viewport) pendingScrollRestoreRef.current = { scrollHeight: viewport.scrollHeight, scrollTop: viewport.scrollTop };
+      setMessages((current) => mergeMessages(current, hydrated));
+    }
     setHasMore(rows.length === PAGE_SIZE);
     setLoadingOlder(false);
   }
@@ -520,7 +527,9 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       if (!editingMessage && attachmentFiles.length) {
         setAttachmentRefreshKeys((current) => ({ ...current, [data.id]: (current[data.id] ?? 0) + 1 }));
       }
-      requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }));
+      wasAtBottomRef.current = true;
+      setNewMessagesCount(0);
+      requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }));
     } catch (uploadError) {
       // Keep the same message ID and the selected files so a retry completes
       // this message instead of creating a duplicate conversation entry.
@@ -571,11 +580,17 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     };
   }, [groupId, messages, status]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (status !== "ready" || messages.length === 0) return;
     const viewport = messagesViewportRef.current;
     if (!viewport) return;
-    if (!initialScrollDoneRef.current) {
+
+    const pendingRestore = pendingScrollRestoreRef.current;
+    if (pendingRestore) {
+      viewport.scrollTop = pendingRestore.scrollTop + (viewport.scrollHeight - pendingRestore.scrollHeight);
+      pendingScrollRestoreRef.current = null;
+      wasAtBottomRef.current = false;
+    } else if (!initialScrollDoneRef.current) {
       viewport.scrollTop = viewport.scrollHeight;
       initialScrollDoneRef.current = true;
       wasAtBottomRef.current = true;
@@ -584,10 +599,30 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     }
   }, [messages, status]);
 
+  useEffect(() => {
+    const latest = messages[messages.length - 1];
+    if (!latest) return;
+    const previousLatestId = latestMessageIdRef.current;
+    if (previousLatestId && previousLatestId !== latest.id &&
+      latest.author_id !== currentUserIdRef.current && !wasAtBottomRef.current) {
+      setNewMessagesCount((count) => count + 1);
+    }
+    latestMessageIdRef.current = latest.id;
+  }, [messages]);
+
   function handleMessagesScroll() {
     const viewport = messagesViewportRef.current;
     if (!viewport) return;
     wasAtBottomRef.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 48;
+    if (wasAtBottomRef.current) setNewMessagesCount(0);
+  }
+
+  function jumpToLatestMessages() {
+    const viewport = messagesViewportRef.current;
+    if (!viewport) return;
+    wasAtBottomRef.current = true;
+    setNewMessagesCount(0);
+    viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
   }
 
   async function confirmDeleteMessage() {
@@ -690,6 +725,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
         </div>
       </div>
       <GroupChatPresence groupId={groupId} currentUserId={currentUserId} />
+      <div className={styles.messagesShell}>
       <div ref={messagesViewportRef} className={styles.messages} onScroll={handleMessagesScroll}>
         {hasMore && <button type="button" className={styles.olderButton} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Loading older messages…" : "Load earlier messages"}</button>}
         {messages.length === 0 ? (
@@ -739,6 +775,8 @@ export default function GroupChat({ groupId }: { groupId: string }) {
         })}
         {Object.keys(typingUsers).length > 0 && <div className={styles.typingIndicator} aria-live="polite">{formatTypingIndicator(Object.values(typingUsers))}</div>}
         <div ref={messagesEndRef} />
+      </div>
+      {newMessagesCount > 0 && <button type="button" className={styles.newMessagesButton} onClick={jumpToLatestMessages} aria-label={newMessagesCount + " new messages. Jump to latest."}>{newMessagesCount === 1 ? "1 new message" : newMessagesCount + " new messages"} <span aria-hidden="true">↓</span></button>}
       </div>
       {errorMessage && <p className={styles.inlineError} role="alert">{errorMessage}</p>}
       {sendError && <p className={styles.inlineError} role="alert">{sendError}</p>}
