@@ -100,8 +100,8 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
 
           {query.error && <p className="ak-finance-error" role="alert">{query.error}</p>}
           {query.saved === "1" && <p className="ak-settings-success" role="status">Group settings saved successfully.</p>}
-          {query.discoverability === "public" && <p className="ak-settings-success" role="status">The group is now public.</p>}
-          {query.discoverability === "private" && <p className="ak-settings-success" role="status">The group is no longer public.</p>}
+          {query.discoverability === "public" && <p className="ak-settings-success" role="status">This group is now public.</p>}
+          {query.discoverability === "private" && <p className="ak-settings-success" role="status">This group is no longer public.</p>}
 
           {!isCreator ? (
             <section className="ak-workspace-card ak-settings-access-warning" role="alert">
