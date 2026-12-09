@@ -148,7 +148,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
                 </Link>;
               })}
             </section>
-            <section className="ak-discovery-result-section" aria-label="Groups">
+            <section className="ak-discovery-result-section" aria-label="Public Groups">
               <h3>Public Groups</h3>
               {!searchError && groups.length === 0 ? <p className="ak-discovery-category-empty">No groups found for “{trimmedQuery}”.</p> : null}
               {groups.map((group) => {
