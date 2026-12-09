@@ -74,7 +74,7 @@ export default async function SearchDiscoveryPage({ searchParams }: Props) {
           </div></section>}
           {groups.length > 0 && <section className="ak-panel ak-discovery-page-section"><div className="ak-panel-heading"><div><h2>Public groups</h2><p>Preview a group and request to join.</p></div><span className="ak-panel-count">{groups.length} found</span></div><div className="ak-discovery-page-list">
             {groups.map((group) => {
-              const photo = group.group_image_path ? supabase.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+              const photo = group.group_image_path ? `/api/groups/${group.result_id}/image` : null;
               return <Link className="ak-discovery-page-result" key={group.result_id} href={"/workspace/discover/groups/" + group.result_id}>
                 {photo ? <img src={photo} alt="" /> : <span>◎</span>}
                 <div><strong>{group.group_name}</strong><small>{group.group_purpose === "event" ? "Event" : "Goal"} · {Number(group.member_count ?? 0).toLocaleString()} members</small>{group.group_description ? <p>{group.group_description}</p> : null}{group.join_status === "pending" ? <small>Join request pending</small> : null}</div><b aria-hidden="true">›</b>
