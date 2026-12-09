@@ -156,6 +156,57 @@
 }
 
 
+/* Conversation rhythm: day boundaries and consecutive-message grouping. */
+.dateDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 19px 0 13px;
+  color: #849188;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .2px;
+}
+.dateDivider::before,
+.dateDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e8eee9;
+}
+.dateDivider span {
+  padding: 0 3px;
+}
+.messageGrouped {
+  padding-top: 2px;
+}
+.messageGrouped .messageAvatar {
+  visibility: hidden;
+}
+.messageGrouped .messageBody {
+  border-radius: 11px;
+}
+.messageGrouped .messageBody p {
+  margin-top: 1px;
+}
+.messageGrouped .replyPreview {
+  margin-top: 2px;
+}
+.messageMeta time {
+  cursor: help;
+  text-decoration: underline dotted transparent;
+  text-underline-offset: 3px;
+}
+.messageMeta time:hover,
+.messageMeta time:focus-visible {
+  text-decoration-color: currentColor;
+}
+@media(max-width:700px) {
+  .dateDivider {
+    margin: 15px 0 10px;
+  }
+}
+
 /* Dark theme: complete, explicit surface and text tokens.
    All overrides are theme-scoped so the established light palette remains unchanged. */
 :global(html[data-akiba-theme="dark"]) .chatHeader,
@@ -455,4 +506,16 @@
     animation: none;
     transition: none;
   }
+}
+
+:global(html[data-akiba-theme="dark"]) .dateDivider {
+  color: #a5b2a9;
+}
+:global(html[data-akiba-theme="dark"]) .dateDivider::before,
+:global(html[data-akiba-theme="dark"]) .dateDivider::after {
+  background: #35413a;
+}
+:global(html[data-akiba-theme="dark"]) .messageMeta time:hover,
+:global(html[data-akiba-theme="dark"]) .messageMeta time:focus-visible {
+  color: #d5e8da;
 }
