@@ -160,7 +160,7 @@ export default async function GroupDetailPage({ params, searchParams }: Props) {
   }
   const purposeLabel = group.purpose === "event" ? "Event" : group.purpose === "chama" ? "Chama" : "Goal";
   const categoryLabel = groupTypeLabels[group.group_type] ?? "Other";
-  const groupImageUrl = group.group_image_path ? supabase.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+  const groupImageUrl = group.group_image_path ? `/api/groups/${group.id}/image` : null;
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const firstName = profile.display_name.trim().split(/\\s+/)[0];
   const primaryDateMeta = group.purpose === "event" && group.event_date
