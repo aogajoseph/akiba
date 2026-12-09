@@ -68,7 +68,7 @@ export default async function GroupSettingsPage({ params, searchParams }: Props)
   const notificationCount = Number(notificationUnreadCount.data ?? 0);
   const notificationRows = (notificationPreview.data ?? []) as NotificationBellItem[];
   const avatarUrl = profile.avatar_path ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
-  const groupImageUrl = group.group_image_path ? supabase.storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+  const groupImageUrl = group.group_image_path ? `/api/groups/${group.id}/image` : null;
 
   return (
     <main className="ak-dashboard ak-workspace-app">
