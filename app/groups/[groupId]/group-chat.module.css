@@ -556,3 +556,39 @@
 :global(html[data-akiba-theme="dark"]) .composerInput:focus-within{border-color:#78ad87;box-shadow:0 0 0 3px rgba(49,90,64,.35)}
 :global(html[data-akiba-theme="dark"]) .composer .composerInput textarea{background:transparent}
 :global(html[data-akiba-theme="dark"]) .composerContext{border-bottom-color:#3b5142}
+
+
+/* Refined single-line composer: attachment, growing draft field, and round send action. */
+.composer{padding:12px 16px 10px}
+.composerRow{display:flex;align-items:flex-end;gap:10px}
+.composerInput{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;flex:1;min-width:0;gap:8px;padding:6px 9px;border:1px solid #dfe7e1;border-radius:13px;background:#fcfdfc;transition:border-color .15s ease,box-shadow .15s ease}
+.composerInput:focus-within{border-color:#8db99a;box-shadow:0 0 0 3px #d9ecdf}
+.composer .composerInput textarea{grid-column:2;grid-row:1;display:block;width:100%;min-width:0;min-height:38px;max-height:180px;height:38px;resize:none;overflow-y:hidden;padding:9px 2px;border:0;border-radius:0;background:transparent;color:#26392e;font:inherit;font-size:12px;line-height:1.55;outline:0;box-shadow:none}
+.composer .composerInput textarea:focus{border:0;outline:0;box-shadow:none}
+.composer .composerInput textarea::placeholder{color:#9aa79e}
+.composerInput .attachmentComposer{display:contents}
+.composerInput .attachButton{grid-column:1;grid-row:1;align-self:center;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#648070}
+.composerInput .attachButton:hover{background:#edf5ef;color:#176b50}
+.composerInput .pendingAttachments{grid-column:1/-1;grid-row:2;min-width:0;padding:2px 0 3px}
+.composerInput .attachmentError{grid-column:1/-1;grid-row:3}
+.sendButton{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid #176b50;border-radius:50%;background:#176b50;color:#fff;cursor:pointer;transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+.sendButton:hover:not(:disabled){background:#21805e;transform:translateY(-1px);box-shadow:0 4px 12px rgba(23,107,80,.2)}
+.sendButton:focus-visible{outline:3px solid #b9dfc5;outline-offset:3px}
+.sendButton:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.composerFooter{margin-top:7px}
+.composerFooter>span{font-size:9px}
+@media(max-width:700px){
+  .composer{padding:11px 12px 10px}
+  .composerRow{gap:8px}
+  .composerInput{gap:5px;padding:5px 7px}
+  .sendButton{flex-basis:40px;width:40px;height:40px}
+  .composer .composerInput textarea{min-height:36px;height:36px;font-size:11px}
+}
+:global(html[data-akiba-theme="dark"]) .composerInput{background:#11171a;border-color:#3b4841}
+:global(html[data-akiba-theme="dark"]) .composerInput:focus-within{border-color:#78ad87;box-shadow:0 0 0 3px rgba(49,90,64,.35)}
+:global(html[data-akiba-theme="dark"]) .composer .composerInput textarea{background:transparent;color:#e7eee9}
+:global(html[data-akiba-theme="dark"]) .composer .composerInput textarea::placeholder{color:#89988e}
+:global(html[data-akiba-theme="dark"]) .composerInput .attachButton{color:#a9c7b1}
+:global(html[data-akiba-theme="dark"]) .composerInput .attachButton:hover{background:#24362a;color:#d1e7d6}
+:global(html[data-akiba-theme="dark"]) .sendButton{background:#24734f;border-color:#36865f;color:#fff}
+:global(html[data-akiba-theme="dark"]) .sendButton:hover:not(:disabled){background:#2d865d}
