@@ -752,13 +752,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
         <div className={styles.composerRow}>
           <div className={styles.composerInput}>
             <GroupChatAttachmentPicker files={attachmentFiles} onFilesChange={setAttachmentFiles} disabled={sending || Boolean(editingMessage) || status !== "ready"} />
-            <textarea id="group-chat-message" value={draft} onChange={(event) => {
-              handleDraftChange(event.target.value);
-              const field = event.currentTarget;
-              field.style.height = "auto";
-              field.style.height = Math.min(field.scrollHeight, 180) + "px";
-              field.style.overflowY = field.scrollHeight > 180 ? "auto" : "hidden";
-            }} onKeyDown={handleComposerKeyDown} placeholder="Write a message…" maxLength={1000} rows={1} disabled={sending || status !== "ready"} />
+            <textarea id="group-chat-message" value={draft} onChange={(event) => handleDraftChange(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write a message…" maxLength={1000} rows={1} disabled={sending || status !== "ready"} />
           </div>
           <button type="submit" className={styles.sendButton} aria-label={sending ? (editingMessage ? "Saving message" : "Sending message") : (editingMessage ? "Save edit" : "Send message")} title={editingMessage ? "Save edit" : "Send message"} disabled={(!draft.trim() && attachmentFiles.length === 0) || sending || status !== "ready"}>
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
