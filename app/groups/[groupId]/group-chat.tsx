@@ -116,6 +116,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   const [connection, setConnection] = useState<"connecting" | "connected" | "reconnecting">("connecting");
   const [sending, setSending] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [historyError, setHistoryError] = useState("");
   const [newMessagesCount, setNewMessagesCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -141,6 +142,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   const typingTimeoutsRef = useRef<Map<string, number>>(new Map());
   const typingNameCacheRef = useRef<Map<string, string>>(new Map());
   const replyHighlightTimerRef = useRef<number | null>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const hydrateMessages = useCallback(async (rows: MessageRow[], userId: string) => {
     const client = clientRef.current;
@@ -408,6 +410,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     if (!client || !oldest || loadingOlder || !hasMore) return;
 
     setLoadingOlder(true);
+    setHistoryError("");
     const cursor = oldest as MessageCursor;
     const { data, error } = await client
       .from("akiba_group_messages")
@@ -422,10 +425,12 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       .limit(PAGE_SIZE);
 
     if (error) {
-      setSendError("Older messages couldn't be loaded. Please try again.");
+      setHistoryError("Earlier messages couldn't be loaded. Check your connection and retry.");
       setLoadingOlder(false);
       return;
     }
+
+    setHistoryError("");
 
     const rows = (data ?? []) as MessageRow[];
     const hydrated = await hydrateMessages(rows, currentUserId);
@@ -436,6 +441,10 @@ export default function GroupChat({ groupId }: { groupId: string }) {
     }
     setHasMore(rows.length === PAGE_SIZE);
     setLoadingOlder(false);
+  }
+
+  async function retryInitialLoad() {
+    window.location.reload();
   }
 
   async function jumpToRepliedMessage(messageId: string) {
@@ -679,11 +688,15 @@ export default function GroupChat({ groupId }: { groupId: string }) {
 
   useEffect(() => {
     if (!deleteTarget) return;
+    document.querySelector<HTMLButtonElement>("[data-chat-delete-cancel]")?.focus();
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape" && !mutatingMessageId) setDeleteTarget(null);
     }
     window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      deleteTriggerRef.current?.focus();
+    };
   }, [deleteTarget, mutatingMessageId]);
 
   function handleComposerKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
@@ -694,7 +707,17 @@ export default function GroupChat({ groupId }: { groupId: string }) {
   }
 
   if (status === "loading") {
-    return <section className={styles.chatCard} aria-live="polite"><div className={styles.loadingCard}><span className={styles.spinner} /><p>Opening your group conversation…</p></div></section>;
+    return (
+      <section className={styles.chatCard} aria-label="Group conversation" aria-busy="true">
+        <div className={styles.loadingCard} role="status" aria-live="polite">
+          <span className={styles.spinner} aria-hidden="true" />
+          <p>Opening your group conversation…</p>
+          <div className={styles.chatSkeleton} aria-hidden="true">
+            <span /><span /><span /><span /><span />
+          </div>
+        </div>
+      </section>
+    );
   }
 
   if (status === "denied" || status === "error") {
@@ -704,6 +727,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
           <span className={styles.accessIcon}>!</span>
           <h2>Conversation unavailable</h2>
           <p>{errorMessage}</p>
+          {status === "error" && <button type="button" className={styles.retryButton} onClick={retryInitialLoad}>Try again</button>}
         </div>
       </section>
     );
@@ -711,13 +735,14 @@ export default function GroupChat({ groupId }: { groupId: string }) {
 
   return (
     <section ref={chatContainerRef} className={styles.chatCard} aria-label="Group conversation">
+      <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{newMessagesCount > 0 ? newMessagesCount + (newMessagesCount === 1 ? " new message" : " new messages") + " received." : ""}{sending ? " Sending message." : ""}{loadingOlder ? " Loading earlier messages." : ""}</p>
       <div className={styles.chatHeader}>
         <div>
           <h2>Group chat</h2>
           <p>Only active members of this group can read or send messages.</p>
         </div>
         <div className={styles.chatHeaderActions}>
-          <span className={styles.connection}>
+          <span className={styles.connection} role="status" aria-live="polite">
             <span className={connection === "connected" ? styles.onlineDot : styles.offlineDot} />
             {connection === "connected" ? "Live" : connection === "connecting" ? "Connecting" : "Reconnecting"}
           </span>
@@ -726,8 +751,9 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       </div>
       <GroupChatPresence groupId={groupId} currentUserId={currentUserId} />
       <div className={styles.messagesShell}>
-      <div ref={messagesViewportRef} className={styles.messages} onScroll={handleMessagesScroll}>
-        {hasMore && <button type="button" className={styles.olderButton} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Loading older messages…" : "Load earlier messages"}</button>}
+      <div ref={messagesViewportRef} className={styles.messages} onScroll={handleMessagesScroll} role="region" aria-label="Messages" aria-busy={loadingOlder}>
+        {hasMore && <button type="button" className={styles.olderButton} onClick={() => void loadOlderMessages()} disabled={loadingOlder}>{loadingOlder ? "Loading earlier messages…" : historyError ? "Retry loading earlier messages" : "Load earlier messages"}</button>}
+        {historyError && <p className={styles.historyError} role="alert">{historyError}</p>}
         {messages.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>✉</div>
@@ -765,7 +791,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
                     <button type="button" onClick={() => { setEditingMessage(null); setReplyTarget(message); }}>Reply</button>
                     {!message.deleted_at && message.isMine && <>
                       <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(message); setDraft(message.body); }}>Edit</button>
-                      <button type="button" disabled={mutatingMessageId === message.id} onClick={() => { setSendError(""); setDeleteTarget(message); }}>Delete</button>
+                      <button type="button" disabled={mutatingMessageId === message.id} onClick={(event) => { deleteTriggerRef.current = event.currentTarget; setSendError(""); setDeleteTarget(message); }}>Delete</button>
                     </>}
                   </div>
                 </div>
@@ -780,7 +806,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       </div>
       {errorMessage && <p className={styles.inlineError} role="alert">{errorMessage}</p>}
       {sendError && <p className={styles.inlineError} role="alert">{sendError}</p>}
-      <form className={styles.composer} onSubmit={sendMessage}>
+      <form className={styles.composer} onSubmit={sendMessage} aria-busy={sending} aria-describedby="group-chat-composer-help">
         {(replyTarget || editingMessage) && <div className={styles.composerContext}>
           <span>{editingMessage ? "Editing your message" : "Replying to " + (replyTarget?.isMine ? "your message" : replyTarget?.authorName)}</span>
           <p>{editingMessage?.body ?? replyTarget?.body}</p>
@@ -799,7 +825,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
           </button>
         </div>
         <div className={styles.composerFooter}>
-          <span>{draft.length}/1000 · Enter to send, Shift+Enter for a new line</span>
+          <span id="group-chat-composer-help">{draft.length}/1000 · Enter to send, Shift+Enter for a new line</span>
         </div>
       </form>
       <p className={styles.footerNote}>Messages are for group coordination. Contributions and withdrawals are recorded separately.</p>
@@ -819,7 +845,7 @@ export default function GroupChat({ groupId }: { groupId: string }) {
               The message will be removed from the conversation for everyone in this group. This action cannot be undone.
             </p>
             <div className={styles.deleteDialogActions}>
-              <button type="button" className={styles.deleteCancel} disabled={mutatingMessageId === deleteTarget.id} onClick={() => setDeleteTarget(null)}>Cancel</button>
+              <button type="button" className={styles.deleteCancel} data-chat-delete-cancel disabled={mutatingMessageId === deleteTarget.id} onClick={() => setDeleteTarget(null)}>Cancel</button>
               <button type="button" className={styles.deleteConfirm} disabled={mutatingMessageId === deleteTarget.id} onClick={() => void confirmDeleteMessage()}>
                 {mutatingMessageId === deleteTarget.id ? "Deleting…" : "Delete message"}
               </button>
