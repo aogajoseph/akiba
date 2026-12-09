@@ -149,7 +149,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
               })}
             </section>
             <section className="ak-discovery-result-section" aria-label="Groups">
-              <h3>Groups</h3>
+              <h3>Public Groups</h3>
               {!searchError && groups.length === 0 ? <p className="ak-discovery-category-empty">No groups found for “{trimmedQuery}”.</p> : null}
               {groups.map((group) => {
                 const photo = group.group_image_path ? createClient().storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
