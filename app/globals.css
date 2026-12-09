@@ -5284,3 +5284,66 @@ html[data-akiba-theme="dark"] .ak-invite-modal-secondary{
   border-color:#435247;
   color:#e6eee8;
 }
+
+/* Dark-mode-only contrast fixes for profile preview and account menu. */
+html[data-akiba-theme="dark"] .ak-profile-preview-dialog {
+  border-color:#39443d;
+  background:#202a24;
+  color:#e6eaf2;
+}
+html[data-akiba-theme="dark"] .ak-profile-preview-header h2,
+html[data-akiba-theme="dark"] .ak-profile-preview-card h3 {
+  color:#f1f5f2;
+}
+html[data-akiba-theme="dark"] .ak-profile-preview-eyebrow,
+html[data-akiba-theme="dark"] .ak-profile-preview-username {
+  color:#b3beb6;
+}
+html[data-akiba-theme="dark"] .ak-profile-preview-close {
+  border-color:#465248;
+  background:#29352d;
+  color:#e6eaf2;
+}
+html[data-akiba-theme="dark"] .ak-profile-preview-card {
+  border-color:#39443d;
+  background:#18211c;
+}
+html[data-akiba-theme="dark"] .ak-profile-preview-card p,
+html[data-akiba-theme="dark"] .ak-profile-preview-card small {
+  color:#c0cbc3;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-tray {
+  border-color:#39443d;
+  background:#202a24;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-identity {
+  border-color:#39443d;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-identity strong {
+  color:#f1f5f2;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-identity small {
+  color:#b3beb6;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-links a,
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form button {
+  color:#d6e0d8;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-links a:hover,
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form button:hover {
+  background:#2b3930;
+  color:#f1f5f2;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form {
+  border-color:#39443d;
+}
+html[data-akiba-theme="dark"] .ak-workspace-account-tray form button {
+  color:#ffb7c7;
+}
+
+/* Keep the public-group fallback mark visible on dark surfaces only. */
+html[data-akiba-theme="dark"] .ak-public-group-fallback {
+  border:1px solid #526457;
+  background:#2b3a30;
+  color:#b7e2c4;
+}
