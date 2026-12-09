@@ -607,6 +607,7 @@
 .chatCard{position:relative;min-width:0}
 .messagesShell{position:relative;min-width:0}
 .messages{
+  height:clamp(320px,calc(100vh - 430px),760px);
   height:clamp(320px,calc(100dvh - 430px),760px);
   min-height:320px;
   max-height:none;
@@ -638,6 +639,7 @@
 .newMessagesButton:focus-visible{outline:3px solid #b9dfc5;outline-offset:3px}
 @media(max-width:700px){
   .messages{
+    height:clamp(280px,calc(100vh - 390px),680px);
     height:clamp(280px,calc(100dvh - 390px),680px);
     min-height:280px;
     padding:8px 13px calc(18px + env(safe-area-inset-bottom));
@@ -650,7 +652,7 @@
   .composer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
 @media(max-width:420px){
-  .messages{height:clamp(250px,calc(100dvh - 370px),620px);min-height:250px;padding-right:10px;padding-left:10px}
+  .messages{height:clamp(250px,calc(100vh - 370px),620px);height:clamp(250px,calc(100dvh - 370px),620px);min-height:250px;padding-right:10px;padding-left:10px}
   .message,.messageMine{gap:6px}
   .messageBody{max-width:calc(100% - 38px);padding:8px 10px}
   .messageAvatar{flex-basis:26px;width:26px;height:26px}
@@ -660,7 +662,7 @@
   .newMessagesButton{right:9px;bottom:9px}
 }
 @media(max-height:620px){
-  .messages{height:clamp(220px,calc(100dvh - 300px),420px);min-height:220px}
+  .messages{height:clamp(220px,calc(100vh - 300px),420px);height:clamp(220px,calc(100dvh - 300px),420px);min-height:220px}
 }
 :global(html[data-akiba-theme="dark"]) .newMessagesButton{
   border-color:#456b50;
