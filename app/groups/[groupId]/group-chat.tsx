@@ -742,15 +742,17 @@ export default function GroupChat({ groupId }: { groupId: string }) {
       </div>
       {errorMessage && <p className={styles.inlineError} role="alert">{errorMessage}</p>}
       {sendError && <p className={styles.inlineError} role="alert">{sendError}</p>}
-      {(replyTarget || editingMessage) && <div className={styles.composerContext}>
-        <span>{editingMessage ? "Editing your message" : "Replying to " + (replyTarget?.isMine ? "your message" : replyTarget?.authorName)}</span>
-        <p>{editingMessage?.body ?? replyTarget?.body}</p>
-        <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(null); setDraft(""); }}>Cancel</button>
-      </div>}
       <form className={styles.composer} onSubmit={sendMessage}>
+        {(replyTarget || editingMessage) && <div className={styles.composerContext}>
+          <span>{editingMessage ? "Editing your message" : "Replying to " + (replyTarget?.isMine ? "your message" : replyTarget?.authorName)}</span>
+          <p>{editingMessage?.body ?? replyTarget?.body}</p>
+          <button type="button" onClick={() => { setReplyTarget(null); setEditingMessage(null); setDraft(""); }} aria-label="Cancel reply or edit">Cancel</button>
+        </div>}
         <label className={styles.srOnly} htmlFor="group-chat-message">Write a group message</label>
-        <textarea id="group-chat-message" value={draft} onChange={(event) => handleDraftChange(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write a message…" maxLength={1000} rows={2} disabled={sending || status !== "ready"} />
-        <GroupChatAttachmentPicker files={attachmentFiles} onFilesChange={setAttachmentFiles} disabled={sending || Boolean(editingMessage) || status !== "ready"} />
+        <div className={styles.composerInput}>
+          <textarea id="group-chat-message" value={draft} onChange={(event) => handleDraftChange(event.target.value)} onKeyDown={handleComposerKeyDown} placeholder="Write a message…" maxLength={1000} rows={2} disabled={sending || status !== "ready"} />
+          <GroupChatAttachmentPicker files={attachmentFiles} onFilesChange={setAttachmentFiles} disabled={sending || Boolean(editingMessage) || status !== "ready"} />
+        </div>
         <div className={styles.composerFooter}>
           <span>{draft.length}/1000 · Enter to send, Shift+Enter for a new line</span>
           <button type="submit" disabled={(!draft.trim() && attachmentFiles.length === 0) || sending || status !== "ready"}>{sending ? (editingMessage ? "Saving…" : "Sending…") : (editingMessage ? "Save edit" : "Send message")} <span aria-hidden="true">→</span></button>
