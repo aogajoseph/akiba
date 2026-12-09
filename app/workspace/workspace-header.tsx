@@ -152,7 +152,7 @@ export default function WorkspaceHeader({ displayName, username, avatarUrl, cont
               <h3>Public Groups</h3>
               {!searchError && groups.length === 0 ? <p className="ak-discovery-category-empty">No groups found for “{trimmedQuery}”.</p> : null}
               {groups.map((group) => {
-                const photo = group.group_image_path ? createClient().storage.from("group-images").getPublicUrl(group.group_image_path).data.publicUrl : null;
+                const photo = group.group_image_path ? `/api/groups/${group.result_id}/image` : null;
                 return <Link className="ak-discovery-result" key={group.result_id} href={"/workspace/discover/groups/" + group.result_id} onClick={() => { setSearchOpen(false); setQuery(""); }}>
                   {photo ? <img src={photo} alt="" /> : <span className="ak-discovery-result-avatar">◎</span>}
                   <span><strong>{group.group_name}</strong><small>{group.group_description || "Public group"}{group.join_status === "pending" ? " · Join request pending" : ""}</small></span>
