@@ -601,3 +601,70 @@
   border: 0;
   box-shadow: none;
 }
+
+
+/* Stage 4: responsive conversation viewport and stable scroll behaviour. */
+.chatCard{position:relative;min-width:0}
+.messagesShell{position:relative;min-width:0}
+.messages{
+  height:clamp(320px,calc(100dvh - 430px),760px);
+  min-height:320px;
+  max-height:none;
+  overscroll-behavior:contain;
+  overflow-anchor:none;
+  scrollbar-gutter:stable;
+  -webkit-overflow-scrolling:touch;
+}
+.newMessagesButton{
+  position:absolute;
+  right:22px;
+  bottom:14px;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:34px;
+  padding:7px 12px;
+  border:1px solid #cfe2d4;
+  border-radius:18px;
+  background:#fff;
+  color:#286b45;
+  box-shadow:0 5px 18px rgba(24,55,36,.14);
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.newMessagesButton span{font-size:14px;line-height:1}
+.newMessagesButton:focus-visible{outline:3px solid #b9dfc5;outline-offset:3px}
+@media(max-width:700px){
+  .messages{
+    height:clamp(280px,calc(100dvh - 390px),680px);
+    min-height:280px;
+    padding:8px 13px calc(18px + env(safe-area-inset-bottom));
+  }
+  .chatHeader{align-items:flex-start;flex-wrap:wrap;gap:10px}
+  .chatHeader>div:first-child{min-width:0;flex:1 1 180px}
+  .chatHeaderActions{justify-content:flex-start;width:100%}
+  .messageBody{max-width:84%;overflow-wrap:anywhere}
+  .newMessagesButton{right:12px;bottom:12px}
+  .composer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+  .messages{height:clamp(250px,calc(100dvh - 370px),620px);min-height:250px;padding-right:10px;padding-left:10px}
+  .message,.messageMine{gap:6px}
+  .messageBody{max-width:calc(100% - 38px);padding:8px 10px}
+  .messageAvatar{flex-basis:26px;width:26px;height:26px}
+  .chatHeader{padding:13px}
+  .chatHeaderActions{gap:6px}
+  .connection,.chatHeaderActions .connection,.secureLabel{padding:6px 8px}
+  .newMessagesButton{right:9px;bottom:9px}
+}
+@media(max-height:620px){
+  .messages{height:clamp(220px,calc(100dvh - 300px),420px);min-height:220px}
+}
+:global(html[data-akiba-theme="dark"]) .newMessagesButton{
+  border-color:#456b50;
+  background:#203329;
+  color:#c4e5ce;
+  box-shadow:0 5px 18px rgba(0,0,0,.3);
+}
