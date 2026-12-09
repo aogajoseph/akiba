@@ -35,10 +35,9 @@ begin
     from public.akiba_groups g
     where g.id = group_id
       and g.group_image_path = p_object_name
-      and g.status = 'active'
       and g.deleted_at is null
       and (
-        g.is_discoverable is true
+        (g.status = 'active' and g.is_discoverable is true)
         or exists (
           select 1
           from public.akiba_group_memberships m
