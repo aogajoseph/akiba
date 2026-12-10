@@ -107,10 +107,10 @@ export default async function InvitationPage({ params, searchParams }: Props) {
           </div>
         ) : emailMismatch || accountMismatchError ? (
           <div className="auth-form">
-            <p>This invitation is for <strong>{invitation?.recipient_email}</strong>{user?.email ? <>. You are currently signed in as <strong>{user.email}</strong>.</> : "."}</p>
-            <p>To join, use an Akiba account with the invited email address. You can switch accounts or create a new account with that email.</p>
+            <p>This invitation is associated with a different email address than the Akiba account currently signed in.</p>
+            <p>To continue, sign in or create an Akiba account using the email address that received the invitation.</p>
             <form action={switchToInvitationAccount}>
-              <input type="hidden" name="next" value={"/signup?next=" + encodeURIComponent(next) + "&email=" + encodeURIComponent(invitedEmail ?? "")} />
+              <input type="hidden" name="next" value={"/signup?next=" + encodeURIComponent(next) + "&invitation=1"} />
               <button className="workspace-primary" type="submit">Continue with invited email</button>
             </form>
             <p className="auth-switch">If you already have an account with the invited email, choose <strong>Sign in</strong> on the next screen.</p>
@@ -119,9 +119,9 @@ export default async function InvitationPage({ params, searchParams }: Props) {
           <div className="auth-form">
             <p>{isReusableLink
               ? "You’ve been invited to join this group. Create an Akiba account or sign in to continue."
-              : <>You’ve been invited to join this group. Use <strong>{invitedEmail}</strong> to create your account or sign in. After you verify your email and complete your profile, this invitation will be waiting in your Akiba invitation inbox.</>}</p>
-            <Link className="workspace-primary" href={"/signup?next=" + encodeURIComponent(authNext) + (invitedEmail ? "&email=" + encodeURIComponent(invitedEmail) : "")}>Create an account</Link>
-            <p className="auth-switch">Already have an Akiba account? <Link href={"/login?next=" + encodeURIComponent(authNext) + (invitedEmail ? "&email=" + encodeURIComponent(invitedEmail) : "")}>Sign in</Link></p>
+              : "You’ve been invited to join this group. Create an Akiba account or sign in using the email address that received the invitation. After you verify your email and complete your profile, this invitation will be waiting in your Akiba invitation inbox."}</p>
+            <Link className="workspace-primary" href={"/signup?next=" + encodeURIComponent(authNext) + (isReusableLink ? "" : "&invitation=1")}>Create an account</Link>
+            <p className="auth-switch">Already have an Akiba account? <Link href={"/login?next=" + encodeURIComponent(authNext) + (isReusableLink ? "" : "&invitation=1")}>Sign in</Link></p>
           </div>
         ) : (
           <div className="auth-form">

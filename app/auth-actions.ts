@@ -25,27 +25,11 @@ export async function signIn(formData: FormData) {
  const {data,error}=await supabase.auth.signInWithPassword({email,password});
  if(error){
    console.error("Akiba sign-in failure",{code:error.code,message:error.message});
-   let message = error.code === "email_not_confirmed"
+   const message = error.code === "email_not_confirmed"
      ? "Please confirm your email before signing in."
      : error.code === "invalid_credentials"
        ? "Incorrect email or password."
        : "Unable to sign in. Please try again.";
-   if (error.code === "invalid_credentials") {
-     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-     const secret = process.env.SUPABASE_SECRET_KEY;
-     if (url && secret) {
-       try {
-         const admin = createAdminClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
-         const { data: exists, error: lookupError } = await admin.rpc("akiba_email_exists", { check_email: email });
-         if (lookupError) console.error("Akiba account lookup failed", { code: lookupError.code });
-         else if (exists === false) message = "No account found for this email address. Please create an account.";
-       } catch {
-         console.error("Akiba account lookup unavailable");
-       }
-     } else {
-       console.error("Akiba account lookup not configured");
-     }
-   }
    redirect("/login?error=" + encodeURIComponent(message) + "&next=" + encodeURIComponent(next));
  }
  await markReturning();
@@ -64,7 +48,7 @@ export async function signUp(formData: FormData) {
  const {data,error}=await supabase.auth.signUp({email,password,options:{
    emailRedirectTo:callback.toString(),
  }});
- if(error){console.error("Akiba signup failure",{code:error.code,message:error.message});redirect("/signup?error="+encodeURIComponent(error.code==="user_already_exists"?"An account with this email already exists. Please sign in.":"Unable to create account. Please try again.")+"&next="+encodeURIComponent(next));}
+ if(error){console.error("Akiba signup failure",{code:error.code,message:error.message});redirect("/signup?error="+encodeURIComponent("Unable to create account. Please try again.")+"&next="+encodeURIComponent(next));}
  await markReturning();
  if(data.session) redirect(next);
  redirect("/login?message="+encodeURIComponent("We've sent you a confirmation email. Verify your email address to continue.")+"&next="+encodeURIComponent(next));
@@ -97,18 +81,13 @@ export async function preparePasswordReset(emailInput: string) {
    return { status: "error" as const, message: "Password recovery is temporarily unavailable." };
  }
  const admin = createAdminClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
- let accountExists: boolean | null = null;
-
- // Apply a server-side per-email limit before account lookup or email delivery.
+ // Apply a server-side per-email limit before sending recovery instructions.
  // Supabase Auth's own endpoint/IP limits should remain enabled as a second layer.
  let rateLimitAllowed: boolean | null = null;
  try {
    const { data, error: limitError } = await admin.rpc("akiba_consume_password_reset_limit", { check_email: email });
-   if (limitError) {
-     console.error("Akiba password recovery rate limit failed", { code: limitError.code });
-   } else if (typeof data === "boolean") {
-     rateLimitAllowed = data;
-   }
+   if (limitError) console.error("Akiba password recovery rate limit failed", { code: limitError.code });
+   else if (typeof data === "boolean") rateLimitAllowed = data;
  } catch {
    console.error("Akiba password recovery rate limit unavailable");
  }
@@ -116,22 +95,12 @@ export async function preparePasswordReset(emailInput: string) {
    return { status: "error" as const, message: "Password recovery is temporarily unavailable." };
  }
  if (!rateLimitAllowed) {
-   return { status: "error" as const, message: "Too many reset requests for this email. Please wait 15 minutes before trying again." };
- }
-
- // This privileged lookup supports the explicit account feedback requested.
- // The service key remains server-only; inconclusive lookup falls back to
- // privacy-preserving copy rather than guessing.
- try {
-   const { data, error: lookupError } = await admin.rpc("akiba_email_exists", { check_email: email });
-   if (lookupError) console.error("Akiba password recovery account lookup failed", { code: lookupError.code });
-   else if (typeof data === "boolean") accountExists = data;
- } catch {
-   console.error("Akiba password recovery account lookup unavailable");
- }
-
- if (accountExists === false) {
-   return { status: "message" as const, message: "No account found for this email address. Check the address or create an Akiba account." };
+   // Keep the response indistinguishable from the normal flow to avoid
+   // exposing whether a particular email has reached its reset limit.
+   return {
+     status: "message" as const,
+     message: "If an account is registered with this email address, you'll receive instructions to reset your password. Check your inbox and spam folder.",
+   };
  }
 
  const callback = new URL("/auth/callback", site);
@@ -143,9 +112,7 @@ export async function preparePasswordReset(emailInput: string) {
  return {
    status: "ready" as const,
    redirectTo: callback.toString(),
-   successMessage: accountExists === true
-     ? "Password reset link sent. Check your inbox and spam folder."
-     : "If an account is registered with this email address, you'll receive instructions to reset your password. Check your inbox and spam folder.",
+   successMessage: "If an account is registered with this email address, you'll receive instructions to reset your password. Check your inbox and spam folder.",
  };
 }
 
