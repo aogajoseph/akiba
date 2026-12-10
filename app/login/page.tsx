@@ -6,7 +6,7 @@ import SignInButton from "./sign-in-button";
 import PasswordInput from "@/app/auth-password-input";
 import { createClient } from "@/lib/supabase/server";
 
-type Props = { searchParams: Promise<{ error?: string; message?: string; next?: string; email?: string }> };
+type Props = { searchParams: Promise<{ error?: string; message?: string; next?: string; invitation?: string }> };
 
 export default async function LoginPage({ searchParams }: Props) {
   const supabase = await createClient();
@@ -23,6 +23,6 @@ export default async function LoginPage({ searchParams }: Props) {
     {params.message && <p className="auth-message" role="status">{params.message}</p>}
     <form action={signIn} className="auth-form"><input type="hidden" name="next" value={next} /><label>Email address<input name="email" type="email" autoComplete="email" required /></label><label>Password<PasswordInput name="password" autoComplete="current-password" required /></label><SignInButton /></form>
     <p className="auth-switch"><Link href="/forgot-password">Forgot your password?</Link></p>
-    <p className="auth-switch">New to Akiba? <Link href={"/signup?next=" + encodeURIComponent(next) + (invitedFlow ? "&email=" + encodeURIComponent(invitedEmail) : "")}>Create an account</Link></p>
+    <p className="auth-switch">New to Akiba? <Link href={"/signup?next=" + encodeURIComponent(next) + (invitedFlow ? "&invitation=1" : "")}>Create an account</Link></p>
   </section></main>;
 }
