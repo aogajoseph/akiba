@@ -20,6 +20,6 @@ export default async function SignupPage({ searchParams }: Props) {
     {invitedFlow && <p>You were invited to join a group. Create your Akiba account using the email address that received the invitation. After confirming your email and completing your profile, your invitation will be waiting in your Akiba invitation inbox.</p>}
     {params.error && <p className="auth-error" role="alert">{params.error}</p>}
     <SignupForm next={next} />
-    <p className="auth-switch">Already registered? <Link href={"/login?next=" + encodeURIComponent(next) + (invitedFlow ? "&email=" + encodeURIComponent(invitedEmail) : "")}>Sign in</Link></p>
+    <p className="auth-switch">Already registered? <Link href={"/login?next=" + encodeURIComponent(next) + (invitedFlow ? "&invitation=1" : "")}>Sign in</Link></p>
   </section></main>;
 }
