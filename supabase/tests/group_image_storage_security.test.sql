@@ -16,6 +16,9 @@ values
   ('00000000-0000-4000-8000-000000008803','imgoutsider','Image Outsider')
 on conflict (user_id) do update set username = excluded.username, display_name = excluded.display_name;
 
+-- The group-creation trigger requires the creator identity to match auth.uid().
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000008801', true);
+
 insert into public.akiba_groups (id, name, purpose, group_type, currency_code, created_by, group_image_path, is_discoverable)
 values
   ('10000000-0000-4000-8000-000000008801','Private image access test','goal','shared_savings','KES',
