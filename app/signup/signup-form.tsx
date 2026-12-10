@@ -72,7 +72,7 @@ export default function SignupForm({ next, invitedEmail = "" }: { next: string; 
         });
 
         if (signupError.code === "user_already_exists") {
-          setError("An account with this email already exists. Please sign in.");
+          setError("Unable to create account. Please try again.");
         } else if (signupError.code === "over_email_send_rate_limit") {
           setError("Akiba has temporarily reached its email sending limit. Please wait before trying again. If this continues, contact support.");
         } else if (signupError.status === 429) {
@@ -88,7 +88,7 @@ export default function SignupForm({ next, invitedEmail = "" }: { next: string; 
       } else if (data.user?.identities?.length === 0) {
         // With email confirmation enabled, Supabase returns an obfuscated user
         // with no identities for an already-registered email.
-        setError("An account with this email already exists. Please sign in.");
+        setError("Unable to create account. Please try again.");
       } else {
         setMessage(`We sent a confirmation link to ${email}. Click it to activate your Akiba account.`);
       }
