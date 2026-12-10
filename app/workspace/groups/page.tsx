@@ -66,7 +66,7 @@ export default async function MyGroupsPage() {
     if (page.length < 500) break;
   }
 
-  const groupImageUrls = new Map(groups.filter((group) => group.group_image_path).map((group) => [group.id, supabase.storage.from("group-images").getPublicUrl(group.group_image_path!).data.publicUrl]));
+  const groupImageUrls = new Map(groups.filter((group) => group.group_image_path).map((group) => [group.id, `/api/groups/${group.id}/image`]));
   const avatarUrl = profile.avatar_path
     ? supabase.storage.from("avatars").getPublicUrl(profile.avatar_path).data.publicUrl
     : null;

@@ -70,7 +70,7 @@ export default async function WorkspacePage() {
   const groupRows = (groups ?? []) as Group[];
   const invitationRows = (invitations ?? []) as Invitation[];
   const groupIds = groupRows.map((group) => group.id);
-  const groupImageUrls = new Map(groupRows.filter((group) => group.group_image_path).map((group) => [group.id, supabase.storage.from("group-images").getPublicUrl(group.group_image_path!).data.publicUrl]));
+  const groupImageUrls = new Map(groupRows.filter((group) => group.group_image_path).map((group) => [group.id, `/api/groups/${group.id}/image`]));
 
   type LedgerEntry = { currency_code: string; direction: string; amount_minor: number };
   type Reservation = { currency_code: string; amount_minor: number };

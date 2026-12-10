@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check security test and operations script syntax
+        run: node --check supabase/tests/group_image_storage_http.test.mjs && node --check supabase/scripts/purge-group-image-cache.mjs
       - name: Lint
         run: npm run lint
       - name: Typecheck
@@ -80,3 +82,11 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/group_settings.test.sql
       - name: Test people and public group discovery
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/search_discovery.test.sql
+      - name: Test private group image storage access
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/group_image_storage_security.test.sql
+      - name: Test anonymous group-image Storage API access
+        run: |
+          set -a
+          eval "$(supabase status -o env)"
+          set +a
+          node supabase/tests/group_image_storage_http.test.mjs
