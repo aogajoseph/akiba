@@ -44,7 +44,7 @@ values
   ('group-images','00000000-0000-4000-8000-000000008802/10000000-0000-4000-8000-000000008802.jpg',
    '00000000-0000-4000-8000-000000008801','00000000-0000-4000-8000-000000008801',
    '{"mimetype":"image/jpeg","size":1}'::jsonb)
-on conflict (bucket_id, name) do nothing;
+;
 
 do $test$
 declare
