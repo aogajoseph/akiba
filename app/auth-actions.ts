@@ -95,7 +95,12 @@ export async function preparePasswordReset(emailInput: string) {
    return { status: "error" as const, message: "Password recovery is temporarily unavailable." };
  }
  if (!rateLimitAllowed) {
-   return { status: "error" as const, message: "Too many reset requests. Please wait 15 minutes before trying again." };
+   // Keep the response indistinguishable from the normal flow to avoid
+   // exposing whether a particular email has reached its reset limit.
+   return {
+     status: "message" as const,
+     message: "If an account is registered with this email address, you'll receive instructions to reset your password. Check your inbox and spam folder.",
+   };
  }
 
  const callback = new URL("/auth/callback", site);
