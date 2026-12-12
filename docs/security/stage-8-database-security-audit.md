@@ -191,5 +191,6 @@ The previously recorded call-site mismatch has been corrected on this Stage 8 br
 Additional API abuse protections added on this branch:
 - A shared bounded request-body reader rejects oversized callback bodies (64 KiB) and contribution-initiation bodies (16 KiB), including chunked requests without `Content-Length`.
 - Contributor-facing provider status checks now use a dedicated `status_query_checked_at` timestamp and conditional database updates to enforce the 15-second cooldown atomically under concurrent requests. The schema addition is in `20261212120000_add_atomic_mpesa_status_query_throttle.sql`.
+- New M-Pesa collection initiations are limited to five per contributor per rolling 10-minute window through a service-role-only, atomic database RPC and RLS-protected counter table. Existing idempotent retries do not consume a new slot. Migration: `20261212130000_add_mpesa_collection_rate_limit.sql`; SQL regression test: `supabase/tests/mpesa_rate_limit.test.sql`.
 
 These changes are branch-only until reviewed and merged. They have not been deployed to production. A sandbox end-to-end test with Daraja credentials is still required to verify the callback, independent query, evidence persistence, and ledger posting together.
