@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient as createUserClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createContributionIntent } from "@/lib/payments/orchestration/create-contribution";
+import { readBoundedRequestBody } from "@/lib/http/read-bounded-request-body";
 import { PaymentError } from "@/lib/payments/errors";
 import { getPaymentProviderAdapter } from "@/lib/payments/registry";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
@@ -52,7 +53,11 @@ export async function POST(request: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    const parsedBody: unknown = await request.json();
+    const boundedBody = await readBoundedRequestBody(request, 16_384);
+    if (!boundedBody.ok) {
+      return json({ ok: false, error: "Request body is too large." }, 413);
+    }
+    const parsedBody: unknown = JSON.parse(boundedBody.text);
     if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
       return json({ ok: false, error: "Request body must be a JSON object." }, 400);
     }
