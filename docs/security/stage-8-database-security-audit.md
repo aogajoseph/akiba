@@ -194,3 +194,31 @@ Additional API abuse protections added on this branch:
 - New M-Pesa collection initiations are limited to five per contributor per rolling 10-minute window through a service-role-only, atomic database RPC and RLS-protected counter table. Existing idempotent retries do not consume a new slot. Migration: `20261212130000_add_mpesa_collection_rate_limit.sql`; SQL regression test: `supabase/tests/mpesa_rate_limit.test.sql`.
 
 These changes are branch-only until reviewed and merged. They have not been deployed to production. A sandbox end-to-end test with Daraja credentials is still required to verify the callback, independent query, evidence persistence, and ledger posting together.
+
+## Application/server-action authorization review
+
+Repository-wide call-site searches found the following service-role consumers in the app:
+- Account deletion: requires an authenticated Supabase user and a sign-in within the prior 15 minutes; the service-role deletion-preparation RPC receives that authenticated user's ID, and Auth deletion follows only after preparation succeeds.
+- Group-report evidence: the report is created through the authenticated user's RPC; service-role Storage uploads are placed under the returned report ID and authenticated user ID, then registered through an authenticated RPC that rechecks ownership. Failed uploads are cleaned up and the incomplete report is removed.
+- Invitation preview: the service-role read is gated by possession of a 256-bit invitation token, which is SHA-256 hashed before lookup. Preview does not expose private group images. Accept/decline/join mutations use authenticated RPCs.
+- Password recovery: the service-role-only per-email limiter is called before sending recovery instructions; the user-facing response does not reveal whether an email exists or has hit the limit. Supabase Auth's own limits remain a second layer.
+- The shared service client imports `server-only`; it is not exposed as a browser client.
+
+All reviewed group-changing server actions authenticate with `auth.getUser()` and then call the relevant SECURITY DEFINER RPC or perform user-scoped RLS writes. The database functions remain the authoritative role/ownership check; UI form fields are not treated as authorization.
+
+## API abuse-control review
+
+Implemented on the Stage 8 branch:
+- M-Pesa collection initiation: five new attempts per contributor per 10-minute window, enforced atomically by a service-role-only RPC and RLS-protected counter table; idempotent retries skip the counter.
+- M-Pesa status checks: 15-second per-attempt cooldown claimed by conditional database update, so concurrent requests cannot all query Safaricom.
+- Request bodies: bounded streaming reads for the 64 KiB callback and 16 KiB contribution initiation endpoints.
+- M-Pesa callback authentication: shared URL token checked with constant-time comparison; callback event records the authentication method/time only after the token passes.
+- Reconciliation worker: bearer secret checked with constant-time comparison; batch size is three, retry attempts are bounded, and claims move events into a delayed processing state to avoid concurrent workers processing the same due event.
+- Group reports and password recovery already have database-side submission/reset throttles; report evidence is bounded by file count, per-file size, MIME type and file-signature validation.
+
+Remaining review items:
+- No repository-wide IP-based edge rate-limiting layer was identified for general authentication and low-risk lookup endpoints. Supabase Auth has its own controls; the authenticated username-availability endpoint is not separately throttled. Assess whether a platform-level rate-limit rule is needed after observing actual abuse/traffic.
+- A live sandbox integration test remains necessary to exercise callback authentication, callback persistence, independent STK Query evidence, retry/reconciliation, and exactly-once ledger posting.
+- The new migrations and SQL tests must pass the clean-database CI job; the Vercel preview build validates compilation/type-check/build but is not a substitute for the SQL test suite.
+
+These application changes remain branch-only and are not applied to production. No M-Pesa collection or payout setting was enabled by this work.
