@@ -149,3 +149,19 @@ They are therefore not directly callable by ordinary authenticated users or anon
 - Leaked-password protection remains disabled in hosted Supabase Auth and requires a separate configuration decision.
 
 Section 1 is **not yet signed off**. The new migration and regression test must pass CI, the remaining service-role functions must be reviewed, and the Auth configuration follow-up must be resolved or explicitly recorded as accepted risk.
+
+## Application call-site cross-check — M-Pesa dual-evidence posting
+
+A cross-check of the service-role-only `post_mpesa_contribution` RPC against its application call sites found a separate integration defect to address during the Stage 8 API/server-action review:
+- The live function signature requires six arguments, including `p_callback_event_id` and `p_provider_verification_id`.
+- The callback and internal reconciliation routes still call the legacy argument shape using `p_provider_result_code`.
+- Those routes also do not populate the callback-authentication fields required by the live posting function or insert a matching `akiba_provider_verifications` record.
+
+Consequently, a successful provider status query is not currently converted into the dual-evidence record required by the database posting function; the RPC call cannot satisfy the live contract. This is a contribution-posting reliability/integration issue, not an identified path for unauthorized ledger posting. Do not weaken the database function or restore the legacy signature to make the old route work. The routes, provider verification persistence, idempotency, and regression tests must be reviewed and corrected together before claiming M-Pesa contribution posting is verified.
+
+## Application/API review items queued
+
+- Review all API routes and server actions that use the service-role client, confirming a prior authenticated caller check or a separate high-entropy machine-secret boundary and that every database operation is scoped to that identity.
+- Review the contribution status endpoint's per-attempt provider-query throttle for concurrent-request races and abuse amplification.
+- Review callback and cron endpoints for payload-size, authentication, replay, retry, and request-rate controls.
+- Confirm all current RPC call sites match the live database signatures and that evidence records required by SECURITY DEFINER posting functions are actually created.
