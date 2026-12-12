@@ -187,6 +187,26 @@ export async function POST(request: NextRequest) {
 
   if (!eventId) return json({ ResultCode: 1, ResultDesc: "Could not record callback" }, 503);
 
+  const { data: claimedEvent, error: claimEventError } = await service
+    .from("akiba_provider_events")
+    .update({
+      processing_status: "processing",
+      retryable: true,
+      attempt_count: 1,
+      last_attempt_at: new Date().toISOString(),
+      next_retry_at: new Date(Date.now() + 2 * 60_000).toISOString(),
+      processing_note: null,
+    })
+    .eq("id", eventId)
+    .eq("retryable", true)
+    .is("processed_at", null)
+    .in("processing_status", ["received", "failed"])
+    .select("id")
+    .maybeSingle();
+
+  if (claimEventError) return json({ ResultCode: 1, ResultDesc: "Could not claim callback for reconciliation" }, 503);
+  if (!claimedEvent) return json({ ResultCode: 0, ResultDesc: "Callback is already being reconciled" }, 202);
+
   console.info("[payments][daraja][callback] Callback accepted for reconciliation", {
     providerEventId: eventId,
     paymentAttemptId: attempt.id,
@@ -229,18 +249,6 @@ export async function POST(request: NextRequest) {
         }).eq("id", eventId);
         return json({ ResultCode: 1, ResultDesc: "Payment details require manual reconciliation" }, 202);
       }
-
-      const { error: claimEventError } = await service
-        .from("akiba_provider_events")
-        .update({
-          processing_status: "processing",
-          retryable: true,
-          processed_at: null,
-          processing_note: null,
-        })
-        .eq("id", eventId)
-        .is("processed_at", null);
-      if (claimEventError) throw claimEventError;
 
       const verificationId = await recordStkQueryVerification(service, {
         providerId: provider.id,
