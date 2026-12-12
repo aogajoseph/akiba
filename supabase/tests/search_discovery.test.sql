@@ -61,6 +61,21 @@ begin
   end if;
 
   begin
+    perform public.akiba_create_discovery_group_invitation(
+      '10000000-0000-0000-0000-000000009901',
+      'nonexistentusername',
+      repeat('a', 64),
+      now() + interval '7 days'
+    );
+    raise exception 'A non-member unexpectedly created a discovery invitation';
+  exception when others then
+    get stacked diagnostics message = message_text;
+    if message not like '%Only active group members can invite people%' then
+      raise exception 'Non-member invitation attempt disclosed username existence or returned an unexpected error: %', message;
+    end if;
+  end;
+
+  begin
     perform public.akiba_set_group_discoverability(
       '10000000-0000-0000-0000-000000009902', true
     );

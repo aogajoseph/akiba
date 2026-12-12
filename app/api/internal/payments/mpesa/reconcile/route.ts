@@ -1,7 +1,9 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
 import { queryStkPush } from "@/lib/payments/providers/safaricom-daraja/stk";
+import { recordStkQueryVerification } from "@/lib/payments/providers/safaricom-daraja/verification";
 import { PaymentError } from "@/lib/payments/errors";
 
 export const runtime = "nodejs";
@@ -26,7 +28,10 @@ function retryAt(attemptCount: number): string {
 function authorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
   const authorization = request.headers.get("authorization");
-  return Boolean(secret && authorization === `Bearer ${secret}`);
+  if (!secret || !authorization?.startsWith("Bearer ")) return false;
+  const received = Buffer.from(authorization.slice(7));
+  const expected = Buffer.from(secret);
+  return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
 /**
@@ -63,7 +68,7 @@ export async function GET(request: NextRequest) {
   const now = new Date().toISOString();
   const { data: dueEvents, error: eventsError } = await service
     .from("akiba_provider_events")
-    .select("id,provider_event_ref,source_reference,provider_result_code,amount_minor,currency_code,provider_receipt_number,attempt_count")
+    .select("id,provider_event_ref,source_reference,provider_result_code,amount_minor,currency_code,provider_receipt_number,callback_authenticated_at,callback_auth_method,attempt_count")
     .eq("provider_id", provider.id)
     .eq("event_type", "mpesa_stk_callback")
     .eq("retryable", true)
@@ -105,6 +110,19 @@ export async function GET(request: NextRequest) {
 
     if (claimError || !claimed) {
       skipped += 1;
+      continue;
+    }
+
+    if (
+      !event.callback_authenticated_at ||
+      event.callback_auth_method !== "shared_url_token"
+    ) {
+      await service.from("akiba_provider_events").update({
+        processing_status: "failed",
+        retryable: false,
+        processing_note: "Callback authentication evidence is missing; manual review required.",
+      }).eq("id", event.id);
+      manualReview += 1;
       continue;
     }
 
@@ -181,12 +199,20 @@ export async function GET(request: NextRequest) {
           continue;
         }
 
+        const verificationId = await recordStkQueryVerification(service, {
+          providerId: provider.id,
+          paymentAttemptId: attempt.id,
+          callbackEventId: event.id,
+          providerStatus,
+        });
+
         const { error: postError } = await service.rpc("post_mpesa_contribution", {
           p_checkout_request_id: event.provider_event_ref,
           p_provider_receipt_number: receipt,
           p_amount_minor: String(amountMinor),
           p_currency_code: "KES",
-          p_provider_result_code: "0",
+          p_callback_event_id: event.id,
+          p_provider_verification_id: verificationId,
         });
         if (postError) throw postError;
 

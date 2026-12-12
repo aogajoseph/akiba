@@ -84,6 +84,10 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/group_settings.test.sql
       - name: Test people and public group discovery
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/search_discovery.test.sql
+      - name: Test dual-evidence M-Pesa posting security
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/mpesa_dual_evidence_security.test.sql
+      - name: Test M-Pesa collection rate limits
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/mpesa_rate_limit.test.sql
       - name: Test private group image storage access
         run: psql "postgresql://postgres:postgres@127.0.0.1:54329/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/group_image_storage_security.test.sql
       - name: Test anonymous group-image Storage API access

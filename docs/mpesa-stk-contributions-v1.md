@@ -43,17 +43,19 @@ Example body:
 
 amountMinor is integer minor units (KES cents). M-Pesa accepts whole shillings only, so the value must be divisible by 100. For example, 10000 means KES 100. The request may also supply Idempotency-Key as a header.
 
-The server verifies active membership, group currency, provider capability, and the idempotency terms. It creates the intent and attempt before calling Daraja. Reusing the same key never sends a second STK prompt. An uncertain network outcome is marked unknown; clients must check status and must not retry with a new key.
+The server verifies active membership, group currency, provider capability, and the idempotency terms. It creates the intent and attempt before calling Daraja. Reusing the same key never sends a second STK prompt. An uncertain network outcome is marked unknown; clients must check status and must not retry with a new key. New collection initiations are limited to five per contributor in a 10-minute window; retries using an existing idempotency key do not consume another slot. The JSON request body is limited to 16 KiB.
 
 ### Provider callback
 
 POST /api/integrations/mpesa/callback?token=...
 
+The callback body is streamed with a 64 KiB hard limit. A callback event is claimed atomically before querying Daraja, and the callback-authentication timestamp/method is recorded only after the shared URL token passes constant-time validation.
+
 Public webhook route protected by the configured random callback token. The callback is treated as an untrusted notification. The server correlates the CheckoutRequestID to a previously created attempt and calls the Daraja STK Query API. Only a matching successful provider query plus callback receipt and amount details can post a contribution.
 
 ### Automatic callback reconciliation
 
-The callback stores only the minimal reconciliation facts (provider result code, KES amount, receipt reference, and a payload digest); it does not retain the raw callback body or phone number. If the immediate Safaricom status query fails or is not final, the event remains in a durable retry queue with bounded exponential backoff. A protected worker at `GET /api/internal/payments/mpesa/reconcile` processes due events in small batches. It requires `Authorization: Bearer $CRON_SECRET`, re-queries Safaricom, checks checkout/merchant references and amount/currency/receipt, and only then calls the same idempotent ledger-posting RPC. Expired worker claims can be recovered; exhausted or conflicting events are flagged for manual review and never posted.
+The callback stores only the minimal reconciliation facts (provider result code, KES amount, receipt reference, callback-authentication timestamp/method, and a payload digest); it does not retain the raw callback body or phone number. A successful callback is never sufficient by itself: both the immediate callback handler and the protected worker persist the independent STK Query result in `akiba_provider_verifications`. The ledger-posting RPC requires the authenticated callback event ID and the matching successful provider-verification ID, and the callback event must be in its claimed `processing` state. If the immediate Safaricom status query fails or is not final, the event remains in a durable retry queue with bounded exponential backoff. A protected worker at `GET /api/internal/payments/mpesa/reconcile` processes due events in small batches. It requires `Authorization: Bearer $CRON_SECRET`, re-queries Safaricom, checks checkout/merchant references and amount/currency/receipt, and only then calls the same idempotent ledger-posting RPC. Expired worker claims can be recovered; exhausted or conflicting events are flagged for manual review and never posted.
 
 Configure a trusted scheduler to call this endpoint every 5 minutes and set `CRON_SECRET` only in the server environment. Do not expose it as a `NEXT_PUBLIC_` variable. Vercel Cron can invoke the endpoint, but Hobby plans allow only one run per day, which is too slow for payment reconciliation; use a Pro schedule or an external scheduler for a 5-minute cadence. Vercel Cron does not retry failed invocations, so the worker itself is idempotent and scans all due records on each run.
 
@@ -61,7 +63,7 @@ Configure a trusted scheduler to call this endpoint every 5 minutes and set `CRO
 
 GET /api/contributions/{intentId}/status
 
-Authenticated contributor only. Queries Daraja for a final result. A successful status query without receipt metadata does not post the ledger; the route waits for the callback receipt details. Failed and cancelled final outcomes are recorded without affecting group funds.
+Authenticated contributor only. Queries Daraja for a final result. A successful status query without receipt metadata does not post the ledger; the route waits for the callback receipt details. Failed and cancelled final outcomes are recorded without affecting group funds. Each attempt has an atomic 15-second status-query cooldown to prevent concurrent polling from amplifying provider requests.
 
 ## Ledger behavior
 

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient as createUserClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createContributionIntent } from "@/lib/payments/orchestration/create-contribution";
+import { readBoundedRequestBody } from "@/lib/http/read-bounded-request-body";
 import { PaymentError } from "@/lib/payments/errors";
 import { getPaymentProviderAdapter } from "@/lib/payments/registry";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
@@ -52,7 +53,11 @@ export async function POST(request: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    const parsedBody: unknown = await request.json();
+    const boundedBody = await readBoundedRequestBody(request, 16_384);
+    if (!boundedBody.ok) {
+      return json({ ok: false, error: "Request body is too large." }, 413);
+    }
+    const parsedBody: unknown = JSON.parse(boundedBody.text);
     if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
       return json({ ok: false, error: "Request body must be a JSON object." }, 400);
     }
@@ -110,6 +115,40 @@ export async function POST(request: NextRequest) {
   }
 
   const service = createServiceClient();
+  const { data: priorIntent, error: priorIntentError } = await service
+    .from("akiba_contribution_intents")
+    .select("id")
+    .eq("group_id", groupId)
+    .eq("contributor_id", user.id)
+    .eq("idempotency_key", idempotencyKey)
+    .maybeSingle();
+  if (priorIntentError) {
+    return json({ ok: false, error: "Could not verify the existing contribution request." }, 503);
+  }
+
+  // Idempotent retries of an existing intent do not consume a new provider
+  // initiation slot. The database function serializes new requests per user.
+  if (!priorIntent) {
+    const { data: allowed, error: rateLimitError } = await service.rpc(
+      "akiba_claim_mpesa_collection_rate_limit",
+      { p_contributor_id: user.id },
+    );
+    if (rateLimitError) {
+      console.error("[payments][daraja][initiation] Rate-limit check failed", {
+        code: rateLimitError.code ?? "unknown",
+      });
+      return json({ ok: false, error: "Contribution initiation is temporarily unavailable. Please try again." }, 503);
+    }
+    if (allowed !== true) {
+      return json({
+        ok: false,
+        code: "CONTRIBUTION_RATE_LIMITED",
+        retryAfterSeconds: 600,
+        error: "Too many new M-Pesa contribution attempts. Wait 10 minutes before starting another.",
+      }, 429);
+    }
+  }
+
   const input: CreateContributionInput = {
     groupId,
     contributorId: user.id,

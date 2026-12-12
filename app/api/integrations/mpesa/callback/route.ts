@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
 import { queryStkPush } from "@/lib/payments/providers/safaricom-daraja/stk";
+import { recordStkQueryVerification } from "@/lib/payments/providers/safaricom-daraja/verification";
+import { readBoundedRequestBody } from "@/lib/http/read-bounded-request-body";
 import { PaymentError } from "@/lib/payments/errors";
 
 export const runtime = "nodejs";
@@ -48,11 +50,15 @@ export async function POST(request: NextRequest) {
     return json({ ResultCode: 1, ResultDesc: "Not authorized" }, 401);
   }
 
-  const contentLength = Number(request.headers.get("content-length") || "0");
-  if (contentLength > 65536) return json({ ResultCode: 1, ResultDesc: "Payload too large" }, 413);
+  let boundedBody;
+  try {
+    boundedBody = await readBoundedRequestBody(request, 65536);
+  } catch {
+    return json({ ResultCode: 1, ResultDesc: "Invalid request encoding" }, 400);
+  }
+  if (!boundedBody.ok) return json({ ResultCode: 1, ResultDesc: "Payload too large" }, 413);
 
-  const rawBody = await request.text();
-  if (rawBody.length > 65536) return json({ ResultCode: 1, ResultDesc: "Payload too large" }, 413);
+  const rawBody = boundedBody.text;
 
   let payload: Record<string, unknown>;
   try {
@@ -132,6 +138,8 @@ export async function POST(request: NextRequest) {
     amount_minor: amountMinor,
     currency_code: amountMinor === null ? null : "KES",
     provider_receipt_number: receipt,
+    callback_authenticated_at: new Date().toISOString(),
+    callback_auth_method: "shared_url_token",
     retryable: true,
     next_retry_at: new Date().toISOString(),
     processing_status: "received",
@@ -179,6 +187,26 @@ export async function POST(request: NextRequest) {
 
   if (!eventId) return json({ ResultCode: 1, ResultDesc: "Could not record callback" }, 503);
 
+  const { data: claimedEvent, error: claimEventError } = await service
+    .from("akiba_provider_events")
+    .update({
+      processing_status: "processing",
+      retryable: true,
+      attempt_count: 1,
+      last_attempt_at: new Date().toISOString(),
+      next_retry_at: new Date(Date.now() + 2 * 60_000).toISOString(),
+      processing_note: null,
+    })
+    .eq("id", eventId)
+    .eq("retryable", true)
+    .is("processed_at", null)
+    .in("processing_status", ["received", "failed"])
+    .select("id")
+    .maybeSingle();
+
+  if (claimEventError) return json({ ResultCode: 1, ResultDesc: "Could not claim callback for reconciliation" }, 503);
+  if (!claimedEvent) return json({ ResultCode: 0, ResultDesc: "Callback is already being reconciled" }, 202);
+
   console.info("[payments][daraja][callback] Callback accepted for reconciliation", {
     providerEventId: eventId,
     paymentAttemptId: attempt.id,
@@ -222,12 +250,20 @@ export async function POST(request: NextRequest) {
         return json({ ResultCode: 1, ResultDesc: "Payment details require manual reconciliation" }, 202);
       }
 
+      const verificationId = await recordStkQueryVerification(service, {
+        providerId: provider.id,
+        paymentAttemptId: attempt.id,
+        callbackEventId: eventId,
+        providerStatus,
+      });
+
       const { error: postError } = await service.rpc("post_mpesa_contribution", {
         p_checkout_request_id: checkoutId,
         p_provider_receipt_number: receipt,
         p_amount_minor: String(amountMinor),
         p_currency_code: "KES",
-        p_provider_result_code: callbackResultCode,
+        p_callback_event_id: eventId,
+        p_provider_verification_id: verificationId,
       });
       if (postError) throw postError;
     } else if (
