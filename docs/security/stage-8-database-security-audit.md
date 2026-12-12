@@ -79,3 +79,32 @@ The live grant inspection found no table privileges for `anon` or `authenticated
 ## Important boundary
 
 No blanket grant changes, function rewrites, RLS policy changes, Auth setting changes, or production writes were performed as part of this initial inspection.
+
+
+## Additional checks completed during Section 1
+
+### Storage and Realtime policy review
+
+- `group-images`, `akiba-group-chat-attachments`, and `akiba-group-report-evidence` buckets are private.
+- The `avatars` bucket is public, with image-only MIME types and a 3 MiB size limit; this is a separate public-profile asset boundary.
+- Group-image reads are limited to authenticated users who pass `akiba_private.can_access_group_image(name)`; upload, update, and delete rules bind paths to the caller's user ID and validate the expected group-image path format.
+- Chat attachment reads and uploads require active membership in an active group; uploads bind the second path segment to the uploader's user ID.
+- Report evidence reads require internal moderator authorization.
+- Realtime group chat and presence policies bind the topic to an active group and active membership. Typing broadcasts also require the payload user ID to match `auth.uid()`. User notification broadcasts are scoped to the caller's own notification topic.
+
+### Finance/withdrawal function spot checks
+
+Reviewed the live definitions of:
+- `akiba_decide_withdrawal_request`: requires a non-initiating active Group Admin in the frozen approval roster and validates the decision input.
+- `akiba_flag_withdrawal`: permits only active ordinary members to flag during the staging window.
+- `akiba_remove_withdrawal_flag`: permits a member to remove only their own active flag during staging.
+- `akiba_create_sandbox_withdrawal_request`: requires the active Group Creator, validates amounts and fields, and checks sandbox provider capabilities.
+- `akiba_claim_daraja_sandbox_payouts` and `akiba_claim_daraja_sandbox_payout_for_request`: service-role-only execution, sandbox-only guards, synthetic quote requirements, frozen Admin approval roster checks, and active reservation checks.
+
+### Payout execution boundary verified
+
+The live Daraja provider is enabled for sandbox workflows, but its `payout_submission_enabled` capability is **false**. The payout claim/submission RPCs are not executable by `anon` or `authenticated`; they are granted only to `service_role`. The reviewed claim functions also check `payout_submission_enabled = true` before claiming a payout. This supports the current disabled-payout boundary; no payout setting was changed.
+
+## Section 1 status
+
+The initial RLS/grant review and Storage/Realtime policy review are complete. The broader SECURITY DEFINER review remains in progress: the sampled finance/withdrawal functions above passed the reviewed authorization checks, but all 47 authenticated-callable functions still require grouped review before Section 1 can be signed off.
