@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
 import { queryStkPush } from "@/lib/payments/providers/safaricom-daraja/stk";
+import { recordStkQueryVerification } from "@/lib/payments/providers/safaricom-daraja/verification";
 import { PaymentError } from "@/lib/payments/errors";
 
 export const runtime = "nodejs";
@@ -132,6 +133,8 @@ export async function POST(request: NextRequest) {
     amount_minor: amountMinor,
     currency_code: amountMinor === null ? null : "KES",
     provider_receipt_number: receipt,
+    callback_authenticated_at: new Date().toISOString(),
+    callback_auth_method: "shared_url_token",
     retryable: true,
     next_retry_at: new Date().toISOString(),
     processing_status: "received",
@@ -222,12 +225,32 @@ export async function POST(request: NextRequest) {
         return json({ ResultCode: 1, ResultDesc: "Payment details require manual reconciliation" }, 202);
       }
 
+      const { error: claimEventError } = await service
+        .from("akiba_provider_events")
+        .update({
+          processing_status: "processing",
+          retryable: true,
+          processed_at: null,
+          processing_note: null,
+        })
+        .eq("id", eventId)
+        .is("processed_at", null);
+      if (claimEventError) throw claimEventError;
+
+      const verificationId = await recordStkQueryVerification(service, {
+        providerId: provider.id,
+        paymentAttemptId: attempt.id,
+        callbackEventId: eventId,
+        providerStatus,
+      });
+
       const { error: postError } = await service.rpc("post_mpesa_contribution", {
         p_checkout_request_id: checkoutId,
         p_provider_receipt_number: receipt,
         p_amount_minor: String(amountMinor),
         p_currency_code: "KES",
-        p_provider_result_code: callbackResultCode,
+        p_callback_event_id: eventId,
+        p_provider_verification_id: verificationId,
       });
       if (postError) throw postError;
     } else if (
