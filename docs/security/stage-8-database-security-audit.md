@@ -105,6 +105,47 @@ Reviewed the live definitions of:
 
 The live Daraja provider is enabled for sandbox workflows, but its `payout_submission_enabled` capability is **false**. The payout claim/submission RPCs are not executable by `anon` or `authenticated`; they are granted only to `service_role`. The reviewed claim functions also check `payout_submission_enabled = true` before claiming a payout. This supports the current disabled-payout boundary; no payout setting was changed.
 
+## SECURITY DEFINER review — authenticated-callable group
+
+The live definitions of all **47 authenticated-callable public SECURITY DEFINER functions** were reviewed in logical groups: membership/invitations/group administration, profile/discovery, reporting/moderation, finance/withdrawal, notifications, and chat/presence.
+
+The reviewed functions generally enforce the caller's identity against the relevant target row and group membership/role, validate their workflow inputs, and use a fixed search path. The detailed checks include:
+- membership and invitation mutations: group and invitation ownership/recipient checks, active membership, group status, capacity, and block status;
+- Group Admin/Creator operations: creator ownership or active role checks, target membership validation, and unresolved-withdrawal safeguards;
+- group discovery and profile reads: discoverability filters and viewer-aware contact visibility;
+- report submission and evidence: per-user submission throttling, reporter ownership, pending status, storage-path binding, MIME/size bounds, and moderator authorization;
+- notifications and chat: per-user row scoping or active group membership checks;
+- withdrawal actions: active Group Creator/ordinary-member/Admin role checks, frozen approval roster enforcement, and staging-window state checks.
+
+### Finding 8-DB-01 — discovery invitation username lookup precedes group authorization
+
+**Severity:** Low (authenticated information disclosure; no unauthorized invitation or membership mutation observed).
+
+The live `akiba_create_discovery_group_invitation(uuid,text,text,timestamptz)` implementation looked up `p_username` in `akiba_profiles` before calling `akiba_create_group_invitation`, where active group membership is enforced. An authenticated non-member could therefore distinguish an existing username from a nonexistent one by comparing the function's error responses, even though the subsequent invitation creation was rejected.
+
+A narrowly scoped fix and regression test have been added to this Stage 8 branch:
+- migration: `20261212110000_authorize_discovery_invitation_before_username_lookup.sql`;
+- regression test: `supabase/tests/search_discovery.test.sql`.
+
+The updated function validates its inputs and checks that the caller is an active member of an active target group before querying the username. The regression test asserts that a non-member receives the authorization error even when probing a syntactically valid but nonexistent username. This fix is **not deployed to production**; it remains subject to CI, review, and the user's merge decision.
+
+No other confirmed authorization bypass was identified in the 47 authenticated-callable function definitions reviewed. This does not replace runtime testing of every role boundary.
+
+## Remaining SECURITY DEFINER functions
+
+The other **14 public SECURITY DEFINER functions** were checked for effective grants:
+- `anon`: no EXECUTE privilege;
+- `authenticated`: no EXECUTE privilege;
+- `service_role`: EXECUTE privilege.
+
+They are therefore not directly callable by ordinary authenticated users or anonymous visitors through the inspected grants. They include internal trigger helpers, password-reset/account-deletion helpers, service-worker routines, M-Pesa contribution posting, and Daraja sandbox callback/claim routines. Their internal logic is being reviewed separately because several are privileged service operations. The two Daraja claim routines were already spot-checked and require sandbox mode, `payout_submission_enabled = true`, an eligible request, a matching active reservation, and unanimous approval by the frozen Admin roster.
+
 ## Section 1 status
 
-The initial RLS/grant review and Storage/Realtime policy review are complete. The broader SECURITY DEFINER review remains in progress: the sampled finance/withdrawal functions above passed the reviewed authorization checks, but all 47 authenticated-callable functions still require grouped review before Section 1 can be signed off.
+- Initial public RLS and table-grant review: complete.
+- Storage and Realtime authorization-policy review: complete.
+- All 47 authenticated-callable SECURITY DEFINER definitions: reviewed; one low-severity information-disclosure issue has a branch-only fix and regression test pending CI.
+- The 14 service-role/trigger SECURITY DEFINER functions: grant boundary checked; full implementation review remains in progress.
+- Leaked-password protection remains disabled in hosted Supabase Auth and requires a separate configuration decision.
+
+Section 1 is **not yet signed off**. The new migration and regression test must pass CI, the remaining service-role functions must be reviewed, and the Auth configuration follow-up must be resolved or explicitly recorded as accepted risk.
