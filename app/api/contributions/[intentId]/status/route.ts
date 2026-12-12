@@ -35,7 +35,7 @@ export async function GET(
 
   const { data: attempt, error: attemptError } = await service
     .from("akiba_payment_attempts")
-    .select("id,status,provider_attempt_ref,provider_merchant_ref,updated_at")
+    .select("id,status,provider_attempt_ref,provider_merchant_ref,status_query_checked_at")
     .eq("contribution_intent_id", intentId)
     .maybeSingle();
   if (attemptError || !attempt) return json({ ok: false, error: "Payment attempt not found." }, 404);
@@ -52,17 +52,48 @@ export async function GET(
     }, 202);
   }
 
-  // Avoid repeatedly hitting Daraja when its sandbox status endpoint is
-  // unavailable or a transaction is still settling. The timestamp is advanced
-  // after every query attempt, including transport/provider errors.
-  const lastCheckedAt = Date.parse(attempt.updated_at);
+  // Claim the provider query atomically before contacting Daraja. The
+  // dedicated timestamp avoids unrelated attempt updates changing the throttle,
+  // and the conditional UPDATE prevents concurrent requests bypassing cooldown.
   const retryAfterMs = 15_000;
-  if (Number.isFinite(lastCheckedAt) && Date.now() - lastCheckedAt < retryAfterMs) {
+  const nowMs = Date.now();
+  const cutoff = new Date(nowMs - retryAfterMs).toISOString();
+  const checkedAt = attempt.status_query_checked_at
+    ? Date.parse(attempt.status_query_checked_at)
+    : Number.NaN;
+
+  let claim = await service
+    .from("akiba_payment_attempts")
+    .update({ status_query_checked_at: new Date(nowMs).toISOString() })
+    .eq("id", attempt.id)
+    .lt("status_query_checked_at", cutoff)
+    .select("id")
+    .maybeSingle();
+
+  if (!claim.error && !claim.data) {
+    claim = await service
+      .from("akiba_payment_attempts")
+      .update({ status_query_checked_at: new Date(nowMs).toISOString() })
+      .eq("id", attempt.id)
+      .is("status_query_checked_at", null)
+      .select("id")
+      .maybeSingle();
+  }
+
+  if (claim.error) {
+    return json({ ok: false, error: "Could not reserve a provider status check. Please try again." }, 503);
+  }
+
+  if (!claim.data) {
+    const elapsed = Number.isFinite(checkedAt) ? nowMs - checkedAt : 0;
+    const retryAfterSeconds = Number.isFinite(checkedAt)
+      ? Math.max(1, Math.ceil((retryAfterMs - elapsed) / 1000))
+      : 15;
     return json({
       ok: true,
       status: intent.status,
       paymentStatus: "unknown",
-      retryAfterSeconds: Math.ceil((retryAfterMs - (Date.now() - lastCheckedAt)) / 1000),
+      retryAfterSeconds,
       message: "The provider was checked recently. Please wait before checking again; the contribution remains unposted.",
     }, 202);
   }
