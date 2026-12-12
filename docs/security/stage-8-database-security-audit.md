@@ -178,3 +178,18 @@ Consequently, a successful provider status query is not currently converted into
 - `akiba_email_exists` and `akiba_join_group_by_link` have no current application call sites in the repository search. Both are service-role-only; the latter also requires `auth.uid()`, so a service-role-only caller cannot use it as an authenticated join operation. Treat both as legacy candidates for a separate cleanup review, not as user-callable endpoints.
 
 The live Daraja provider was rechecked during this review: it remains enabled in `sandbox` environment and `payout_submission_enabled` remains `false`. No provider setting was changed.
+
+## M-Pesa contribution posting contract remediation
+
+The previously recorded call-site mismatch has been corrected on this Stage 8 branch:
+- The public callback now records `callback_authenticated_at` and `callback_auth_method='shared_url_token'` only after the shared callback token is validated.
+- Both the immediate callback path and the scheduled reconciliation worker persist the independent STK Query response in `akiba_provider_verifications`, keyed idempotently by payment attempt and response digest.
+- Both paths now call the six-argument `post_mpesa_contribution` RPC with the authenticated callback event ID and persisted verification ID. The callback event is moved to `processing` before the RPC, matching the database function's required state.
+- The reconciliation worker refuses to process legacy queue events without callback authentication evidence and sends them to manual review rather than treating them as trusted callbacks.
+- Unit tests cover the verification record's binding fields, deterministic SHA-256 digest, and pending/failure classification.
+
+Additional API abuse protections added on this branch:
+- A shared bounded request-body reader rejects oversized callback bodies (64 KiB) and contribution-initiation bodies (16 KiB), including chunked requests without `Content-Length`.
+- Contributor-facing provider status checks now use a dedicated `status_query_checked_at` timestamp and conditional database updates to enforce the 15-second cooldown atomically under concurrent requests. The schema addition is in `20261212120000_add_atomic_mpesa_status_query_throttle.sql`.
+
+These changes are branch-only until reviewed and merged. They have not been deployed to production. A sandbox end-to-end test with Daraja credentials is still required to verify the callback, independent query, evidence persistence, and ledger posting together.
