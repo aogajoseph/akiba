@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
 import { queryStkPush } from "@/lib/payments/providers/safaricom-daraja/stk";
 import { recordStkQueryVerification } from "@/lib/payments/providers/safaricom-daraja/verification";
+import { readBoundedRequestBody } from "@/lib/http/read-bounded-request-body";
 import { PaymentError } from "@/lib/payments/errors";
 
 export const runtime = "nodejs";
@@ -49,11 +50,15 @@ export async function POST(request: NextRequest) {
     return json({ ResultCode: 1, ResultDesc: "Not authorized" }, 401);
   }
 
-  const contentLength = Number(request.headers.get("content-length") || "0");
-  if (contentLength > 65536) return json({ ResultCode: 1, ResultDesc: "Payload too large" }, 413);
+  let boundedBody;
+  try {
+    boundedBody = await readBoundedRequestBody(request, 65536);
+  } catch {
+    return json({ ResultCode: 1, ResultDesc: "Invalid request encoding" }, 400);
+  }
+  if (!boundedBody.ok) return json({ ResultCode: 1, ResultDesc: "Payload too large" }, 413);
 
-  const rawBody = await request.text();
-  if (rawBody.length > 65536) return json({ ResultCode: 1, ResultDesc: "Payload too large" }, 413);
+  const rawBody = boundedBody.text;
 
   let payload: Record<string, unknown>;
   try {
