@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { readDarajaCollectionConfig } from "@/lib/payments/providers/safaricom-daraja/config";
@@ -27,7 +28,10 @@ function retryAt(attemptCount: number): string {
 function authorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
   const authorization = request.headers.get("authorization");
-  return Boolean(secret && authorization === `Bearer ${secret}`);
+  if (!secret || !authorization?.startsWith("Bearer ")) return false;
+  const received = Buffer.from(authorization.slice(7));
+  const expected = Buffer.from(secret);
+  return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
 /**
