@@ -145,10 +145,10 @@ They are therefore not directly callable by ordinary authenticated users or anon
 - Initial public RLS and table-grant review: complete.
 - Storage and Realtime authorization-policy review: complete.
 - All 47 authenticated-callable SECURITY DEFINER definitions: reviewed; one low-severity information-disclosure issue has a branch-only fix and regression test pending CI.
-- The 14 service-role/trigger SECURITY DEFINER functions: grant boundary checked; full implementation review remains in progress.
+- The 14 service-role/trigger SECURITY DEFINER functions: implementation and grant review complete; none is executable by `anon` or `authenticated`.
 - Leaked-password protection remains disabled in hosted Supabase Auth and requires a separate configuration decision.
 
-Section 1 is **not yet signed off**. The new migration and regression test must pass CI, the remaining service-role functions must be reviewed, and the Auth configuration follow-up must be resolved or explicitly recorded as accepted risk.
+Section 1 is **not yet signed off**. The new migration and regression test must pass CI, and the Auth configuration follow-up must be resolved or explicitly recorded as accepted risk.
 
 ## Application call-site cross-check — M-Pesa dual-evidence posting
 
@@ -165,3 +165,16 @@ Consequently, a successful provider status query is not currently converted into
 - Review the contribution status endpoint's per-attempt provider-query throttle for concurrent-request races and abuse amplification.
 - Review callback and cron endpoints for payload-size, authentication, replay, retry, and request-rate controls.
 - Confirm all current RPC call sites match the live database signatures and that evidence records required by SECURITY DEFINER posting functions are actually created.
+
+### Review of the 14 service-role/trigger SECURITY DEFINER implementations
+
+- `akiba_clear_phone_verification_on_change` is attached only as a `BEFORE UPDATE OF phone_number` trigger on `akiba_user_contacts`; it clears verification when the phone number changes and does not accept caller-supplied row identifiers.
+- `akiba_consume_password_reset_limit` normalizes and hashes the email, limits attempts to three per 15-minute window, and removes old limiter rows. Its caller is a server-side password-recovery action using the service-role client; Supabase Auth's own endpoint/IP controls remain a second layer.
+- `akiba_prepare_account_deletion` explicitly requires the service-role JWT, rejects unresolved Group Creator/Admin/moderator dependencies, anonymizes identity references, and preserves financial records. The server action derives `p_user_id` from the freshly authenticated caller and enforces recent sign-in before invoking it.
+- `akiba_verify_group_image_cleanup_secret` compares the supplied secret with the Vault secret; it is service-role-only and is called by the cleanup Edge Function after checking the dedicated request header.
+- `akiba_process_due_finance_notifications` and `akiba_process_due_withdrawal_staging` are service-role-only worker functions with bounded batch sizes and row locking. The staging worker releases reservations when flags remain and otherwise queues the request; it does not itself submit a payout.
+- Daraja claim, submission-result, status-query, and callback functions require the service-role role. The callback path checks sandbox provider identity, matching request/attempt references, synthetic quote metadata, callback evidence, transaction/receipt matching, and reservation integrity before ledger completion. These functions reconcile a previously submitted attempt; they do not enable new submissions while `payout_submission_enabled` is false.
+- `post_mpesa_contribution` is service-role-only and requires both an authenticated callback record and an independent successful provider-verification record before it writes a contribution transaction and balanced ledger entries.
+- `akiba_email_exists` and `akiba_join_group_by_link` have no current application call sites in the repository search. Both are service-role-only; the latter also requires `auth.uid()`, so a service-role-only caller cannot use it as an authenticated join operation. Treat both as legacy candidates for a separate cleanup review, not as user-callable endpoints.
+
+The live Daraja provider was rechecked during this review: it remains enabled in `sandbox` environment and `payout_submission_enabled` remains `false`. No provider setting was changed.
