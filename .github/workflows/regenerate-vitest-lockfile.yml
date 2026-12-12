@@ -1,0 +1,37 @@
+name: Regenerate Dependabot lockfile
+
+on:
+  push:
+    branches:
+      - dependabot/npm_and_yarn/vitest-4.1.11
+    paths:
+      - .github/workflows/regenerate-vitest-lockfile.yml
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: dependabot/npm_and_yarn/vitest-4.1.11
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Regenerate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Commit updated lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "build: regenerate lockfile for Vitest 4"
+          git push origin HEAD:dependabot/npm_and_yarn/vitest-4.1.11
