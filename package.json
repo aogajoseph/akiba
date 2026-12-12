@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests"
+    "test": "vitest run --dir tests"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
