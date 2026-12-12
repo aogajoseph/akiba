@@ -183,7 +183,7 @@ The live Daraja provider was rechecked during this review: it remains enabled in
 
 The previously recorded call-site mismatch has been corrected on this Stage 8 branch:
 - The public callback now records `callback_authenticated_at` and `callback_auth_method='shared_url_token'` only after the shared callback token is validated.
-- Both the immediate callback path and the scheduled reconciliation worker persist the independent STK Query response in `akiba_provider_verifications`, keyed idempotently by payment attempt and response digest.
+- Both the immediate callback path and the scheduled reconciliation worker persist the independent STK Query response in `akiba_provider_verifications`, keyed idempotently by payment attempt and response digest. The callback event is atomically claimed before the provider query, so concurrent duplicate callbacks do not trigger parallel reconciliation.
 - Both paths now call the six-argument `post_mpesa_contribution` RPC with the authenticated callback event ID and persisted verification ID. The callback event is moved to `processing` before the RPC, matching the database function's required state.
 - The reconciliation worker refuses to process legacy queue events without callback authentication evidence and sends them to manual review rather than treating them as trusted callbacks.
 - Unit tests cover the verification record's binding fields, deterministic SHA-256 digest, and pending/failure classification.
